@@ -1,5 +1,11 @@
 # Changelog — levea-mcp-server
 
+## 0.8.1
+- `source_map` and `timeline_view` are listed as tools of their own: 37 tools by default, 41 with autonomous mode. Each is the same read as `execute_action { action: "source_map" }` / `{ action: "timeline_view" }`, which still works.
+- `source_map` with `video_url` / `assets` and no `project_id` first creates a project from that media and returns its `projectId`, so it is annotated as not read-only.
+- `manifest.json` `_meta.tools` matches the server's tool descriptions again; several were older than 0.7.7.
+- `get_project` names `timeline_view` as the compact view of the edit.
+
 ## 0.8.0 — breaking: autonomous mode is opt-in
 
 **What moved.** By default the server now lists only the direct tools: your agent plans the edit, and `execute_action`, `execute_batch`, `render_preview`, the read and measure tools, and the shader-effect tools execute it and report what happened. Four tools are no longer listed:

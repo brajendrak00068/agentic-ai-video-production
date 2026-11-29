@@ -438,7 +438,7 @@ const TOOL_DEFS: Tool[] = [
   },
   {
     name: 'get_project',
-    description: 'One project\'s record (name, revision, dates) with a short layer index. include_scene: true returns the full scene JSON (several MB); execute_action timeline_view is the compact view of the edit.',
+    description: 'One project\'s record (name, revision, dates) with a short layer index. include_scene: true returns the full scene JSON (several MB); timeline_view is the compact view of the edit.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -571,6 +571,37 @@ const TOOL_DEFS: Tool[] = [
         detail: { type: 'string', enum: ['summary', 'full'], description: 'summary (default, ≤ ~10k tokens) or the whole stored schema.' },
       },
       required: [],
+    },
+  },
+  {
+    name: 'source_map',
+    description:
+      'The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked ▲), pauses, speaker turns, shot changes and the emotion logged per shot. A signal that was not measured is named unavailable. With video_url / assets and no project_id it first creates a project from that media and returns its projectId. The same read as execute_action { action: "source_map" }.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        project_id: DIRECT_COMMON_PROPS.project_id!,
+        video_url: DIRECT_COMMON_PROPS.video_url!,
+        assets: DIRECT_COMMON_PROPS.assets!,
+        new_project: DIRECT_COMMON_PROPS.new_project!,
+        variant: DIRECT_COMMON_PROPS.variant!,
+        source: { type: 'string', description: 'Source id from list_sources (default: every source).' },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'timeline_view',
+    description:
+      'The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in–out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. Compact by default (a field most lines of a section share is said once); detail: "full" prints every field of every layer. The same read as execute_action { action: "timeline_view" }.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        project_id: { type: 'string', description: 'Project to read.' },
+        variant: DIRECT_COMMON_PROPS.variant!,
+        detail: { type: 'string', enum: ['compact', 'full'], description: 'compact (default) or full (every field on every line).' },
+      },
+      required: ['project_id'],
     },
   },
   {
@@ -721,7 +752,8 @@ type ToolName =
   | 'list_projects' | 'get_project' | 'create_project' | 'delete_project'
   | 'asset_upload_url' | 'list_assets' | 'delete_asset' | 'transcribe_asset'
   | 'editor_health'
-  | 'search_tools' | 'get_action_schema' | 'execute_action' | 'execute_batch' | 'render_preview'
+  | 'search_tools' | 'get_action_schema' | 'source_map' | 'timeline_view'
+  | 'execute_action' | 'execute_batch' | 'render_preview'
   | 'search_skills' | 'load_skill' | 'read_skill_resource'
   | 'save_skill' | 'delete_skill';
 
@@ -730,6 +762,8 @@ const write = (title: string): ToolAnnotations => ({ title, readOnlyHint: false,
 const destructive = (title: string): ToolAnnotations => ({ title, readOnlyHint: false, destructiveHint: true, openWorldHint: false });
 // Edits fetch whatever public media URL the user passes, so they reach the open web.
 const edit = (title: string): ToolAnnotations => ({ title, readOnlyHint: false, destructiveHint: true, openWorldHint: true });
+// A read that, given video_url / assets and no project, first creates a project from that public media.
+const seedingRead = (title: string): ToolAnnotations => ({ title, readOnlyHint: false, destructiveHint: false, openWorldHint: true });
 
 const TOOL_ANNOTATIONS = {
   // Edits can cut, replace, or remove content in the project, so they are marked destructive.
@@ -765,6 +799,8 @@ const TOOL_ANNOTATIONS = {
   editor_health: read('Check editor health'),
   search_tools: read('Search canonical editor tools'),
   get_action_schema: read('Get canonical action schema'),
+  source_map: seedingRead('Read source footage map'),
+  timeline_view: read('View timeline'),
   execute_action: edit('Execute canonical editor action'),
   execute_batch: edit('Execute canonical action batch'),
   render_preview: read('Render GPU preview screenshots'),
@@ -983,7 +1019,7 @@ function slimProject(r: unknown): unknown {
         ...(scene.canvas !== undefined ? { canvas: scene.canvas } : {}),
         layers: index,
         ...(layers.length > index.length ? { layersOmitted: layers.length - index.length } : {}),
-        note: 'Full scene omitted (pass include_scene: true). execute_action timeline_view gives the whole edit as compact text.',
+        note: 'Full scene omitted (pass include_scene: true). timeline_view gives the whole edit as compact text.',
       },
     },
   };
@@ -1361,6 +1397,22 @@ async function dispatch(name: string, input: Record<string, unknown>, ctx: Dispa
       if (!str(body.skill_md)) return fail('❌ `skill_md` (the SKILL.md text) or `path` is required.');
       const r = (await executeDeterministicTool('save_skill', undefined, body, ctx.signal, ctx.progress)) as Record<string, unknown>;
       return ok(directHead('save_skill', r, 'saved'), r);
+    }
+
+    // Read tools of the direct suite with a tool of their own: the same call as
+    // execute_action { action: name, action_params } (seeding fields stay top-level).
+    case 'source_map':
+    case 'timeline_view': {
+      const pid = str(a.project_id) || str(a.projectId);
+      const { project_id: _p, projectId: _q, video_url, assets, new_project, variant, ...actionParams } = a;
+      const body: Record<string, unknown> = { action: name, action_params: actionParams };
+      if (pid) body.project_id = pid;
+      if (video_url !== undefined) body.video_url = video_url;
+      if (assets !== undefined) body.assets = assets;
+      if (new_project !== undefined) body.new_project = new_project;
+      if (variant !== undefined) body.variant = variant;
+      const r = (await executeDeterministicTool('execute_action', pid, body, ctx.signal, ctx.progress)) as Record<string, unknown>;
+      return directResult(name, r, 'completed');
     }
 
     case 'search_tools':

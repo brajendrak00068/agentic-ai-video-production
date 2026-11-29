@@ -133,7 +133,7 @@ Every client calls the **same backend**: this MCP server, the hosted endpoint, t
 
 ### Tools the AI sees
 
-**35 tools by default, 39 with [autonomous mode](#autonomous-mode-opt-in).** By default your agent drives any of the **195 canonical actions**, **28 read/inspection tools**, and **100+ editing craft skills** directly with GPU screenshot inspection (**Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`)**), plus typed state-management and polling. With autonomous mode on, it can also delegate a full creative brief to Levea's autonomous editing agent (**Levea Harness (`autonomous_edit`)**).
+**37 tools by default, 41 with [autonomous mode](#autonomous-mode-opt-in).** By default your agent drives any of the **195 canonical actions**, **28 read/inspection tools**, and **100+ editing craft skills** directly with GPU screenshot inspection (**Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`)**), plus typed state-management and polling. With autonomous mode on, it can also delegate a full creative brief to Levea's autonomous editing agent (**Levea Harness (`autonomous_edit`)**).
 
 | Group | Tools |
 |---|---|
@@ -155,7 +155,7 @@ Every direct tool call (`execute_action` / `execute_batch`) includes automatic p
 Since 0.8.0 the server lists the direct tools by default: your agent plans the edit, and Levea executes each action exactly as given and reports what happened. Levea's autonomous mode, where Levea plans and executes the edit from a natural-language prompt, is four more tools that are listed only when you turn it on: `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit` and `get_active_task`.
 
 - **Turn it on:** set `LEVEA_ENABLE_AUTONOMOUS=1` (or `true`) in the MCP server's environment, e.g. `"env": { "LEVEA_API_KEY": "...", "LEVEA_ENABLE_AUTONOMOUS": "1" }` in the stdio block above, or `claude mcp add levea -e LEVEA_API_KEY=... -e LEVEA_ENABLE_AUTONOMOUS=1 -- npx -y levea-mcp-server`. In Claude Desktop (`.mcpb` bundle), switch on **Enable autonomous mode** in the extension settings.
-- **With the flag** the server lists all 39 tools, exactly the 0.7.x list, and sends the same instructions.
+- **With the flag** the server lists all 41 tools (the 0.7.x list plus `source_map` and `timeline_view`) and sends the same instructions as 0.7.x.
 - **Without it**, calling one of the four returns a tool error that names the flag.
 - **The hosted endpoint** moves to this default in a later release; until then it lists all 39 tools.
 - **Unchanged:** the REST API, the web app, and the OpenClaw, Hermes and ChatGPT clients keep autonomous mode.

@@ -144,11 +144,11 @@ Useful things to know:
 
 ## 🧰 The tool surface
 
-There are **35 MCP tools by default (39 with autonomous mode)**. Through them your agent reaches **195 editing actions**, **28 read and inspection tools**, and **100+ craft skills**.
+There are **37 MCP tools by default (41 with autonomous mode)**. Through them your agent reaches **195 editing actions**, **28 read and inspection tools**, and **100+ craft skills**.
 
 | Group | Tools |
 | --- | --- |
-| **Edit & inspect** | `search_tools`, `get_action_schema`, `execute_action`, `execute_batch`, `render_preview` |
+| **Edit & inspect** | `search_tools`, `get_action_schema`, `source_map`, `timeline_view`, `execute_action`, `execute_batch`, `render_preview` |
 | **Autonomous** (opt-in) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
 | **Craft skills** | `search_skills`, `load_skill`, `read_skill_resource`, `save_skill`, `delete_skill` |
 | **Jobs** | `check_job_status`, `check_task_status` |

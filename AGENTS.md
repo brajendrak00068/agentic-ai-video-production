@@ -8,7 +8,7 @@ Guidance for AI agents (Claude, GPT-class models, OpenClaw, Hermes, Cursor, Clin
 
 ## Tools
 
-The surface supports **two complementary execution harnesses** plus typed management & polling. The server lists 35 tools by default and 39 with autonomous mode:
+The surface supports **two complementary execution harnesses** plus typed management & polling. The server lists 37 tools by default and 41 with autonomous mode:
 - **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools`, `get_action_schema`, `execute_action`, `execute_batch`, `render_preview`, `search_skills`, `load_skill`, `read_skill_resource`) — the default:** Drive any of the **195 canonical actions**, **28 read/inspection tools**, and **100+ production craft skills (`SKILL.md`)** directly from your own agent loop without Levea's planner, inspect real GPU-composited JPEG screenshots via `render_preview` (like `ffmpeg` frame grabs), and export via `EXPORT_VIDEO`.
 - **Levea Harness — Goal Delegation (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`) — opt-in:** Delegate a full creative brief to Levea's autonomous editing agent (inspects footage, executes actions iteratively, checks rendered frames, repairs issues, and exports). Listed only with `LEVEA_ENABLE_AUTONOMOUS=1`.
 
@@ -18,6 +18,8 @@ The surface supports **two complementary execution harnesses** plus typed manage
 |---|---|
 | `search_tools` | Search all 195 canonical actions, 28 read tools, and preset catalogs (`captions`, `vfx`, `transitions`, `color_presets`, `title_cards`, `fonts`, `blend_modes`, `properties`, `animatable`); returns matching actions/presets and the 5-phase NLE `editorialPlaybook` |
 | `get_action_schema` | Fetch the full JSON `inputSchema` and parameter constraints for any canonical action or read tool |
+| `source_map` | The whole of every source in one read: the transcript as sentence lines with source times, plus the measured loudness, pauses, speaker turns and shot changes. With `video_url` / `assets` and no `project_id` it first creates the project |
+| `timeline_view` | The whole edit as one compact EDL-style text block: every layer with its timing, source range, mix, captions, look, effects and transitions, plus picture-track gaps and markers |
 | `execute_action` | Execute any single canonical action (all 195 actions, e.g. `REMOVE_SILENCES`, `VERTICAL_REFRAME`, `COLOR_GRADE`, `GENERATE_CAPTIONS`, `PLAN_MOTION_GRAPHICS`, `GENERATE_MUSIC`, `AUTO_DUCK`, `EXPORT_VIDEO`) or read tool (`list_layers`, `query_transcript`, `inspect_layer`, `list_sources`, `search_shots`, `shot_timeline`, `read_source_transcript`, `measure_audio`, `measure_picture`, `measure_color`) directly on `project_id`. Pass `video_url` or `assets` on the first call to bootstrap a new project |
 | `execute_batch` | Execute an ordered array of `{ action, params }` steps in one atomic round-trip with automatic safe-zone checks, timeline reconciliation, layout de-stacking, async asset completion, and project commit |
 | `render_preview` | Render real GPU-composited JPEG screenshots at `timestamps: [...]` (with optional `0..1` `region` crop) showing all live video layers, captions, title cards, grades, and VFX; returns native MCP `image` blocks + `frames[]` so the agent can visually verify frames before `EXPORT_VIDEO` |
