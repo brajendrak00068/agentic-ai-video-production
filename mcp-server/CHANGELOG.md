@@ -1,5 +1,9 @@
 # Changelog — levea-mcp-server
 
+## 0.8.2
+- A 403 is reported with the server's own reason (no active subscription, a file you do not own, …). Only a 401 says the key is invalid or revoked; a 403 used to say that too, on a working key.
+- The instructions and `execute_batch` say what the server requires: only `delete_variant` needs `confirm_destructive: true`. Deletes, clears and ripple edits run without it, because every call is saved as a new version (UNDO / restore_version / revert_steps bring it back).
+
 ## 0.8.1
 - `source_map` and `timeline_view` are listed as tools of their own: 37 tools by default, 41 with autonomous mode. Each is the same read as `execute_action { action: "source_map" }` / `{ action: "timeline_view" }`, which still works.
 - `source_map` with `video_url` / `assets` and no `project_id` first creates a project from that media and returns its `projectId`, so it is annotated as not read-only.

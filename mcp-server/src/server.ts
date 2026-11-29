@@ -621,7 +621,7 @@ const TOOL_DEFS: Tool[] = [
   {
     name: 'execute_batch',
     description:
-      'Run an ordered list of canonical actions and/or read tools (≤ 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params → INVALID_PARAMS with suggestions; destructive actions need confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map → PLAN_EDITORIAL_CUT → ASSEMBLE_PICTURE_EDIT → finishing → VERIFY_EDIT → EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook.',
+      'Run an ordered list of canonical actions and/or read tools (≤ 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params → INVALID_PARAMS with suggestions; only delete_variant needs confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map → PLAN_EDITORIAL_CUT → ASSEMBLE_PICTURE_EDIT → finishing → VERIFY_EDIT → EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -642,7 +642,7 @@ const TOOL_DEFS: Tool[] = [
           anyOf: [{ type: 'boolean' }, { type: 'string', enum: ['until_failure'] }],
           description: 'false (default): the first failed step stops the batch and nothing is saved (failureCode BATCH_STEP_FAILED, failedStepIndex). true: every step runs and the ones that succeeded are saved; the response then has success: false, partial: true and failedSteps. "until_failure": the steps before the first failure are saved and the rest are not run.',
         },
-        confirm_destructive: { type: 'boolean', description: 'Required true for destructive actions (CLEAR, bulk DELETE_LAYER, …).' },
+        confirm_destructive: { type: 'boolean', description: 'Needed (true) only by delete_variant, whose history cannot be brought back. Deletes, clears and ripple edits run without it: every call is saved as a new version (UNDO / restore_version / revert_steps).' },
       },
       required: ['actions'],
     },
@@ -1647,7 +1647,7 @@ export function mcpInstructions(autonomous: boolean): string {
 const SHARED_INSTRUCTIONS: readonly string[] = [
   'search_tools lists the canonical actions and read tools; get_action_schema returns an action\'s parameter schema (actions: [..] for several).',
   'State lives in a project. A call that sends video_url / assets without project_id creates a project and returns its projectId; pass project_id on every later call. Any other call without project_id is not saved (persisted: false). The server keeps the project\'s scene: calls with project_id do not send scene back (an inline scene is ignored when the project has one).',
-  'execute_batch is validated before anything runs (INVALID_PARAMS lists every problem); destructive actions need confirm_destructive: true. It stops at the first failed step and saves nothing (failureCode BATCH_STEP_FAILED, failedStepIndex), unless allow_partial is set.',
+  'execute_batch is validated before anything runs (INVALID_PARAMS lists every problem). Deletes, clears and ripple edits run without a confirmation (every call is saved as a new version: UNDO / restore_version / revert_steps bring it back); only delete_variant needs confirm_destructive: true. It stops at the first failed step and saves nothing (failureCode BATCH_STEP_FAILED, failedStepIndex), unless allow_partial is set.',
   'After a call changes the scene, a structural finishing pass (safe-zone repair, timeline reconcile, layout de-stacking) runs unless reconcile: false; the response lists each run in finishingApplied and what it changed in structuralChanges.',
   'Step params accept references instead of ids: @last, @last:<kind>, @step<N>, @primary, @first:<kind>, @all:<kind>, and times such as @end-3 or @last.end+0.5. Receipts list createdLayerIds.',
   'A call still running on the server answers ⏳ running: an identical resend waits for it and is never applied twice.',
