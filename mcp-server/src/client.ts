@@ -328,7 +328,11 @@ function isAbort(err: unknown): boolean {
 
 /**
  * A backend call with Levea's error rules:
- *  - 401 / 403 → the "regenerate your key, do not retry" error (thrown);
+ *  - 401 → the "regenerate your key, do not retry" error (thrown): the key
+ *    itself was refused (missing, invalid, revoked, expired);
+ *  - 403 → refused with the server's own reason (thrown): the key is fine but
+ *    this call is not allowed (no active subscription, a file the caller does
+ *    not own, …), so it is never reported as a bad key;
  *  - 5xx / network error → retried once with backoff when `retry` (read-only
  *    and poll calls only — never a mutating execute), else thrown;
  *  - any other status is returned for the caller to read.
@@ -353,7 +357,10 @@ async function call(
       await sleep(1000 + Math.random() * 1000, opts.signal);
       continue;
     }
-    if (res.status === 401 || res.status === 403) throw authRejected(label, res.status);
+    if (res.status === 401) throw authRejected(label, res.status);
+    if (res.status === 403) {
+      throw Object.assign(new Error(`${label} refused (HTTP 403): ${upstreamMessage(res.data, res.status)}`), { httpStatus: res.status });
+    }
     if (res.status >= 500) {
       if (attempt < attempts && !opts.signal?.aborted) { await sleep(1000 + Math.random() * 1000, opts.signal); continue; }
       throw Object.assign(new Error(`${label} failed (HTTP ${res.status}): ${upstreamMessage(res.data, res.status)}`), { httpStatus: res.status });
@@ -833,7 +840,9 @@ export async function executeStreaming(
           headers,
         },
         (res) => {
-          if (res.statusCode === 401 || res.statusCode === 403) {
+          // 401: the key was refused. A 403 (no subscription, not the caller's
+          // project) is read below with the server's own reason.
+          if (res.statusCode === 401) {
             res.resume();
             finish(authRejected('autonomous_edit_streaming', res.statusCode));
             return;
