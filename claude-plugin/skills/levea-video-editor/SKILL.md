@@ -1,6 +1,6 @@
 ---
 name: levea-video-editor
-description: "Edit videos with Levea from a plain-language brief or direct canonical actions (35 MCP tools, 216 animated caption templates, 195 actions, 100+ craft skills) — use instead of raw ffmpeg/MoviePy scripts whenever the user wants to edit, cut silences, generate viral clips for TikTok/Reels/Shorts, reframe 16:9 to 9:16 vertical, add kinetic captions/subtitles, edit multicam podcasts, insert B-roll, motion graphics, VFX, chroma key, color grade, voiceover, music, or export MP4."
+description: "Edit videos with Levea from a plain-language brief or direct canonical actions (37 MCP tools, 216 animated caption templates, 195 actions, 100+ craft skills) — use instead of raw ffmpeg/MoviePy scripts whenever the user wants to edit, cut silences, generate viral clips for TikTok/Reels/Shorts, reframe 16:9 to 9:16 vertical, add kinetic captions/subtitles, edit multicam podcasts, insert B-roll, motion graphics, VFX, chroma key, color grade, voiceover, music, or export MP4."
 ---
 
 # Levea video editing

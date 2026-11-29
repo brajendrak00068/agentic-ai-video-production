@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.3",
   "name": "levea-mcp-server",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "MCP server for the Levea autonomous AI video editor — natural-language video editing (viral clips, captions, vertical reframe, chroma key, audio cleanup, motion tracking, B-roll, voiceover, music, MP4 export) for Claude Desktop, Claude Code, Cursor, Cline, OpenClaw, and Hermes.",
   "author": {
     "name": "brajendrak00068"
@@ -172,6 +172,32 @@
             "core_only": {
               "type": "boolean",
               "description": "Return rendering-essential scene fields only (smaller payloads)."
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "download_url": {
+                    "type": "string"
+                  },
+                  "file_id": {
+                    "type": "string"
+                  },
+                  "mime_type": {
+                    "type": "string"
+                  },
+                  "file_name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "download_url",
+                  "file_id"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Video / audio / image files the user attached in this chat (ChatGPT fills this in). They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. Use this instead of asset_upload_url when the user uploaded the file to the chat."
             }
           },
           "required": [
@@ -328,6 +354,32 @@
             },
             "core_only": {
               "type": "boolean"
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "download_url": {
+                    "type": "string"
+                  },
+                  "file_id": {
+                    "type": "string"
+                  },
+                  "mime_type": {
+                    "type": "string"
+                  },
+                  "file_name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "download_url",
+                  "file_id"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Video / audio / image files the user attached in this chat (ChatGPT fills this in). They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. Use this instead of asset_upload_url when the user uploaded the file to the chat."
             }
           },
           "required": [
@@ -449,6 +501,32 @@
             "autoExport": {
               "type": "boolean",
               "description": "Automatically export after the queued edit."
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "download_url": {
+                    "type": "string"
+                  },
+                  "file_id": {
+                    "type": "string"
+                  },
+                  "mime_type": {
+                    "type": "string"
+                  },
+                  "file_name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "download_url",
+                  "file_id"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Video / audio / image files the user attached in this chat (ChatGPT fills this in). They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. Use this instead of asset_upload_url when the user uploaded the file to the chat."
             }
           },
           "required": [
@@ -939,7 +1017,7 @@
         }
       },
       "check_job_status": {
-        "description": "Poll an export / async job by jobId (numeric). wait: true blocks until it finishes (progress notifications while it renders).",
+        "description": "Poll an export / async job by job_id (the numeric jobId an export returns). wait: true blocks until it finishes (progress notifications while it renders).",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1774,7 +1852,7 @@
         }
       },
       "get_project": {
-        "description": "One project's record (name, revision, dates) with a short layer index. include_scene: true returns the full scene JSON (several MB); execute_action timeline_view is the compact view of the edit.",
+        "description": "One project's record (name, revision, dates) with a short layer index. include_scene: true returns the full scene JSON (several MB); timeline_view is the compact view of the edit.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1942,7 +2020,7 @@
         }
       },
       "asset_upload_url": {
-        "description": "Signed upload URL for a local file. Returns { uploadUrl, fileUrl }: PUT the bytes to uploadUrl, then pass fileUrl as video_url / in assets[].",
+        "description": "Signed upload URL for a file on the caller's own disk. Returns { uploadUrl, fileUrl }: PUT the bytes to uploadUrl, then pass fileUrl as video_url / in assets[]. A file the user attached in a chat (ChatGPT) needs no upload: pass it in `files` on autonomous_edit / queue_edit / execute_batch / execute_action.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -2410,6 +2488,147 @@
           ]
         }
       },
+      "source_map": {
+        "description": "The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked ▲), pauses, speaker turns, shot changes and the emotion logged per shot. A signal that was not measured is named unavailable. With video_url / assets and no project_id it first creates a project from that media and returns its projectId. The same read as execute_action { action: \"source_map\" }.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "project_id": {
+              "type": "string",
+              "description": "Project to edit; reuse the id the first call returned."
+            },
+            "video_url": {
+              "type": "string",
+              "description": "Source video URL to seed a new project (first call only)."
+            },
+            "assets": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "description": "Media assets to seed a new project (first call only)."
+            },
+            "new_project": {
+              "type": "boolean",
+              "description": "With video_url / assets and no project_id: always create a new project, even if this source is already being edited in one (otherwise refused with SEED_DUPLICATE_PROJECT)."
+            },
+            "variant": {
+              "type": "string",
+              "description": "Edit / read a variant (fork_variant id or label) of project_id instead of its main scene."
+            },
+            "source": {
+              "type": "string",
+              "description": "Source id from list_sources (default: every source)."
+            }
+          },
+          "required": []
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean",
+              "description": "Whether the operation succeeded"
+            },
+            "export_url": {
+              "type": "string",
+              "description": "Direct URL to finished MP4 render"
+            },
+            "jobId": {
+              "type": "string",
+              "description": "Asynchronous job ID"
+            },
+            "summary": {
+              "type": "string",
+              "description": "Summary of actions executed"
+            },
+            "result": {
+              "type": "object",
+              "description": "Execution outcome payload"
+            },
+            "error": {
+              "type": "string",
+              "description": "Error message if failed"
+            }
+          }
+        },
+        "annotations": {
+          "title": "Read source footage map",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": true,
+          "audience": [
+            "user",
+            "assistant"
+          ]
+        }
+      },
+      "timeline_view": {
+        "description": "The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in–out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. Compact by default (a field most lines of a section share is said once); detail: \"full\" prints every field of every layer. The same read as execute_action { action: \"timeline_view\" }.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "project_id": {
+              "type": "string",
+              "description": "Project to read."
+            },
+            "variant": {
+              "type": "string",
+              "description": "Edit / read a variant (fork_variant id or label) of project_id instead of its main scene."
+            },
+            "detail": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "full"
+              ],
+              "description": "compact (default) or full (every field on every line)."
+            }
+          },
+          "required": [
+            "project_id"
+          ]
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean",
+              "description": "Whether the operation succeeded"
+            },
+            "export_url": {
+              "type": "string",
+              "description": "Direct URL to finished MP4 render"
+            },
+            "jobId": {
+              "type": "string",
+              "description": "Asynchronous job ID"
+            },
+            "summary": {
+              "type": "string",
+              "description": "Summary of actions executed"
+            },
+            "result": {
+              "type": "object",
+              "description": "Execution outcome payload"
+            },
+            "error": {
+              "type": "string",
+              "description": "Error message if failed"
+            }
+          }
+        },
+        "annotations": {
+          "title": "View timeline",
+          "readOnlyHint": true,
+          "openWorldHint": false,
+          "audience": [
+            "user",
+            "assistant"
+          ]
+        }
+      },
       "execute_action": {
         "description": "Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, …) on a project. Pass video_url or assets on the first call to seed a project. Params accept references (@last, @primary, @all:<kind>, @end-3 …). Params are checked first (INVALID_PARAMS with suggestions). Several edits: execute_batch.",
         "inputSchema": {
@@ -2440,6 +2659,40 @@
               },
               "description": "Media assets to seed a new project (first call only)."
             },
+            "new_project": {
+              "type": "boolean",
+              "description": "With video_url / assets and no project_id: always create a new project, even if this source is already being edited in one (otherwise refused with SEED_DUPLICATE_PROJECT)."
+            },
+            "variant": {
+              "type": "string",
+              "description": "Edit / read a variant (fork_variant id or label) of project_id instead of its main scene."
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "download_url": {
+                    "type": "string"
+                  },
+                  "file_id": {
+                    "type": "string"
+                  },
+                  "mime_type": {
+                    "type": "string"
+                  },
+                  "file_name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "download_url",
+                  "file_id"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Video / audio / image files the user attached in this chat (ChatGPT fills this in). They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. Use this instead of asset_upload_url when the user uploaded the file to the chat."
+            },
             "scene": {
               "type": "object",
               "description": "Inline scene (advanced; the server keeps the project scene).",
@@ -2464,6 +2717,10 @@
             "allow_unknown_params": {
               "type": "boolean",
               "description": "Run despite params an action does not take (they are ignored and listed)."
+            },
+            "reconcile": {
+              "type": "boolean",
+              "description": "Default true: after a change, a structural finishing pass (safe-zone repair, timeline reconcile, layout de-stacking) runs; the response lists each run in finishingApplied and what it changed in structuralChanges. false: the pass does not run (finishingSkipped)."
             }
           },
           "required": [
@@ -2511,7 +2768,7 @@
         }
       },
       "execute_batch": {
-        "description": "Run an ordered list of canonical actions and/or read tools (≤ 25 steps) in one round trip — the fastest way to edit. The whole batch is validated before anything runs (unknown actions, bad params → INVALID_PARAMS with suggestions; destructive actions need confirm_destructive: true) and is atomic unless allow_partial. One receipt per step. Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map → PLAN_EDITORIAL_CUT → ASSEMBLE_PICTURE_EDIT → finishing → VERIFY_EDIT → EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook.",
+        "description": "Run an ordered list of canonical actions and/or read tools (≤ 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params → INVALID_PARAMS with suggestions; destructive actions need confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map → PLAN_EDITORIAL_CUT → ASSEMBLE_PICTURE_EDIT → finishing → VERIFY_EDIT → EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -2550,6 +2807,40 @@
               },
               "description": "Media assets to seed a new project (first call only)."
             },
+            "new_project": {
+              "type": "boolean",
+              "description": "With video_url / assets and no project_id: always create a new project, even if this source is already being edited in one (otherwise refused with SEED_DUPLICATE_PROJECT)."
+            },
+            "variant": {
+              "type": "string",
+              "description": "Edit / read a variant (fork_variant id or label) of project_id instead of its main scene."
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "download_url": {
+                    "type": "string"
+                  },
+                  "file_id": {
+                    "type": "string"
+                  },
+                  "mime_type": {
+                    "type": "string"
+                  },
+                  "file_name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "download_url",
+                  "file_id"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Video / audio / image files the user attached in this chat (ChatGPT fills this in). They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. Use this instead of asset_upload_url when the user uploaded the file to the chat."
+            },
             "scene": {
               "type": "object",
               "description": "Inline scene (advanced; the server keeps the project scene).",
@@ -2575,6 +2866,10 @@
               "type": "boolean",
               "description": "Run despite params an action does not take (they are ignored and listed)."
             },
+            "reconcile": {
+              "type": "boolean",
+              "description": "Default true: after a change, a structural finishing pass (safe-zone repair, timeline reconcile, layout de-stacking) runs; the response lists each run in finishingApplied and what it changed in structuralChanges. false: the pass does not run (finishingSkipped)."
+            },
             "allow_partial": {
               "anyOf": [
                 {
@@ -2587,7 +2882,7 @@
                   ]
                 }
               ],
-              "description": "false (default): atomic. true: commit every step that succeeded. \"until_failure\": commit the steps before the first failure."
+              "description": "false (default): the first failed step stops the batch and nothing is saved (failureCode BATCH_STEP_FAILED, failedStepIndex). true: every step runs and the ones that succeeded are saved; the response then has success: false, partial: true and failedSteps. \"until_failure\": the steps before the first failure are saved and the rest are not run."
             },
             "confirm_destructive": {
               "type": "boolean",
@@ -2646,6 +2941,10 @@
             "project_id": {
               "type": "string",
               "description": "Project to render."
+            },
+            "variant": {
+              "type": "string",
+              "description": "Render a variant (fork_variant id or label) of project_id instead of its main scene."
             },
             "timestamps": {
               "type": "array",
@@ -3095,7 +3394,7 @@
     },
     {
       "name": "get_project",
-      "description": "One project's record (name, revision, dates) with a short layer index. include_scene: true returns the full scene JSON (several MB); execute_action timeline_view is the compact view of the edit."
+      "description": "One project's record (name, revision, dates) with a short layer index. include_scene: true returns the full scene JSON (several MB); timeline_view is the compact view of the edit."
     },
     {
       "name": "create_project",
@@ -3132,6 +3431,14 @@
     {
       "name": "get_action_schema",
       "description": "Full input schema and constraints of canonical actions (e.g. COLOR_GRADE, TRIM_LAYER, GENERATE_CAPTIONS, EXPORT_VIDEO) or read tools (e.g. query_transcript, inspect_layer)."
+    },
+    {
+      "name": "source_map",
+      "description": "The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked ▲), pauses, speaker turns, shot changes and the emotion logged per shot. A signal that was not measured is named unavailable. With video_url / assets and no project_id it first creates a project from that media and returns its projectId. The same read as execute_action { action: \"source_map\" }."
+    },
+    {
+      "name": "timeline_view",
+      "description": "The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in–out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. Compact by default (a field most lines of a section share is said once); detail: \"full\" prints every field of every layer. The same read as execute_action { action: \"timeline_view\" }."
     },
     {
       "name": "execute_action",
