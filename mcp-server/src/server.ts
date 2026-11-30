@@ -1615,9 +1615,18 @@ export function listedTools(autonomous: boolean): typeof TOOLS {
     .map((t) => (DIRECT_ONLY_TEXT[t.name] ? withTextEdits(t, DIRECT_ONLY_TEXT[t.name]!) as (typeof TOOLS)[number] : t));
 }
 
-/** The answer to a call of a hidden tool: what it is and the flag that lists it, not "unknown tool". */
-function autonomousOffMessage(name: string): string {
-  return `❌ ${name} is off by default since levea-mcp-server 0.8.0: Levea's autonomous mode (${[...AUTONOMOUS_TOOL_NAMES].join(', ')}) is opt-in on this server. ${AUTONOMOUS_FLAG}=1 in the MCP server's environment turns it on. The direct tools (search_tools, get_action_schema, execute_action, execute_batch, render_preview) are on.`;
+/**
+ * The answer to a call of a hidden tool: what it is and who can list it, not
+ * "unknown tool". A hosted server's caller does not run the process, so it is
+ * told that it cannot turn the mode on there and where it can.
+ */
+export function autonomousOffMessage(name: string, hosted: boolean): string {
+  const mode = `Levea's autonomous mode (${[...AUTONOMOUS_TOOL_NAMES].join(', ')})`;
+  const direct = 'The direct tools (search_tools, get_action_schema, execute_action, execute_batch, render_preview) are on.';
+  if (hosted) {
+    return `❌ ${name} is not offered on this hosted MCP server: ${mode} is off here, and a connected client cannot turn it on (${AUTONOMOUS_FLAG}=1 goes in the server's own environment, set by whoever runs it). The local package lists it with that variable set: npx -y levea-mcp-server, with ${AUTONOMOUS_FLAG}=1 and LEVEA_API_KEY in its env. ${direct}`;
+  }
+  return `❌ ${name} is off by default since levea-mcp-server 0.8.0: ${mode} is opt-in on this server. ${AUTONOMOUS_FLAG}=1 in the MCP server's environment turns it on. ${direct}`;
 }
 
 /**
@@ -1662,7 +1671,12 @@ export interface LeveaMcpServer {
   close(): Promise<void>;
 }
 
-export function createLeveaMcpServer(opts: { localFiles?: boolean } = {}): LeveaMcpServer {
+/**
+ * `localFiles`: the stdio binary, which may read files on the caller's machine.
+ * `hosted`: served over HTTP (handleLeveaMcpHttpRequest) to clients that do not
+ * run the process and cannot set its environment.
+ */
+export function createLeveaMcpServer(opts: { localFiles?: boolean; hosted?: boolean } = {}): LeveaMcpServer {
   const autonomous = autonomousEnabled();
   const tools = listedTools(autonomous);
   const server = new Server(
@@ -1680,7 +1694,7 @@ export function createLeveaMcpServer(opts: { localFiles?: boolean } = {}): Levea
         `Unknown tool "${String(name)}". tools/list has the ${tools.length} Levea tools; run a canonical action with execute_action { action: "${String(name)}" } (search_tools lists them).`,
       );
     }
-    if (!autonomous && AUTONOMOUS_TOOL_NAMES.has(name)) return fail(autonomousOffMessage(name));
+    if (!autonomous && AUTONOMOUS_TOOL_NAMES.has(name)) return fail(autonomousOffMessage(name, opts.hosted === true));
     const args = (req.params.arguments || {}) as Record<string, unknown>;
     const progressToken = req.params._meta?.progressToken;
     const ctx: DispatchCtx = {

@@ -85,20 +85,21 @@ Payments:           No in-connector checkout; edits consume the user's
 
 **Short description (paste-ready):**
 
-> Autonomous AI video editor. Say the edit — Levea plans, executes, verifies, and
-> exports the finished video. Podcast-to-reels, captions, B-roll, music, vertical
-> reframe, voiceover, and cloud MP4 export from one sentence.
+> AI video editor in ChatGPT. Describe the edit: ChatGPT plans it with Levea's
+> editing tools, Levea runs each step on a cloud GPU timeline, shows frames, and
+> exports the MP4. Clips, captions, B-roll, music, vertical reframe and voiceover.
 
 **Long description (paste-ready):**
 
-> Levea is an autonomous AI video-production platform. Delegate complete editing
-> workflows in natural language: turn long podcasts and interviews into vertical
-> reels with captions; add professional transitions, kinetic typography, B-roll,
-> music and sound effects; reframe to 9:16 with speaker tracking; clean up silence
-> and filler words; generate AI voiceover; color grade; and export platform-ready
-> MP4s. Long renders run as trackable jobs with status polling until the export is
-> ready. Destructive operations are approval-gated, and every result carries a
-> verification report. Requires a Levea account (free tier available).
+> Levea is a cloud GPU video editor that ChatGPT drives with 195 editing actions.
+> Describe what you want: ChatGPT plans the edit, and Levea runs each step exactly
+> as asked and reports what happened. Turn long podcasts and interviews into
+> vertical reels with captions; add transitions, kinetic typography, B-roll, music
+> and sound effects; reframe to 9:16 with speaker tracking; remove silences and
+> filler words; generate AI voiceover; color grade; and export platform-ready MP4s.
+> ChatGPT can render preview frames to check the edit before exporting. Every edit
+> is saved as a new version you can undo or restore, and exports run as trackable
+> jobs. Requires a Levea account (free tier available).
 
 **Step 4 — confirmations + Submit for review.** One version in review at a time per
 MCP integration; to amend, **Cancel Review** and resubmit the same draft. Status by
@@ -112,18 +113,26 @@ Optional (not required for v1): package **skills** (repeatable workflows such as
 
 ## 3. Annotation justification table (what Scan Tools imports and reviewers grade)
 
-Source of truth: `src/server.ts` `TOOL_ANNOTATIONS` (2026-11-05). "—" = hint absent.
-
-> **Out of date since 2026-11-30.** The hosted endpoint now runs `levea-mcp-server` 0.8.2 and lists 37 tools: the direct tools (`search_tools`, `get_action_schema`, `source_map`, `timeline_view`, `execute_action`, `execute_batch`, `render_preview`, the skill tools and the read tools) and the management tools below. It does not list `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit` or `get_active_task`. Rebuild this table and the descriptions in §2 from the live tool list before submitting (the §5 test prompts already use the direct tools).
+Source of truth: `src/server.ts` `TOOL_ANNOTATIONS`, as listed by the hosted endpoint
+(`levea-mcp-server` 0.8.3, 37 tools, 2026-11-30). "—" = hint absent. Regenerate with
+`node -e "for (const t of require('./dist/server.js').listedTools(false)) console.log(t.name, t.annotations)"`
+after `npm run build`.
 
 | Tool | Title | readOnly | destructive | openWorld | Why the hints match behavior |
 |---|---|---|---|---|---|
-| `autonomous_edit` | Edit video | false | true | true | Mutates the project and can cut/replace/remove content irreversibly within the edit; fetches arbitrary public media URLs (YouTube, CDN) so it reaches the open web. Safeguard: `requirePlanApproval` pauses before execution. |
-| `autonomous_edit_streaming` | Edit video (live progress) | false | true | true | Same behavior with per-step progress events. |
-| `queue_edit` | Queue video edit | false | true | true | Same behavior, asynchronous (`taskId` → `check_task_status`). |
-| `check_job_status` | Check job status | true | — | false | Polls a render/generation job in the caller's own account. |
-| `check_task_status` | Check task status | true | — | false | Polls a queued edit in the caller's account. |
-| `get_active_task` | Get active task | true | — | false | Reads the project's in-flight task. |
+| `search_tools` | Search canonical editor tools | true | — | false | Lists the editing actions, read tools and preset catalogs; reads nothing of the user's. |
+| `get_action_schema` | Get canonical action schema | true | — | false | Returns an action's parameter schema; no state. |
+| `source_map` | Read source footage map | false | false | true | Reads a project's source footage (transcript, loudness, pauses, shots). Not read-only because a call with `video_url` / `assets` and no `project_id` first creates a project from that media, fetching a public URL (open web). |
+| `timeline_view` | View timeline | true | — | false | Reads the project's edit as a short text summary. |
+| `execute_action` | Execute canonical editor action | false | true | true | Runs one editing action on the project (cuts, deletes and replacements change the edit; every call is saved as a version that `UNDO` / `restore_version` bring back) or one read tool; import and B-roll actions fetch public media URLs. |
+| `execute_batch` | Execute canonical action batch | false | true | true | The same for up to 25 steps, validated before anything runs and atomic unless `allow_partial`. |
+| `render_preview` | Render GPU preview screenshots | true | — | false | Renders frames of the current edit; changes nothing. |
+| `create_shader_effect` | Create shader effect | false | false | false | Saves a new effect to the caller's library; overwrites nothing. |
+| `list_shader_effects` | List shader effects | true | — | false | Reads the caller's effect library. |
+| `apply_shader_effect` | Apply shader effect | false | false | false | Adds an effect to a project; the call is saved as a version and the effect can be removed. |
+| `delete_shader_effect` | Delete shader effect | false | true | false | Irreversible deletion of a saved effect (layers already using it keep their own copy). |
+| `check_job_status` | Check job status | true | — | false | Polls an export / render job in the caller's own account. |
+| `check_task_status` | Check task status | true | — | false | Polls a direct call that answered `status: "running"` (`dc_…` task id). |
 | `list_caption_templates` | List caption templates | true | — | false | Lists built-in + the caller's saved templates. |
 | `apply_caption_template` | Apply caption template | false | false | false | Restyles captions in a project; reversible by re-applying another template. |
 | `save_caption_template` | Save caption template | false | false | false | Creates/updates a named template owned by the caller. |
@@ -142,6 +151,11 @@ Source of truth: `src/server.ts` `TOOL_ANNOTATIONS` (2026-11-05). "—" = hint a
 | `list_assets` | List assets | true | — | false | Reads the caller's media gallery. |
 | `delete_asset` | Delete asset | false | true | false | Irreversible deletion of media. |
 | `transcribe_asset` | Transcribe asset | false | false | false | Creates a transcript artifact for an asset already in the caller's account. |
+| `search_skills` | Search production craft skills | true | — | false | Searches Levea's craft playbooks and the caller's own skills. |
+| `load_skill` | Load production craft skill | true | — | false | Reads one or more playbooks. |
+| `read_skill_resource` | Read skill reference resource | true | — | false | Reads a file bundled with a playbook. |
+| `save_skill` | Save your own skill | false | false | false | Saves the caller's own playbook as `user/<slug>`. Saving again under the same slug replaces it, which a reviewer may read as destructive. `[VERIFY: consider destructiveHint: true, as on update_brand_kit]` |
+| `delete_skill` | Delete your own skill | false | true | false | Irreversible deletion of the caller's own skill. |
 | `editor_health` | Check editor health | true | — | false | Unauthenticated connectivity probe; returns backend health only. |
 
 Reads intentionally omit `destructiveHint` (absence = not destructive). If OpenAI's
@@ -159,9 +173,9 @@ in your privacy policy. Rule: **remove rather than disclose** where possible.
 - [x] **`raw` backend payloads are NOT surfaced in tool output** — verified in
   `src/server.ts` (only `raw.type` is read for outcome mapping). Re-verify after any
   server change before rescanning.
-- [ ] Enumerate `structuredContent` per tool group: edit results (`reply`,
-  `workingMemory`, `verificationReport`, `quality`, `modelsUsed`, `videoUrl`,
-  `jobId`), management CRUD objects (project/asset/brand/template fields), job/task
+- [ ] Enumerate `structuredContent` per tool group: direct-call receipts
+  (per-step results, `createdLayerIds`, `finishingApplied`, `structuralChanges`,
+  `projectId`, `videoUrl`, `jobId`), management CRUD objects (project/asset/brand/template fields), job/task
   status objects. Check each for internal identifiers (trace/session/request IDs,
   internal account IDs, debug timing) — strip what the user doesn't need. `[VERIFY]`
 - [ ] No secrets ever in responses (API keys, tokens, signed internals). `[VERIFY]`

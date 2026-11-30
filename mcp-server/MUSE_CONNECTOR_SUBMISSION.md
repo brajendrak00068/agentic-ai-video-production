@@ -17,7 +17,7 @@ else is paste-ready.
 | OAuth 2.1 | ✅ Built-in authorization server (`McpOAuthService.ts`), scope `levea`; read-only-scope note in §5 |
 | Backend API | ✅ Live: `https://api.livecore.ai/api/v1/misc/openclaw/v1/*` |
 | Per-user auth | ✅ `LEVEA_API_KEY` → `Authorization: Bearer <key>`; no shared key in hosted mode (scoped config never reads env) |
-| Async job pattern (§1.1 "preserve progress") | ✅ `jobId`→`check_job_status`, `taskId`→`check_task_status`, `status:"running"`→`get_active_task`, `awaiting_approval`→`planDecision` |
+| Async job pattern (§1.1 "preserve progress") | ✅ export `jobId`→`check_job_status`; a direct call that outlives the request answers `status:"running"` with a `taskId` (`dc_…`)→`check_task_status`; an identical resend waits for the running call and is never applied twice |
 | Tool read/write/sensitive classification (§3.2, §5.6) | ✅ Documented in §4 below |
 | Connector icon 512×512 | ⚠️ `icon.png` is 1024×1024 — export a 512×512 copy |
 | Test account + demo (§5.5) | ❌ Owner creates (see §5) |
@@ -80,11 +80,12 @@ and exports end-to-end:
 - "Add captions, B-roll, music and sound effects."
 - "Create a complete YouTube-ready video."
 
-**Value beyond the browser (§1.2).** A browser cannot edit video. Levea is an autonomous
-editing agent: Muse hands it one sentence and receives a verified, rendered MP4 URL plus
-job IDs for long renders. Progress is preserved across long operations — edits that outlive
-a request return a resumable `running` status with polling tools, and destructive edits can
-pause for plan approval (`requirePlanApproval`) before executing.
+**Value beyond the browser (§1.2).** A browser cannot edit video. Levea gives Muse a cloud
+GPU editing timeline with 195 editing actions: Muse plans the edit, Levea runs each action
+exactly as given and reports what happened, renders preview frames for Muse to check, and
+returns a rendered MP4 URL, with job IDs for long renders. Progress is preserved across long
+operations — calls that outlive a request return a resumable `running` status with polling
+tools — and every edit is saved as a version that can be undone or restored.
 
 **Account / plan / regional restrictions.** Requires a Levea account (free tier available).
 Usage limits follow the user's plan. `[VERIFY: any regional restrictions, or "none".]`
@@ -152,53 +153,62 @@ on 401) — preferred — or `Authorization: Bearer <LEVEA_API_KEY>`; alternates
 `x-levea-api-key` header / `?apiKey=` query for URL registries. Test credentials: see §6.
 **Scopes:** single OAuth scope `levea` covering the tools below. Read-only scope option
 (guidelines §3.1): not offered today. Mitigation for review: Muse asks on first use for
-every write and on every use for sensitive writes, and destructive edits additionally
-support plan approval. `[VERIFY: ship a levea.readonly scope before submission, or
+every write and on every use for sensitive writes, and every edit is saved as a version
+that `UNDO` / `restore_version` revert. `[VERIFY: ship a levea.readonly scope before submission, or
 answer this in review.]`
 **Rate limits:** `[VERIFY: current per-key limits]`. Long-running operations use the async
 job pattern instead of repeated calls; clients are instructed to poll, never re-invoke.
 
 ### Status & error handling (§1.1, §4.7)
 
-- Mutating edits return a final `videoUrl`, or `jobId`/`taskId` + `status:"running"` for
-  long work — poll `check_job_status` / `check_task_status`; never re-invoke to "check progress".
-- `status:"awaiting_approval"` (plan-approval mode) — resume with `planDecision:"approve"`.
+- `EXPORT_VIDEO` returns a `videoUrl` when the render finishes within the call, else a
+  `jobId` — poll `check_job_status`. A direct call that outlives the request answers
+  `status:"running"` with a `taskId` — poll `check_task_status`; never re-invoke to "check
+  progress" (an identical resend waits for the running call and is never applied twice).
 - Quoted vs. confirmed: a result is only reported complete with a terminal job status and
-  `videoUrl`; `verificationReport.status:"verified"` means the rendered frames passed checks.
-- 401/403 = bad/expired key (do not retry — regenerate); 5xx/network = retry once with
-  backoff. All failures return `isError:true` with a structured `error`.
+  `videoUrl`. Direct results are receipts of what ran; checking the edit is the calling
+  agent's job (`render_preview` frames, the `VERIFY_EDIT` action).
+- 401 = the key was refused (reconnect / regenerate; do not retry with the same key);
+  403 = a call this key may not make (no active subscription, a file the caller does not
+  own), with the server's reason; 5xx/network = retry once with backoff. All failures return `isError:true` with a structured `error`.
 
 ### Tool classification (§3.2 / §5.6 — annotate in the portal when §5.6 ships)
 
-> **Out of date since 2026-11-30.** The hosted endpoint now lists 37 tools (`levea-mcp-server` 0.8.2): the direct tools (`search_tools`, `get_action_schema`, `source_map`, `timeline_view`, `execute_action`, `execute_batch`, `render_preview`, the skill tools and the read tools) plus the management tools. `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit` and `get_active_task` are not listed. Rebuild this table and the §5.5 demo script from the live tool list before submitting.
-
-**Reads (10)** — retrieve information, no state change (full side-effect notes in the
-table below). **Writes (11)** — create/change state. **Sensitive writes (4)** — the
-irreversible `delete_*` tools.
+**Reads (17)** — retrieve information, no state change (full side-effect notes in the
+table below). **Writes (14)** — create/change state. **Sensitive writes (6)** — the
+irreversible `delete_*` tools. These are the 37 tools the hosted endpoint lists
+(`levea-mcp-server` 0.8.3, 2026-11-30).
 
 | Tool | Class | Side effects |
 |---|---|---|
 | `editor_health` | Read | none; unauthenticated |
+| `search_tools` / `get_action_schema` | Read | none (action catalog and schemas) |
+| `timeline_view` / `render_preview` | Read | none (reads the project's edit; renders frames of it) |
 | `list_projects` / `get_project` | Read | none |
 | `list_assets` | Read | none |
-| `list_caption_templates` / `list_brand_kits` / `get_brand_kit` | Read | none |
-| `check_job_status` / `check_task_status` / `get_active_task` | Read | none |
-| `autonomous_edit` | **Write** | plans + executes a full edit; may auto-queue an export job; supports `requirePlanApproval` pause-before-execute |
-| `autonomous_edit_streaming` | **Write** | same as above, with per-step progress notifications |
-| `queue_edit` | **Write** | fire-and-forget edit; returns `taskId` |
+| `list_caption_templates` / `list_brand_kits` / `get_brand_kit` / `list_shader_effects` | Read | none |
+| `search_skills` / `load_skill` / `read_skill_resource` | Read | none |
+| `check_job_status` / `check_task_status` | Read | none |
+| `source_map` | **Write** | reads the source footage; with `video_url` / `assets` and no `project_id` it first creates a project from that media |
+| `execute_action` / `execute_batch` | **Write** | run canonical editing actions on the project (cuts, deletes and replacements change the edit; every call is saved as a version that `UNDO` / `restore_version` bring back); `EXPORT_VIDEO` queues an export job |
 | `create_project` | **Write** | creates a project |
 | `create_brand_kit` / `update_brand_kit` | **Write** | brand kit state |
 | `save_caption_template` / `save_current_caption_template` / `apply_caption_template` | **Write** | template state / applies to project |
+| `create_shader_effect` / `apply_shader_effect` | **Write** | effect library / applies to project |
+| `save_skill` | **Write** | saves the caller's own playbook (`user/<slug>`) |
 | `asset_upload_url` | **Write** | issues a signed PUT URL; upload creates a stored asset |
 | `transcribe_asset` | **Write** | creates a transcript artifact |
 | `delete_project` | **Sensitive write** | irreversible deletion of project + scenes |
 | `delete_asset` | **Sensitive write** | irreversible deletion of media |
 | `delete_brand_kit` | **Sensitive write** | irreversible deletion |
 | `delete_caption_template` | **Sensitive write** | irreversible deletion |
+| `delete_shader_effect` | **Sensitive write** | irreversible deletion of a saved effect |
+| `delete_skill` | **Sensitive write** | irreversible deletion of the caller's own skill |
 
 - No payment, purchase, messaging, or publishing tools exist in this connector, so no
-  transaction (§4.7) or send/share sensitive-write categories apply. The four `delete_*`
-  tools are the only irreversible actions and are designated **sensitive writes** — they
+  transaction (§4.7) or send/share sensitive-write categories apply. The six `delete_*`
+  tools are the only irreversible actions (edits made with `execute_action` /
+  `execute_batch` are versioned and can be undone) and are designated **sensitive writes** — they
   require user approval on every use, which matches Muse's HITL model (§3.3).
 - Tool descriptions are factual; none steer Muse, conceal side effects, or request
   unapproved actions (§3.2).
@@ -213,16 +223,19 @@ irreversible `delete_*` tools.
 3. Seed it: one 30–60 min talking-head/podcast video, 2–3 short B-roll clips, one brand
    kit, one saved caption template. `[VERIFY: uploaded]`
 4. Demo script for reviewers (each maps to documented behavior):
-   - "Turn my 60-minute podcast into 3 viral reels with captions." → `autonomous_edit`
-     (or `queue_edit` + `check_task_status` for the long render) → MP4 URLs
+   - "Turn my 60-minute podcast into 3 viral reels with captions." → `source_map` →
+     `execute_batch` (`GENERATE_VIRAL_CLIPS`, `GENERATE_CAPTIONS`) → `render_preview` →
+     `EXPORT_VIDEO` → `check_job_status` → MP4 URLs
    - "Add captions with the hormozi template to my latest project." → `list_caption_templates`
-     → `apply_caption_template` / `autonomous_edit`
-   - "Apply my brand kit and export a vertical version." → `list_brand_kits` → `autonomous_edit`
-     with `brandId`
+     → `apply_caption_template`
+   - "Apply my brand kit and export a vertical version." → `list_brand_kits` → `get_brand_kit`
+     (palette, fonts, logo) → `execute_batch` (`VERTICAL_REFRAME`, title / caption steps in
+     the kit's fonts and colours) → `EXPORT_VIDEO`
    - Destructive-path demo: "Delete the project named X." → `delete_project` — must surface
      as a **sensitive write** approval in Muse
-   - Approval-flow demo: `autonomous_edit` with `requirePlanApproval:true` → returns plan +
-     `awaiting_approval`; approve via `planDecision:"approve"`
+   - Plan-first demo: Muse shows the steps it will run and checks them with `execute_batch`
+     `dry_run: true` (nothing runs); after approval `execute_batch` runs them, and `UNDO` /
+     `restore_version` revert them
 5. Note for reviewers: full edits with export take minutes, not seconds — that is expected;
    status tools report progress (`§1.1` progress-preservation).
 
@@ -230,14 +243,15 @@ irreversible `delete_*` tools.
 
 ## 7. Compliance notes (Terms + Policies — points reviewers will probe)
 
-- **Bounded action range (Policies §1.3):** `autonomous_edit` is non-deterministic in
-  planning but bounded in execution — it can only invoke a server-side allowlist of
-  canonical editing actions; no shell, filesystem, or raw-renderer access is exposed.
+- **Bounded action range (Policies §1.3):** Muse plans; Levea executes only canonical
+  editing actions from a server-side registry (195), each validated against its schema
+  before it runs; no shell, filesystem, or raw-renderer access is exposed.
 - **Biometric rule (Policies §1.7):** face tracking/face blur are framing- and
   privacy-features; they never identify individuals. No biometric identification exists
   anywhere in the connector.
-- **HITL mapping:** destructive in-edit operations pause for plan approval
-  (`requirePlanApproval`); the four `delete_*` tools are sensitive writes needing approval
+- **HITL mapping:** `execute_action` / `execute_batch` are annotated destructive, so Muse
+  asks before running them, and every call is saved as a version that `UNDO` /
+  `restore_version` revert; the six `delete_*` tools are sensitive writes needing approval
   every use. Approval scope is respected — no action is taken beyond what was approved (§3.4).
 - **No prohibited content facilitation:** the editor refuses illegal/harmful requests
   server-side `[VERIFY: link to acceptable-use policy]`.
