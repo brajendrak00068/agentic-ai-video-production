@@ -177,7 +177,7 @@ job pattern instead of repeated calls; clients are instructed to poll, never re-
 **Reads (17)** — retrieve information, no state change (full side-effect notes in the
 table below). **Writes (14)** — create/change state. **Sensitive writes (6)** — the
 irreversible `delete_*` tools. These are the 37 tools the hosted endpoint lists
-(`levea-mcp-server` 0.8.3, 2026-11-30).
+(`levea-mcp-server` 0.8.4, 2026-11-30).
 
 | Tool | Class | Side effects |
 |---|---|---|
@@ -193,9 +193,9 @@ irreversible `delete_*` tools. These are the 37 tools the hosted endpoint lists
 | `execute_action` / `execute_batch` | **Write** | run canonical editing actions on the project (cuts, deletes and replacements change the edit; every call is saved as a version that `UNDO` / `restore_version` bring back); `EXPORT_VIDEO` queues an export job |
 | `create_project` | **Write** | creates a project |
 | `create_brand_kit` / `update_brand_kit` | **Write** | brand kit state |
-| `save_caption_template` / `save_current_caption_template` / `apply_caption_template` | **Write** | template state / applies to project |
+| `save_caption_template` / `save_current_caption_template` / `apply_caption_template` | **Write** | template state / applies to project; a save under a name already in use replaces that template (annotated destructive) |
 | `create_shader_effect` / `apply_shader_effect` | **Write** | effect library / applies to project |
-| `save_skill` | **Write** | saves the caller's own playbook (`user/<slug>`) |
+| `save_skill` | **Write** | saves the caller's own playbook (`user/<slug>`); a slug already in use is replaced (annotated destructive) |
 | `asset_upload_url` | **Write** | issues a signed PUT URL; upload creates a stored asset |
 | `transcribe_asset` | **Write** | creates a transcript artifact |
 | `delete_project` | **Sensitive write** | irreversible deletion of project + scenes |

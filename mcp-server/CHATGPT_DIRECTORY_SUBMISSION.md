@@ -114,7 +114,7 @@ Optional (not required for v1): package **skills** (repeatable workflows such as
 ## 3. Annotation justification table (what Scan Tools imports and reviewers grade)
 
 Source of truth: `src/server.ts` `TOOL_ANNOTATIONS`, as listed by the hosted endpoint
-(`levea-mcp-server` 0.8.3, 37 tools, 2026-11-30). "—" = hint absent. Regenerate with
+(`levea-mcp-server` 0.8.4, 37 tools, 2026-11-30). "—" = hint absent. Regenerate with
 `node -e "for (const t of require('./dist/server.js').listedTools(false)) console.log(t.name, t.annotations)"`
 after `npm run build`.
 
@@ -135,8 +135,8 @@ after `npm run build`.
 | `check_task_status` | Check task status | true | — | false | Polls a direct call that answered `status: "running"` (`dc_…` task id). |
 | `list_caption_templates` | List caption templates | true | — | false | Lists built-in + the caller's saved templates. |
 | `apply_caption_template` | Apply caption template | false | false | false | Restyles captions in a project; reversible by re-applying another template. |
-| `save_caption_template` | Save caption template | false | false | false | Creates/updates a named template owned by the caller. |
-| `save_current_caption_template` | Save current captions as template | false | false | false | Saves the project's caption styling as a template. |
+| `save_caption_template` | Save caption template | false | true | false | Saves a named template owned by the caller; saving under a name the caller already uses replaces that template (no earlier copy is kept). |
+| `save_current_caption_template` | Save current captions as template | false | true | false | Saves the project's caption styling as a template; a name already in use is replaced. |
 | `delete_caption_template` | Delete caption template | false | true | false | Irreversible deletion of a saved template. |
 | `list_brand_kits` | List brand kits | true | — | false | Reads the caller's brand kits. |
 | `get_brand_kit` | Get brand kit | true | — | false | Reads one brand kit. |
@@ -154,7 +154,7 @@ after `npm run build`.
 | `search_skills` | Search production craft skills | true | — | false | Searches Levea's craft playbooks and the caller's own skills. |
 | `load_skill` | Load production craft skill | true | — | false | Reads one or more playbooks. |
 | `read_skill_resource` | Read skill reference resource | true | — | false | Reads a file bundled with a playbook. |
-| `save_skill` | Save your own skill | false | false | false | Saves the caller's own playbook as `user/<slug>`. Saving again under the same slug replaces it, which a reviewer may read as destructive. `[VERIFY: consider destructiveHint: true, as on update_brand_kit]` |
+| `save_skill` | Save your own skill | false | true | false | Saves the caller's own playbook as `user/<slug>`; saving under a slug already used replaces that skill, and its previous playbook is not kept. |
 | `delete_skill` | Delete your own skill | false | true | false | Irreversible deletion of the caller's own skill. |
 | `editor_health` | Check editor health | true | — | false | Unauthenticated connectivity probe; returns backend health only. |
 
