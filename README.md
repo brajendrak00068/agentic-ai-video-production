@@ -98,9 +98,9 @@ Levea is a cloud non-linear editor (multi-track timeline, GPU compositor, vision
 | **Checking** | Your agent looks at `render_preview` frames and runs `VERIFY_EDIT` | Levea checks the rendered frames, repairs failures and returns a `verificationReport` |
 
 **Turning on autonomous mode:**
-- **Hosted endpoint:** currently lists all 39 tools, autonomous mode included (it moves to the direct-tools default in a later release).
+- **Hosted endpoint:** not offered; it lists the 37 direct tools only.
 - **Local `levea-mcp-server` (0.8.0+):** set `LEVEA_ENABLE_AUTONOMOUS=1`. In the Claude Desktop `.mcpb` (0.8.0+), switch on **Enable autonomous mode**.
-- **OpenClaw and Hermes plugins:** both modes are always on.
+- **OpenClaw plugin and Hermes plugin (`hermes-plugin/`):** both modes are always on. The Hermes MCP registration (`hermes-levea/`) gets what the server it points at lists.
 
 ### What a direct-tools edit looks like
 

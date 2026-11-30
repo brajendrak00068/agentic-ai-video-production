@@ -11,8 +11,8 @@ else is paste-ready.
 
 | Requirement | Status |
 |---|---|
-| MCP server (39 tools) | ✅ Published: npm `levea-mcp-server`, registry `io.github.brajendrak00068/levea-mcp-server` |
-| Hosted Streamable HTTP transport (multi-tenant, per-request auth) | ✅ In production via misc-service `src/routes/mcp.routes.ts` (serves this package's 39 tools); `levea-mcp-http-server` binary added for self-host parity |
+| MCP server (37 tools by default, 41 with autonomous mode) | ✅ Published: npm `levea-mcp-server`, registry `io.github.brajendrak00068/levea-mcp-server` |
+| Hosted Streamable HTTP transport (multi-tenant, per-request auth) | ✅ In production via misc-service `src/routes/mcp.routes.ts` (serves this package's 37 default tools); `levea-mcp-http-server` binary added for self-host parity |
 | **Public hosted endpoint** | ✅ **LIVE** — `https://api.livecore.ai/api/v1/misc/mcp` (Streamable HTTP; OAuth 2.1 + API-key Bearer; RFC 9728 challenge verified 2026-11-05) |
 | OAuth 2.1 | ✅ Built-in authorization server (`McpOAuthService.ts`), scope `levea`; read-only-scope note in §5 |
 | Backend API | ✅ Live: `https://api.livecore.ai/api/v1/misc/openclaw/v1/*` |
@@ -29,7 +29,7 @@ else is paste-ready.
 ## 1. Endpoint — already live (no deployment needed)
 
 The hosted MCP endpoint runs in production today (misc-service `src/routes/mcp.routes.ts`,
-serving this package's 39 tools — no forked tool list):
+serving this package's 37 default tools — no forked tool list):
 
 ```
 POST https://api.livecore.ai/api/v1/misc/mcp   (Streamable HTTP, stateless)
@@ -169,6 +169,8 @@ job pattern instead of repeated calls; clients are instructed to poll, never re-
   backoff. All failures return `isError:true` with a structured `error`.
 
 ### Tool classification (§3.2 / §5.6 — annotate in the portal when §5.6 ships)
+
+> **Out of date since 2026-11-30.** The hosted endpoint now lists 37 tools (`levea-mcp-server` 0.8.2): the direct tools (`search_tools`, `get_action_schema`, `source_map`, `timeline_view`, `execute_action`, `execute_batch`, `render_preview`, the skill tools and the read tools) plus the management tools. `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit` and `get_active_task` are not listed. Rebuild this table and the §5.5 demo script from the live tool list before submitting.
 
 **Reads (10)** — retrieve information, no state change (full side-effect notes in the
 table below). **Writes (11)** — create/change state. **Sensitive writes (4)** — the

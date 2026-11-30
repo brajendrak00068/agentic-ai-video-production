@@ -56,14 +56,16 @@ mcp_servers:
 export LEVEA_API_KEY="your-levea-api-key"   # from https://livecore.ai/
 ```
 
-Both paths expose the same tools and call the same backend.
+Both paths call the same backend. The hosted endpoint lists 37 tools; the stdio
+fallback above pins `levea-mcp-server@^0.7.3`, which also lists the four autonomous
+tools (39 tools).
 
 ## Tools
 
-The full `levea-mcp-server` surface (39 tools): the high-level edit tool `autonomous_edit`
-plus streaming, async queue, the universal direct canonical suite (`search_tools`, `get_action_schema`,
-`execute_action`, `execute_batch`, `render_preview`, `search_skills`, `load_skill`, `read_skill_resource`
-unlocking all 195 canonical actions, 28 read tools, and 100+ craft skills),
+The `levea-mcp-server` surface on the hosted endpoint (37 tools): the universal direct canonical suite
+(`search_tools`, `get_action_schema`, `source_map`, `timeline_view`, `execute_action`, `execute_batch`,
+`render_preview`, `search_skills`, `load_skill`, `read_skill_resource` unlocking all 195 canonical actions,
+28 read tools, and 100+ craft skills),
 job and task
 status, caption templates, brand kits,
 projects, assets, and `editor_health`. See the

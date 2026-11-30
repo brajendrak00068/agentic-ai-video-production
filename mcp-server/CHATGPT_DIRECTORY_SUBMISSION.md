@@ -17,7 +17,7 @@ same tools, ~85% shared material).
 | Public MCP endpoint (universal URL — one endpoint for all users) | ✅ **LIVE** — `https://api.livecore.ai/api/v1/misc/mcp` (Streamable HTTP, stateless) |
 | OAuth for MCP | ✅ OAuth 2.1 + PKCE; **RFC 7591 dynamic client registration** (`/api/v1/misc/oauth/register`), RFC 8414 + RFC 9728 well-known metadata, `/openai-apps-challenge` endpoint already in prod |
 | API-key auth for review test creds (no MFA) | ✅ `Authorization: Bearer <key>` — keys never need SMS/email codes |
-| Tool annotations (`readOnlyHint` / `destructiveHint` / `openWorldHint`) | ✅ All 39 tools annotated (`src/server.ts` `TOOL_ANNOTATIONS`); enforced at server build — a tool without annotations throws |
+| Tool annotations (`readOnlyHint` / `destructiveHint` / `openWorldHint`) | ✅ All 41 tools annotated, 37 of them listed on the hosted endpoint (`src/server.ts` `TOOL_ANNOTATIONS`); enforced at server build — a tool without annotations throws |
 | Logo | ✅ `icon-512.png` (512×512) `[VERIFY: portal's exact logo spec]` |
 | Organization verification | ❌ Human — see §1 |
 | `api.apps.write` permission | ❌ Human — see §1 |
@@ -62,7 +62,7 @@ MCP Server URL:  https://api.livecore.ai/api/v1/misc/mcp
   `[VERIFY: exactly how the portal wants the key delivered — connection setting or
   credential field.]`
 
-**Step 2 — Scan Tools.** Verify the import matches §3 exactly (39 tools, titles,
+**Step 2 — Scan Tools.** Verify the import matches §3 exactly (37 tools, titles,
 annotations, schemas, instructions). If anything is stale or wrong: fix the server,
 deploy, **Scan Tools again**, then submit. Justifications must match the advertised
 annotations — never argue a tool is "functionally read-only" against a
@@ -113,6 +113,8 @@ Optional (not required for v1): package **skills** (repeatable workflows such as
 ## 3. Annotation justification table (what Scan Tools imports and reviewers grade)
 
 Source of truth: `src/server.ts` `TOOL_ANNOTATIONS` (2026-11-05). "—" = hint absent.
+
+> **Out of date since 2026-11-30.** The hosted endpoint now runs `levea-mcp-server` 0.8.2 and lists 37 tools: the direct tools (`search_tools`, `get_action_schema`, `source_map`, `timeline_view`, `execute_action`, `execute_batch`, `render_preview`, the skill tools and the read tools) and the management tools below. It does not list `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit` or `get_active_task`. Rebuild this table, the descriptions in §2 and the test prompts in §5 (#5 and #10 use `autonomous_edit`) from the live tool list before submitting.
 
 | Tool | Title | readOnly | destructive | openWorld | Why the hints match behavior |
 |---|---|---|---|---|---|
