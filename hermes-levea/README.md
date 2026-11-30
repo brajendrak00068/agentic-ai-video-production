@@ -46,7 +46,7 @@ stdio instead (Node 18+):
 mcp_servers:
   levea:
     command: npx
-    args: ["-y", "levea-mcp-server@^0.7.3"]
+    args: ["-y", "levea-mcp-server@^0.8.2"]
     env:
       LEVEA_API_URL: "https://api.livecore.ai"
       LEVEA_API_KEY: "${LEVEA_API_KEY}"
@@ -56,14 +56,19 @@ mcp_servers:
 export LEVEA_API_KEY="your-levea-api-key"   # from https://livecore.ai/
 ```
 
-Both paths expose the same tools and call the same backend.
+Both paths list the same 37 tools and call the same backend.
+
+Levea's autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`,
+`get_active_task`: Levea plans and runs the edit from one prompt) is off by default.
+Only the stdio path can turn it on: add `LEVEA_ENABLE_AUTONOMOUS: "1"` to its `env`
+(41 tools). The hosted endpoint does not offer it.
 
 ## Tools
 
-The full `levea-mcp-server` surface (39 tools): the high-level edit tool `autonomous_edit`
-plus streaming, async queue, the universal direct canonical suite (`search_tools`, `get_action_schema`,
-`execute_action`, `execute_batch`, `render_preview`, `search_skills`, `load_skill`, `read_skill_resource`
-unlocking all 195 canonical actions, 28 read tools, and 100+ craft skills),
+The `levea-mcp-server` surface on the hosted endpoint (37 tools): the universal direct canonical suite
+(`search_tools`, `get_action_schema`, `source_map`, `timeline_view`, `execute_action`, `execute_batch`,
+`render_preview`, `search_skills`, `load_skill`, `read_skill_resource` unlocking all 195 canonical actions,
+28 read tools, and 100+ craft skills),
 job and task
 status, caption templates, brand kits,
 projects, assets, and `editor_health`. See the

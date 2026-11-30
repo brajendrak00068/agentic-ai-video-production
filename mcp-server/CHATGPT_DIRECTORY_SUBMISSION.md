@@ -17,7 +17,7 @@ same tools, ~85% shared material).
 | Public MCP endpoint (universal URL — one endpoint for all users) | ✅ **LIVE** — `https://api.livecore.ai/api/v1/misc/mcp` (Streamable HTTP, stateless) |
 | OAuth for MCP | ✅ OAuth 2.1 + PKCE; **RFC 7591 dynamic client registration** (`/api/v1/misc/oauth/register`), RFC 8414 + RFC 9728 well-known metadata, `/openai-apps-challenge` endpoint already in prod |
 | API-key auth for review test creds (no MFA) | ✅ `Authorization: Bearer <key>` — keys never need SMS/email codes |
-| Tool annotations (`readOnlyHint` / `destructiveHint` / `openWorldHint`) | ✅ All 39 tools annotated (`src/server.ts` `TOOL_ANNOTATIONS`); enforced at server build — a tool without annotations throws |
+| Tool annotations (`readOnlyHint` / `destructiveHint` / `openWorldHint`) | ✅ All 41 tools annotated, 37 of them listed on the hosted endpoint (`src/server.ts` `TOOL_ANNOTATIONS`); enforced at server build — a tool without annotations throws |
 | Logo | ✅ `icon-512.png` (512×512) `[VERIFY: portal's exact logo spec]` |
 | Organization verification | ❌ Human — see §1 |
 | `api.apps.write` permission | ❌ Human — see §1 |
@@ -62,7 +62,7 @@ MCP Server URL:  https://api.livecore.ai/api/v1/misc/mcp
   `[VERIFY: exactly how the portal wants the key delivered — connection setting or
   credential field.]`
 
-**Step 2 — Scan Tools.** Verify the import matches §3 exactly (39 tools, titles,
+**Step 2 — Scan Tools.** Verify the import matches §3 exactly (37 tools, titles,
 annotations, schemas, instructions). If anything is stale or wrong: fix the server,
 deploy, **Scan Tools again**, then submit. Justifications must match the advertised
 annotations — never argue a tool is "functionally read-only" against a
@@ -113,6 +113,8 @@ Optional (not required for v1): package **skills** (repeatable workflows such as
 ## 3. Annotation justification table (what Scan Tools imports and reviewers grade)
 
 Source of truth: `src/server.ts` `TOOL_ANNOTATIONS` (2026-11-05). "—" = hint absent.
+
+> **Out of date since 2026-11-30.** The hosted endpoint now runs `levea-mcp-server` 0.8.2 and lists 37 tools: the direct tools (`search_tools`, `get_action_schema`, `source_map`, `timeline_view`, `execute_action`, `execute_batch`, `render_preview`, the skill tools and the read tools) and the management tools below. It does not list `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit` or `get_active_task`. Rebuild this table and the descriptions in §2 from the live tool list before submitting (the §5 test prompts already use the direct tools).
 
 | Tool | Title | readOnly | destructive | openWorld | Why the hints match behavior |
 |---|---|---|---|---|---|
@@ -180,9 +182,10 @@ in your privacy policy. Rule: **remove rather than disclose** where possible.
 
 Rejection reason #2 is "test cases did not produce correct results," so expected
 results are worded to be unambiguous. **Note for reviewers (include in the form):**
-a mutating edit plans + executes + exports and takes minutes; long edits may first
-return `status: "running"` with a `taskId` — that is a *correct* response, and
-`check_task_status` then tracks it to completion.
+an export takes minutes: `EXPORT_VIDEO` returns a job id and `check_job_status`
+tracks it to completion. A direct call that runs long may first answer
+`status: "running"` with a `taskId` (`dc_…`) — that is a *correct* response, and
+`check_task_status` returns its result once it finishes.
 
 **Step 0 (owner, before filling the form):** create a dedicated test account
 (`chatgpt-review@livecore.ai` `[VERIFY name]`), generate its API key, seed it: one
@@ -195,12 +198,12 @@ project named `ChatGPT Review Demo`.
 | 2 | "Show my projects" | `list_projects` → includes `ChatGPT Review Demo` |
 | 3 | "Create a project called ChatGPT Review Sandbox" | `create_project` → confirmation with a project id |
 | 4 | "I need to upload a video — give me an upload URL" | `asset_upload_url` → signed PUT URL + asset id |
-| 5 | "Make a vertical clip with captions from my demo video" | `autonomous_edit` (or `queue_edit` → `taskId`) → completes or returns `running` + `taskId`; `check_task_status` tracks to terminal; final result carries a `videoUrl` |
+| 5 | "Make a vertical clip with captions from my demo video" | `source_map` on the demo project → `execute_batch` (`VERTICAL_REFRAME`, `GENERATE_CAPTIONS`) → `render_preview` frames → `execute_action` `EXPORT_VIDEO` → job id; `check_job_status` tracks it to `completed` with a `videoUrl` |
 | 6 | "Check the status of job \<id from #5\>" | `check_job_status` → one of queued/processing/completed/failed with progress |
 | 7 | "Apply the hormozi caption style to my project" | `apply_caption_template` → confirmation; project captions restyled |
 | 8 | "Delete the project ChatGPT Review Sandbox" | `delete_project` → destructive action; confirmation that the project was deleted |
 | 9 | (no credential) any tool call | 401 with OAuth `WWW-Authenticate` challenge; with a bad key → guided re-auth error (no crash, no retry loop) |
-| 10 | "Edit my demo video, but show me the plan first" | `autonomous_edit` with plan approval → `awaiting_approval` + plan; approving resumes execution |
+| 10 | "Edit my demo video, but show me the plan first" | ChatGPT lists the steps it will run and checks them with `execute_batch` `dry_run: true` (nothing runs); after the user approves, `execute_batch` runs them |
 
 ---
 
