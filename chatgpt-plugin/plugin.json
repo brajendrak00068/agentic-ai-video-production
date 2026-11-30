@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "levea-ai-video-editor",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Prompt-first AI video editor: describe the edit and get a finished MP4.",
   "author": {
     "name": "Levea",
@@ -17,7 +17,7 @@
       "interface": {
         "displayName": "Levea AI Video Editor",
         "shortDescription": "Edit videos from a prompt",
-        "longDescription": "Levea turns a plain-language brief into a finished video. Ask for viral clips from a long video, word-by-word animated captions, a 9:16 vertical reframe that follows the speaker, silence removal, B-roll, AI voiceover or music, and an export for TikTok, Reels or YouTube Shorts. Levea plans the edit, runs it, checks the result and returns the MP4. You sign in with your Levea account; Levea only accesses the projects, assets, brand kits and caption templates in that account, and edits use your plan's render credits.",
+        "longDescription": "Levea turns a plain-language brief into a finished video. Ask for viral clips from a long video, word-by-word animated captions, a 9:16 vertical reframe that follows the speaker, silence removal, B-roll, AI voiceover or music, and an export for TikTok, Reels or YouTube Shorts. ChatGPT plans the edit with Levea's editing tools; Levea runs each step exactly as asked, renders frames to check it, and exports the MP4. You sign in with your Levea account; Levea only accesses the projects, assets, brand kits and caption templates in that account, and edits use your plan's render credits.",
         "developerName": "Levea",
         "category": "Productivity",
         "capabilities": ["Edit videos", "Generate captions", "Export MP4", "Manage projects and assets"],
@@ -55,14 +55,14 @@
             {
               "description": "Edit a video from a public URL",
               "prompt": "Make a 15-second vertical clip with bold word-by-word captions from https://www.youtube.com/watch?v=jNQXAC9IVRw and export it.",
-              "tools_triggered": "autonomous_edit",
-              "expected_behavior": "Run the edit and return a link to the exported MP4, or a job id to poll if the render is still running."
+              "tools_triggered": "source_map, execute_batch, render_preview, check_job_status",
+              "expected_behavior": "Load the video into a new project with source_map, trim it to 15 seconds, reframe it to 9:16 and add word-by-word captions (execute_batch with SET_SOURCE_RANGE, VERTICAL_REFRAME, GENERATE_CAPTIONS), check frames with render_preview, then run EXPORT_VIDEO and return the MP4 link, or the export job id while it is still rendering."
             },
             {
               "description": "Track a long render",
-              "prompt": "Queue an edit that removes the silences from https://www.youtube.com/watch?v=jNQXAC9IVRw, then tell me when it's done.",
-              "tools_triggered": "queue_edit, check_task_status",
-              "expected_behavior": "Queue the edit, poll the task, and report the final status and MP4 link."
+              "prompt": "Remove the silences from https://www.youtube.com/watch?v=jNQXAC9IVRw, export it, and tell me when the export is done.",
+              "tools_triggered": "source_map, execute_action, check_job_status",
+              "expected_behavior": "Load the video with source_map, run REMOVE_SILENCES and then EXPORT_VIDEO with execute_action, poll check_job_status with the export's job id until it finishes, and report the final status and the MP4 link."
             },
             {
               "description": "List the user's projects",

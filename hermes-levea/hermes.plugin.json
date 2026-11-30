@@ -1,7 +1,7 @@
 {
   "name": "levea-ai-video-editor",
   "displayName": "Levea AI Video Editor",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "AI video editor for Hermes — autonomous, agentic video editing from natural-language prompts: viral clips, animated captions, 9:16 vertical reframe for TikTok / YouTube Shorts / Instagram Reels, chroma key, audio cleanup, motion tracking, B-roll, multicam podcast editing, voiceover, music, color grading, motion graphics, MP4 export. Connects to the hosted Levea MCP server (Streamable HTTP); `npx -y levea-mcp-server` over stdio is the fallback.",
   "type": "mcp",
   "mcp": {
@@ -22,7 +22,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "levea-mcp-server@^0.7.3"
+        "levea-mcp-server@^0.8.2"
       ],
       "env": {
         "LEVEA_API_URL": "https://api.livecore.ai",

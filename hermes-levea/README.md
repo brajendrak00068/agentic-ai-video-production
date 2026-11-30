@@ -46,7 +46,7 @@ stdio instead (Node 18+):
 mcp_servers:
   levea:
     command: npx
-    args: ["-y", "levea-mcp-server@^0.7.3"]
+    args: ["-y", "levea-mcp-server@^0.8.2"]
     env:
       LEVEA_API_URL: "https://api.livecore.ai"
       LEVEA_API_KEY: "${LEVEA_API_KEY}"
@@ -56,9 +56,12 @@ mcp_servers:
 export LEVEA_API_KEY="your-levea-api-key"   # from https://livecore.ai/
 ```
 
-Both paths call the same backend. The hosted endpoint lists 37 tools; the stdio
-fallback above pins `levea-mcp-server@^0.7.3`, which also lists the four autonomous
-tools (39 tools).
+Both paths list the same 37 tools and call the same backend.
+
+Levea's autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`,
+`get_active_task`: Levea plans and runs the edit from one prompt) is off by default.
+Only the stdio path can turn it on: add `LEVEA_ENABLE_AUTONOMOUS: "1"` to its `env`
+(41 tools). The hosted endpoint does not offer it.
 
 ## Tools
 
