@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { TOOLS, AUTONOMOUS_TOOL_NAMES, listedTools, autonomousEnabled } from '../dist/server.js';
+import { TOOLS, AUTONOMOUS_TOOL_NAMES, listedTools, autonomousEnabled, handleLeveaMcpHttpRequest } from '../dist/server.js';
 
 const HIDDEN = ['autonomous_edit', 'autonomous_edit_streaming', 'queue_edit', 'get_active_task'];
 
@@ -82,6 +82,41 @@ test('calling a hidden tool without the flag is a tool error naming the flag, an
   assert.ok(text.includes('LEVEA_ENABLE_AUTONOMOUS=1'), text);
   assert.ok(!text.includes('Unknown tool'), text);
   assert.equal(r.posts, 0);
+});
+
+test('on a hosted (HTTP) server, a hidden tool says the caller cannot turn it on there, and where it can', async () => {
+  delete process.env.LEVEA_ENABLE_AUTONOMOUS;
+  let posts = 0;
+  const backend = http.createServer((req, res) => { posts++; req.resume(); req.on('end', () => res.end('{}')); });
+  await new Promise((r) => backend.listen(0, '127.0.0.1', r));
+  const mcp = http.createServer((req, res) => {
+    let b = '';
+    req.on('data', (c) => { b += c; });
+    req.on('end', () => {
+      void handleLeveaMcpHttpRequest(req, res, JSON.parse(b), { apiKey: 'test-key-123456', apiUrl: `http://127.0.0.1:${backend.address().port}` });
+    });
+  });
+  await new Promise((r) => mcp.listen(0, '127.0.0.1', r));
+  try {
+    const res = await fetch(`http://127.0.0.1:${mcp.address().port}/`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'queue_edit', arguments: { prompt: 'x' } } }),
+    });
+    const body = await res.text();
+    const line = body.split('\n').find((l) => l.startsWith('data: ')) ?? body;
+    const msg = JSON.parse(line.startsWith('data: ') ? line.slice(6) : line);
+    assert.equal(msg.result.isError, true, body);
+    const text = msg.result.content.map((c) => c.text).join('\n');
+    assert.ok(text.includes('queue_edit is not offered on this hosted MCP server'), text);
+    assert.ok(text.includes('a connected client cannot turn it on'), text);
+    assert.ok(text.includes('npx -y levea-mcp-server'), text);
+    assert.ok(!text.includes('is off by default'), text);
+    assert.equal(posts, 0);
+  } finally {
+    mcp.close();
+    backend.close();
+  }
 });
 
 test('the initialize instructions match the flag state', async () => {

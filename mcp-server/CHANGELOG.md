@@ -1,5 +1,8 @@
 # Changelog — levea-mcp-server
 
+## 0.8.3
+- On a hosted (HTTP) server, calling one of the hidden autonomous tools says the tool is not offered there and that a connected client cannot turn it on, and names where it can: the local package with `LEVEA_ENABLE_AUTONOMOUS=1`. It used to tell the caller to set `LEVEA_ENABLE_AUTONOMOUS=1` in the server's environment, which a hosted client cannot do. The stdio server's message is unchanged.
+
 ## 0.8.2
 - A 403 is reported with the server's own reason (no active subscription, a file you do not own, …). Only a 401 says the key is invalid or revoked; a 403 used to say that too, on a working key.
 - The instructions and `execute_batch` say what the server requires: only `delete_variant` needs `confirm_destructive: true`. Deletes, clears and ripple edits run without it, because every call is saved as a new version (UNDO / restore_version / revert_steps bring it back).

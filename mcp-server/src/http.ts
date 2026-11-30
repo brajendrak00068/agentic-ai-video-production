@@ -19,7 +19,7 @@ export async function handleLeveaMcpHttpRequest(
   // Loaded on first use: the stdio binary never needs the HTTP transport.
   const { StreamableHTTPServerTransport } = await import('@modelcontextprotocol/sdk/server/streamableHttp.js');
   await runWithLeveaConfig(config, async () => {
-    const server = createLeveaMcpServer();
+    const server = createLeveaMcpServer({ hosted: true });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
     res.on('close', () => {
       void transport.close();
