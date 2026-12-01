@@ -1,5 +1,8 @@
 # Changelog — levea-mcp-server
 
+## 0.8.4
+- `save_caption_template`, `save_current_caption_template` and `save_skill` are annotated `destructiveHint: true`, and their descriptions say it: saving under a name (a skill: a slug) you already use replaces that item, and the earlier one is not kept. Clients that ask before a destructive call now ask before these.
+
 ## 0.8.3
 - On a hosted (HTTP) server, calling one of the hidden autonomous tools says the tool is not offered there and that a connected client cannot turn it on, and names where it can: the local package with `LEVEA_ENABLE_AUTONOMOUS=1`. It used to tell the caller to set `LEVEA_ENABLE_AUTONOMOUS=1` in the server's environment, which a hosted client cannot do. The stdio server's message is unchanged.
 

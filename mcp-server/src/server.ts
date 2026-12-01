@@ -334,7 +334,7 @@ const TOOL_DEFS: Tool[] = [
   },
   {
     name: 'save_caption_template',
-    description: 'Save a new caption template you can re-apply later.',
+    description: 'Save a caption template you can re-apply later. Saving under the name of a template you already have replaces it.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -347,7 +347,7 @@ const TOOL_DEFS: Tool[] = [
   },
   {
     name: 'save_current_caption_template',
-    description: 'Save the caption styling currently on a project as a reusable template.',
+    description: 'Save the caption styling currently on a project as a reusable template. Saving under the name of a template you already have replaces it.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -714,7 +714,7 @@ const TOOL_DEFS: Tool[] = [
   {
     name: 'save_skill',
     description:
-      'Save (or update) your own SKILL.md playbook as "user/<slug>" so the editor edits your way. search_skills lists it first, load_skill loads it, and autonomous_edit / queue_edit apply it when named in `skills` (or always, with frontmatter apply: always). Frontmatter: name, description, tags, categories, actions, apply, brand_id, caption_template, style_reference_url. Pass skill_md, or with the local npx server a path. Limits: 50 skills, 48k-character playbook, 12 resources.',
+      'Save (or update) your own SKILL.md playbook as "user/<slug>" so the editor edits your way. search_skills lists it first, load_skill loads it, and autonomous_edit / queue_edit apply it when named in `skills` (or always, with frontmatter apply: always). Frontmatter: name, description, tags, categories, actions, apply, brand_id, caption_template, style_reference_url. Saving under a slug you already use replaces that skill; its previous playbook is not kept. Pass skill_md, or with the local npx server a path. Limits: 50 skills, 48k-character playbook, 12 resources.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -780,8 +780,9 @@ const TOOL_ANNOTATIONS = {
   get_active_task: read('Get active task'),
   list_caption_templates: read('List caption templates'),
   apply_caption_template: write('Apply caption template'),
-  save_caption_template: write('Save caption template'),
-  save_current_caption_template: write('Save current captions as template'),
+  // Saving under a name already used replaces that template (the backend upserts by name): destructive.
+  save_caption_template: destructive('Save caption template'),
+  save_current_caption_template: destructive('Save current captions as template'),
   delete_caption_template: destructive('Delete caption template'),
   list_brand_kits: read('List brand kits'),
   get_brand_kit: read('Get brand kit'),
@@ -807,7 +808,8 @@ const TOOL_ANNOTATIONS = {
   search_skills: read('Search production craft skills'),
   load_skill: read('Load production craft skill'),
   read_skill_resource: read('Read skill reference resource'),
-  save_skill: write('Save your own skill'),
+  // Saving under a slug already used replaces that skill; its previous playbook is not kept: destructive.
+  save_skill: destructive('Save your own skill'),
   delete_skill: destructive('Delete your own skill'),
 } satisfies Record<ToolName, ToolAnnotations>;
 

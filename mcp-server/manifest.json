@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.3",
   "name": "levea-mcp-server",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "description": "MCP server for the Levea autonomous AI video editor — natural-language video editing (viral clips, captions, vertical reframe, chroma key, audio cleanup, motion tracking, B-roll, voiceover, music, MP4 export) for Claude Desktop, Claude Code, Cursor, Cline, OpenClaw, and Hermes.",
   "author": {
     "name": "brajendrak00068"
@@ -1300,7 +1300,7 @@
         }
       },
       "save_caption_template": {
-        "description": "Save a new caption template you can re-apply later.",
+        "description": "Save a caption template you can re-apply later. Saving under the name of a template you already have replaces it.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1358,7 +1358,7 @@
         "annotations": {
           "title": "Save caption template",
           "readOnlyHint": false,
-          "destructiveHint": false,
+          "destructiveHint": true,
           "openWorldHint": false,
           "audience": [
             "user",
@@ -1367,7 +1367,7 @@
         }
       },
       "save_current_caption_template": {
-        "description": "Save the caption styling currently on a project as a reusable template.",
+        "description": "Save the caption styling currently on a project as a reusable template. Saving under the name of a template you already have replaces it.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1421,7 +1421,7 @@
         "annotations": {
           "title": "Save current captions as template",
           "readOnlyHint": false,
-          "destructiveHint": false,
+          "destructiveHint": true,
           "openWorldHint": false,
           "audience": [
             "user",
@@ -3197,7 +3197,7 @@
         }
       },
       "save_skill": {
-        "description": "Save (or update) your own SKILL.md playbook as \"user/<slug>\" so the editor edits your way. search_skills lists it first, load_skill loads it, and autonomous_edit / queue_edit apply it when named in `skills` (or always, with frontmatter apply: always). Frontmatter: name, description, tags, categories, actions, apply, brand_id, caption_template, style_reference_url. Pass skill_md, or with the local npx server a path. Limits: 50 skills, 48k-character playbook, 12 resources.",
+        "description": "Save (or update) your own SKILL.md playbook as \"user/<slug>\" so the editor edits your way. search_skills lists it first, load_skill loads it, and autonomous_edit / queue_edit apply it when named in `skills` (or always, with frontmatter apply: always). Frontmatter: name, description, tags, categories, actions, apply, brand_id, caption_template, style_reference_url. Saving under a slug you already use replaces that skill; its previous playbook is not kept. Pass skill_md, or with the local npx server a path. Limits: 50 skills, 48k-character playbook, 12 resources.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -3259,7 +3259,7 @@
         "annotations": {
           "title": "Save your own skill",
           "readOnlyHint": false,
-          "destructiveHint": false,
+          "destructiveHint": true,
           "openWorldHint": false,
           "audience": [
             "user",
@@ -3358,11 +3358,11 @@
     },
     {
       "name": "save_caption_template",
-      "description": "Save a new caption template you can re-apply later."
+      "description": "Save a caption template you can re-apply later. Saving under the name of a template you already have replaces it."
     },
     {
       "name": "save_current_caption_template",
-      "description": "Save the caption styling currently on a project as a reusable template."
+      "description": "Save the caption styling currently on a project as a reusable template. Saving under the name of a template you already have replaces it."
     },
     {
       "name": "delete_caption_template",
@@ -3466,7 +3466,7 @@
     },
     {
       "name": "save_skill",
-      "description": "Save (or update) your own SKILL.md playbook as \"user/<slug>\". search_skills lists it first and load_skill loads it. Frontmatter: name, description, tags, categories, actions, apply, brand_id, caption_template, style_reference_url. Pass skill_md, or with the local npx server a path. Limits: 50 skills, 48k-character playbook, 12 resources."
+      "description": "Save (or update) your own SKILL.md playbook as \"user/<slug>\". search_skills lists it first and load_skill loads it. Frontmatter: name, description, tags, categories, actions, apply, brand_id, caption_template, style_reference_url. Saving under a slug you already use replaces that skill; its previous playbook is not kept. Pass skill_md, or with the local npx server a path. Limits: 50 skills, 48k-character playbook, 12 resources."
     },
     {
       "name": "delete_skill",
