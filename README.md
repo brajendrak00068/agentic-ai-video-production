@@ -168,17 +168,17 @@ There are **37 MCP tools by default (41 with autonomous mode)**. Through them yo
 - **History and variants:** `list_versions`, `scene_diff`, `scene_changes`, `list_variants`, `compare_variants`
 
 **Preset catalogs** (browse with `search_tools { catalog }`):
-- 216 caption templates
+- 219 caption templates
 - 368 GPU VFX
 - 168 transitions
-- 61 title-card templates
+- 76 title-card & editorial graphic templates (21 editorial templates + 3-Layer Title Intelligence across 8 genre registers)
 - color presets and LUTs, fonts, and all 29 After Effects blend modes
 
 ---
 
 ## 🧩 Skills
 
-**Built-in craft skills (100+).** These are production playbooks for hooks, podcasts, documentary montage, color, captions, motion graphics, VFX and audio mastering. Your agent finds them with `search_skills` and reads them with `load_skill` and `read_skill_resource`. Autonomous mode picks the right ones automatically.
+**Built-in craft skills (200+).** These are production playbooks for hooks, podcasts, cooking/recipe reels, wedding highlights (`wedding-highlight`, `wedding-india`), dance & music videos (`music-video-production`, `concert-multicam`), retention reels (`retention-reel`), fitness & sports, documentary montage, color, captions (`caption-typography`, `vulkan-caption-typography`), editorial titles (`vulkan-title-editorial-graphics`), motion graphics, VFX and audio mastering. Your agent finds them with `search_skills` and reads them with `load_skill` and `read_skill_resource`. Autonomous mode picks the right ones automatically.
 
 **Client skills in this repo.** They teach your agent when and how to call Levea. Install them all with:
 
@@ -192,8 +192,12 @@ clawhub install levea-ai-video-editor                         # OpenClaw
 | [`levea-ai-video-editor`](./skills/levea-ai-video-editor/SKILL.md) | Full end-to-end editing, both modes (start here) |
 | [`ai-video-editor`](./skills/ai-video-editor/SKILL.md) · [`ai-agentic-video-editor`](./skills/ai-agentic-video-editor/SKILL.md) · [`openclaw-ai-video-editor`](./skills/openclaw-ai-video-editor/SKILL.md) | General editing entry points for different hosts |
 | [`viral-clips-generator`](./skills/viral-clips-generator/SKILL.md) | Multi-clip highlights from long recordings |
-| [`tiktok-reels-shorts-editor`](./skills/tiktok-reels-shorts-editor/SKILL.md) | 16:9 → 9:16 active-speaker reframes and hooks |
-| [`auto-captions-subtitles`](./skills/auto-captions-subtitles/SKILL.md) | Word-synced captions, translation, dubbing |
+| [`tiktok-reels-shorts-editor`](./skills/tiktok-reels-shorts-editor/SKILL.md) | 16:9 → 9:16 multi-genre subject reframing (talking head, cooking, dance, wedding, sports, pets) & hooks |
+| [`recipe-cooking-reel-editor`](./skills/recipe-cooking-reel-editor/SKILL.md) | Cooking & recipe reels: overhead working-hands & dish reframing (`demo` mode), finished-dish hooks, `step_indicator` callouts & sizzle foley |
+| [`wedding-highlight-reel-editor`](./skills/wedding-highlight-reel-editor/SKILL.md) | Wedding highlights & 9:16 teasers: `force_single_speaker` vows reframing, couple two-shots, reaction intercutting & luxury typography |
+| [`dance-music-performance-reel-editor`](./skills/dance-music-performance-reel-editor/SKILL.md) | Dance & music performance reels: full-body `performer` reframing (never crops limbs), bar/phrase cut snapping & `LyricTranscriber` sung lyrics |
+| [`editorial-title-cards-graphics`](./skills/editorial-title-cards-graphics/SKILL.md) | 21 editorial title templates (`speaker_lower_third`, `chapter_title`, `split_title`, `step_indicator`, `product_callout`, `location_tag`, `news_headline`, …) + 3-Layer Title Intelligence |
+| [`auto-captions-subtitles`](./skills/auto-captions-subtitles/SKILL.md) | 219 word-synced caption templates (`hormozi`, `prism-pro`, `keynote-italic-stack`, `editorial-left-reveal`, `broll-yellow-bar`), translation, dubbing |
 | [`multicam-podcast-video-editor`](./skills/multicam-podcast-video-editor/SKILL.md) | Multicam sync and speaker switching |
 | [`silence-removal-audio-cleanup`](./skills/silence-removal-audio-cleanup/SKILL.md) | Silence/filler cuts, voiceover, ducking, loudness |
 | [`ai-b-roll-motion-graphics`](./skills/ai-b-roll-motion-graphics/SKILL.md) | B-roll cutaways, charts, lower thirds, callouts |
@@ -201,6 +205,20 @@ clawhub install levea-ai-video-editor                         # OpenClaw
 | [`vfx-compositing-keying`](./skills/vfx-compositing-keying/SKILL.md) | Keying, AI mattes, depth bokeh, LUTs, VFX |
 | [`motion-tracking-stabilization`](./skills/motion-tracking-stabilization/SKILL.md) | Tracking, hand attachment, 3D camera solve, stabilization |
 | [`shaderfx-effects`](./skills/shaderfx-effects/SKILL.md) | Write your own WGSL filters, transitions, generators |
+
+### How Levea Reframes Every Kind of Reel (6-Mode Computer-Vision Subject Reframing)
+
+Unlike basic face-crop tools that fail when a shot has no talking face (or cut off a dancer's body or a bride/groom at the altar), Levea classifies each sub-shot in its played source window from typed computer-vision detectors:
+
+| Reel Genre | Subject Mode | How `VERTICAL_REFRAME` / `ASSEMBLE_PICTURE_EDIT` Frames It |
+| :--- | :--- | :--- |
+| **Talking-Head / Podcast / Interview** | `talking_person` | 68-point face & active-mouth tracking (`face height >= 10%`), rule-of-thirds eye-line composition, hard-cut snapping at shot boundaries, and automatic **2-up vertical split-screen (`split_screen`)** when two speakers converse simultaneously. |
+| **Cooking / Recipe / Overhead Hands / Product Demo** | `demo` + `screens` | Overhead cooking shots have no talking face (or only arms from above, aspect `< 1.3`). Open-vocabulary detection tracks **working hands + the bowl/pan/dish or held product screen** at 3 fps on a critically damped zero-lag path. Overhead arms (`aspect < 1.3`) are rejected from `performer` so the 9:16 crop stays locked on the food/hands, keeping held screens and dishes whole. |
+| **Dancing / Music Performance / Fitness / Full-Body** | `performer` | When a person's full body is the subject (`body height >= 30%`, standing aspect `>= 1.3`, face `< 12%` or unseen), frames the **full-body bounding box** (`mode: "track_person"` / `"track_action"`) with velocity lead-room and drops zoom push-ins when choreography spans wider than a tight crop so limbs are never cut off. Musical cuts snap to bar/phrase lines. |
+| **Wedding / Ceremony / Couple Two-Shots** | `wedding` | Pass `force_single_speaker: true` on `VERTICAL_REFRAME` so bridesmaids/groomsmen in the background never trigger a 2-up podcast split-screen. When bride & groom stand together in a two-shot, `auto` uses designed group framing instead of cropping one partner out; ceremony beats stay in strict forward chronological order. |
+| **Sports / Group Dance / Multi-Person Action** | `play` | When `>= 3` full-body people move simultaneously, tracks the **ball** when visible; otherwise follows the **optical-flow motion center** or the **densest player cluster** with motion lead-room. |
+| **Pets & Animals** | `animal` | Tracks the detected animal and expands the 9:16 crop box to include the owner/person beside the pet whenever both fit inside one 9:16 frame. |
+| **Burned-In Source Text / Slides / UI** | `text_safe` | Detects burned-in subtitles, scoreboards, or slides on every shot and shifts the 9:16 crop so text lines are either 100% inside the 9:16 frame or cleanly outside — never sliced mid-word. |
 
 **Your own house style.** Write a `SKILL.md` with your rules: brand kit, caption template, reference video, and an exact `execute_batch` recipe or an autonomous brief. Then save it to your Levea account so it works from every client:
 
@@ -217,14 +235,15 @@ It becomes `user/my-show-style`, shows up first in `search_skills`, and with `ap
 
 - **Editing:** a multi-track timeline with ripple/roll/slip/slide, J/L, match and smash cuts, speed ramps and time remap, freeze frames, nesting, and full version history.
 - **Framing & perception:**
-  - Face, active-speaker and identity tracking
-  - 9:16 / 4:5 / 1:1 reframes, with automatic split-screen when two people are in frame
+  - 6-mode per-shot computer-vision reframing (`talking_person` 68-pt face & mouth, `demo` overhead working hands/dishes/screens, `performer` full-body dance/fitness, `wedding` couple two-shots & `force_single_speaker`, `play` multi-person sports/ball, `animal` pet+owner)
+  - 9:16 / 4:5 / 1:1 reframes, with automatic split-screen when two people converse and burned-in text crop protection
   - Shot detection, on-screen text detection and OCR
   - 2D tracking, hand tracking, 3D camera solve, stabilization
-- **Captions:** 216 kinetic templates, kept off faces and out of platform UI zones, in Latin, Indic, Arabic, Cyrillic and Greek scripts.
-- **Motion graphics:**
-  - Lower thirds, 61 title cards, 3D extruded titles, charts, counters
-  - After Effects-style shape layers
+- **Captions:** 219 kinetic templates (`hormozi`, `mrbeast`, `prism-pro`, `keyword-serif-swap`, `form`, `marigold-fill-caps`, `keynote-italic-stack`, `editorial-left-reveal`, `broll-yellow-bar`, `analog`, `left-notes`), template-locked vertical anchors (`position_y_locked`), anchor-aware left/right safe zones (`anchor_x`), and sung-lyric alignment in Latin, Indic, Arabic, Cyrillic and Greek scripts.
+- **Motion graphics & 3-Layer Title Intelligence:**
+  - 76 title-card & editorial graphic templates (including 21 editorial templates: `speaker_lower_third`, `chapter_title`, `split_title`, `quote_callout`, `stat_callout`, `step_indicator`, `product_callout`, `location_tag`, `comparison_title`, `key_takeaway`, `source_citation`, `timeline_marker`, `warning_callout`, `news_headline`, `map_label`, `ticker_bar`, `voice_badge`, `bracket_word_swap`, `polaroid_frame`, `memory_card`, `knockout_text`)
+  - Frame pixel contrast & eyedropper palette probing across 8 emotional genre registers
+  - 3D extruded titles, behind-the-subject depth titles (`behind_subject: true`), charts, counters, and After Effects-style shape layers
   - Full 2D/3D motion-graphic films, reviewed by an AI critic before delivery
 - **Compositing & color:**
   - Keying with despill, AI mattes and background replacement

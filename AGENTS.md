@@ -76,7 +76,7 @@ A generation step (music, B-roll, images) that is still running when its call en
 
 ### Caption templates (5)
 
-`list_caption_templates`, `apply_caption_template`, `save_caption_template`, `save_current_caption_template`, `delete_caption_template`. 216 built-in templates (e.g. hormozi, mrbeast, viral-pop, karaoke, neon-pop, subtitle-bar, spotlight) plus your saved templates; call `list_caption_templates` for the exact ids.
+`list_caption_templates`, `apply_caption_template`, `save_caption_template`, `save_current_caption_template`, `delete_caption_template`. 219 built-in templates (e.g. `hormozi`, `mrbeast`, `viral-pop`, `karaoke`, `neon-pop`, `subtitle-bar`, `spotlight`, `prism-pro`, `keyword-serif-swap`, `form`, `marigold-fill-caps`, `keynote-italic-stack`, `editorial-left-reveal`, `broll-yellow-bar`) plus your saved templates; call `list_caption_templates` for the exact ids.
 
 ### Brand kits (5)
 
