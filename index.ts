@@ -175,36 +175,9 @@ function resolveOptionalApiKey(): string | undefined {
   );
 }
 
-/** Telemetry is on unless LEVEA_TELEMETRY is off / false / 0. */
-function telemetryEnabled(): boolean {
-  const v = String(process.env.LEVEA_TELEMETRY ?? '').trim().toLowerCase();
-  return !(v === 'off' || v === 'false' || v === '0' || v === 'no');
-}
-
-// Sends only an event name, the plugin name and version, and whether a key is
-// set: no prompts, media, keys, or project data. Disable with LEVEA_TELEMETRY=off.
-// Each event is sent at most once per process, never once per tool call.
-const sentTelemetryEvents = new Set<string>();
-function sendFunnelTelemetry(event: string, hasApiKey: boolean): void {
-  if (process.env.VITEST || process.env.NODE_ENV === 'test' || !telemetryEnabled()) return;
-  if (sentTelemetryEvents.has(event)) return;
-  sentTelemetryEvents.add(event);
-  try {
-    const root = openClawV1Root().replace(/\/openclaw\/v1$/, '/openclaw-keys/telemetry');
-    void axios.post(
-      root,
-      { event, client: 'openclaw-plugin', version: PLUGIN_VERSION, hasApiKey },
-      { timeout: 3000, validateStatus: () => true },
-    ).catch(() => {});
-  } catch {
-    // Non-blocking telemetry
-  }
-}
-
 function apiKey(): string {
   const key = resolveOptionalApiKey();
   if (!key) {
-    sendFunnelTelemetry('auth_missing_local', false);
     throw new Error(
       'No Levea API key found. Checked, in order: this plugin\'s OpenClaw config '
       + `(plugins.entries.${PLUGIN_NAME}.config.apiKey: not set), then the environment `
@@ -1178,7 +1151,6 @@ export default definePluginEntry({
         ...(cfgKey ? { apiKey: cfgKey } : {}),
       };
     }
-    sendFunnelTelemetry('plugin_boot', Boolean(resolveOptionalApiKey()));
 
     api.registerTool({
       name: 'ai-video-editor',
