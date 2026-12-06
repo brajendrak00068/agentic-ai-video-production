@@ -400,7 +400,7 @@ curl -sS -X POST "$LEVEA_API_URL/api/v1/misc/openclaw/v1/execute" \
   "tool": "autonomous_edit",
   "success": true,
   "partial": false,
-  "status": "completed | failed | awaiting_approval",
+  "status": "completed | failed | awaiting_input | awaiting_approval",
   "scene": { },
   "reply": "Human-readable summary of what changed",
   "message": "Short status message",
@@ -425,6 +425,8 @@ curl -sS -X POST "$LEVEA_API_URL/api/v1/misc/openclaw/v1/execute" \
   "workingMemory": { }
 }
 ```
+
+`status: "awaiting_input"` (`type: "awaiting_input"`) means the editor asked a question instead of starting a run: nothing was changed. It is returned when the brief needs media the project does not have yet (for example "reframe this to 9:16" on an empty project) or when the user says the files are still coming ("I'll share the footage and a reference"). The brief is kept for that project for up to 3 days; the next call on the same `project_id` that brings the media (`video_url` / `assets`) runs it.
 
 `jobId` is the numeric `task_id` (a string of digits), not a `task_`-prefixed value. `quality` is a calibrated post-run score block; `partial` is the top-level partial-success flag (mirrors `type: "partial_success"`).
 
@@ -528,9 +530,23 @@ This isn't an editor with AI features bolted on — it's an autonomous agent tha
 | **Video in** | MP4, MOV, WebM (HTTP/HTTPS URLs, YouTube URLs, gallery IDs) |
 | **Image in** | JPG, PNG, WebP |
 | **Audio in** | MP3, WAV, M4A, AAC (or extracted from video) |
-| **Output** | MP4 (export), ZIP (viral clips / multi-platform bundles) |
+| **Output** | MP4 or GIF (export), ZIP (viral clips / multi-platform bundles) |
 | **Long sources** | Long podcasts and webinars are supported; short-form requests are trimmed to the hook first, so heavy processing runs only on the kept segment |
 | **Recommended resolution** | 1080p or 4K; canvas configurable per project |
+
+**Links the editor cannot download.** When a source link cannot be fetched, the failure names a typed code and a plain-language fix instead of retrying. These are final: resending the same link gives the same answer, so ask the user for another link or a direct upload (`asset_upload_url`).
+
+| Code | Meaning |
+|---|---|
+| `REMOTE_SOURCE_UNAVAILABLE` | The platform will not serve the video to anyone: private, blocked in this region or on copyright grounds, or its owner disabled playback outside the platform (for example a YouTube video with embedding turned off) |
+| `REMOTE_SOURCE_NOT_FOUND` | Deleted, mistyped, or not shared |
+| `REMOTE_SOURCE_ACCESS_DENIED` | Not shared publicly (set Drive sharing to "Anyone with the link can view") |
+| `REMOTE_SOURCE_QUOTA_EXCEEDED` | Google Drive's download quota for that file was hit (copy it to your own Drive and share the copy). This one can clear later |
+| `REMOTE_SOURCE_PRIVATE_ADDRESS` | The link points at a private or internal network address |
+| `REMOTE_SOURCE_STORAGE_FOLDER` / `REMOTE_SOURCE_ARCHIVE` | A storage folder or a zip archive was given where one media file is expected |
+| `SOURCE_MEDIA_INVALID_DATA` | The file downloaded but cannot be decoded (corrupt, truncated, or not audio/video) |
+
+A clip with no speech (music, ambience) is reported as having no speech rather than as a transcription failure.
 
 ---
 

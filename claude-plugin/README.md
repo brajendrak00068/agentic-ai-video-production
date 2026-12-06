@@ -19,4 +19,4 @@ No API key is needed with OAuth. Plans: Free (3 edits/month, 720p, watermark) an
 
 - Docs: https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/mcp-server/README.md
 - Privacy: https://livecore.ai/privacy · Terms: https://livecore.ai/terms
-- Support: support@livecore.ai or https://github.com/brajendrak00068/agentic-ai-video-production/issues
+- Support: brajendra@livecore.ai or https://github.com/brajendrak00068/agentic-ai-video-production/issues
