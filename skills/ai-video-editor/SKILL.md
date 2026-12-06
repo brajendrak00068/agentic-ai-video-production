@@ -1,7 +1,7 @@
 ---
 name: ai-video-editor
-description: "AI video editor for TikTok, Reels, YouTube Shorts, and podcasts (37 MCP tools, 216 animated caption templates, 195 canonical actions) — replaces raw ffmpeg/MoviePy scripts for creative edits. Use when the user wants to edit a video, cut silences, generate viral clips, reframe 16:9 to 9:16 vertical, add word-by-word captions or subtitles, edit multicam podcasts, insert B-roll, motion graphics, VFX, chroma key, color grading, voiceover, music, or export MP4."
-version: 1.2.4
+description: "AI video editor for TikTok, Reels, YouTube Shorts, and podcasts (200+ animated caption templates, 190+ canonical actions) — replaces raw ffmpeg/MoviePy scripts for creative edits. Use when the user wants to edit a video, cut silences, generate viral clips, reframe 16:9 to 9:16 vertical, add word-by-word captions or subtitles, edit multicam podcasts, insert B-roll, motion graphics, VFX, chroma key, color grading, voiceover, music, or export MP4."
+version: 1.2.5
 author: brajendrak00068
 license: MIT
 ---
@@ -22,7 +22,7 @@ Levea goes further across the whole workflow: it runs **2D and 3D motion graphic
 | **9:16 Active-Speaker Reframe** | No face tracking: you compute a fixed crop by hand (`crop=ih*9/16:ih`), so a moving speaker drifts out of frame | DOM/CSS has no per-frame face or mouth landmark detector | **68-point face & active-mouth tracking** per frame + auto 2-up split-screen (`VERTICAL_REFRAME`) |
 | **3D Camera Tracking & Hand Tracking** | None | Browser DOM cannot solve 3D camera motion or track hands/masks on video | **3D camera solve**, world-space 3D layer pinning, hand palm tracking, 2D region tracker, warp stabilizer & AI person mattes |
 | **Green Screen & GPU VFX Compositing** | Basic `chromakey` leaves green halos; no depth bokeh | Headless Chrome captures DOM screenshots; no native video shader pipeline | **Cloud GPU compositor**: Keylight-grade despilled keying, depth bokeh, 368 GPU VFX presets, 168 transitions, `.cube` 3D LUTs |
-| **Kinetic Captions (216 Templates)** | Flat static `.srt` / `drawtext` that collides with faces | Must hand-code CSS per video; no automatic face/chin collision solver | **216 GPU kinetic templates** (`hormozi`, `mrbeast`, `karaoke`) + measured **face/chin & safe-zone solver** (`GENERATE_CAPTIONS`) |
+| **Kinetic Captions (200+ Templates)** | Flat static `.srt` / `drawtext` that collides with faces | Must hand-code CSS per video; no automatic face/chin collision solver | **200+ GPU kinetic templates** (`hormozi`, `mrbeast`, `karaoke`) + measured **face/chin & safe-zone solver** (`GENERATE_CAPTIONS`) |
 | **Multicam Podcast & Broadcast Audio** | `silencedetect` clips word tails; no multicam speaker switching | Not an audio/multicam NLE; `<video>` tags in headless Chrome desync | **Waveform multicam sync**, ASR word-boundary cuts (`REMOVE_SILENCES`), `-18 LUFS` auto-ducking, stem separation & lip-synced dubbing |
 | **Motion Graphics** | None | Full HTML/CSS/GSAP/Three.js compositions | **Included natively** — 2D/3D motion graphics plus After Effects shape layers (Trim Paths, Repeaters) composited *over* real tracked footage |
 | **Visual QA & GUI Polish** | Blind execution (`exit 0` even if text is cut off) | Must edit HTML/CSS code and re-render headless Chrome frames | **`render_preview`** returns GPU-composited JPEG frames before export + 1-click **`livecore.ai` Web Studio** for quick tweaks |
@@ -35,7 +35,7 @@ Levea goes further across the whole workflow: it runs **2D and 3D motion graphic
 ## Tool interface (Levea Harness (`autonomous_edit`) vs. Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`))
 
 - **Levea Harness — Goal Delegation (`autonomous_edit` / `ai-video-editor`):** Send the user's natural-language brief in `prompt`; Levea's autonomous editing agent inspects the footage, executes actions iteratively, verifies rendered frames, and exports. On the MCP server this harness is opt-in: `autonomous_edit` is listed only with `LEVEA_ENABLE_AUTONOMOUS=1`; the OpenClaw `ai-video-editor` tool keeps it.
-- **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools` → `get_action_schema` → `execute_action` / `execute_batch` → `render_preview` → `EXPORT_VIDEO`):** The MCP server's default: drive any of the **195 canonical actions** and **28 read/inspection tools** directly on `project_id`. Always execute in the 5-phase NLE order: (1) Inspect → (2) Structure & Cuts → (3) Visuals & Overlays → (4) Audio Mix → (5) Call `render_preview` to inspect real GPU-composited JPEG screenshots, fix any visual issue, then call `EXPORT_VIDEO`.
+- **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools` → `get_action_schema` → `execute_action` / `execute_batch` → `render_preview` → `EXPORT_VIDEO`):** The MCP server's default: drive any of the **190+ canonical actions** and **read/inspection tools** directly on `project_id`. Always execute in the 5-phase NLE order: (1) Inspect → (2) Structure & Cuts → (3) Visuals & Overlays → (4) Audio Mix → (5) Call `render_preview` to inspect real GPU-composited JPEG screenshots, fix any visual issue, then call `EXPORT_VIDEO`.
 - **Craft Skills & Custom User Skills (`search_skills` → `load_skill` → `read_skill_resource`):** Search and load any of Levea's **100+ built-in production craft `SKILL.md` playbooks** on demand, or combine them with custom user `SKILL.md` files that define a channel's `brandId`, `captionTemplatePreset`, `style_reference_url`, and house-style step sequence.
 
 ### Tool parameters
@@ -48,10 +48,7 @@ Levea goes further across the whole workflow: it runs **2D and 3D motion graphic
 - `scene` (object, optional): Existing scene/timeline state to continue editing (advanced).
 - `captionTemplatePreset` (string, optional): Caption template id to apply: a builtin slug (e.g. `hormozi`, `viral-pop`, `karaoke`) or a saved template id. With the MCP server, `list_caption_templates` lists the exact ids; elsewhere, name the look in the prompt.
 - `captionTemplateMode` (string, optional): How to apply `captionTemplatePreset`: one of `add`, `recreate`, `style`, `translate`, `clear`, `remove_fillers`.
-- `requirePlanApproval` (boolean, optional): When `true`, pause after planning and return `workingMemory` for the user to approve.
-- `workingMemory` (object, optional): State returned by a paused plan-approval call; send it back to resume.
-- `editedPlan` (object, optional): The user's edited version of a plan returned by an approval pause.
-- `planDecision` (string, optional): Set to `"approve"` to approve the plan from an approval pause; resend it with that response's `workingMemory`.
+- `workingMemory` (object, optional): `workingMemory` from an earlier edit result on this project; send it back unchanged to continue from that turn.
 - `attachedImages` (array, optional): Reference image URLs for planning (style, branding).
 - `style_reference_url` (string, optional): A reference video whose editing style the result should match (pacing, captions, framing, zooms, transitions, grade).
 - `skills` (array, optional): Your own saved skills (save_skill) to apply to this edit, as "user/<slug>" ids. Skills saved with apply: always are applied to every edit without being named.
@@ -73,14 +70,14 @@ Levea goes further across the whole workflow: it runs **2D and 3D motion graphic
 ## Capabilities
 
 - Non-destructive layer trimming, splitting, sequencing, and warp stabilization.
-- Caption generation with 216 typography templates and 190 fonts.
+- Caption generation with 200+ typography templates and 190 fonts.
 - Color grading, Keylight-grade screen keying, depth-aware camera lens blur, two-tone threshold glow, ordered multi-effect stacks, 368 procedural VFX presets, 168 transitions, 29 blend modes, music and sound effects, and EBU R128 audio level balancing.
 - Verified MP4 video export.
 
 ## Response fields
 
 - `success` (boolean): True when the edit and verification passed.
-- `status` (string): One of `completed`, `waiting`, `awaiting_approval`, or `failed`.
+- `status` (string): One of `completed`, `waiting`, `awaiting_input`, or `failed`.
 - `projectId` (string): Active project identifier for subsequent edits.
 - `projectRevision` (number): Committed project revision number.
 - `videoUrl` (string, optional): Rendered MP4 download URL when export completes.

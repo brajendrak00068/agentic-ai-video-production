@@ -65,7 +65,7 @@
 | --- | --- |
 | *"Turn this podcast into 5 viral clips"* | Finds the strongest moments, cuts each with a hook first, reframes to 9:16, captions, exports |
 | *"Make this TikTok-ready"* | 9:16 active-speaker reframe + captions + silence and filler removal |
-| *"Caption this Hormozi-style, highlight 'launch'"* | Word-timed captions from 216 templates, keyword emphasis, kept off faces |
+| *"Caption this Hormozi-style, highlight 'launch'"* | Word-timed captions from 200+ templates, keyword emphasis, kept off faces |
 | *"Remove silences and the ums, add music"* | Word-boundary cuts, a licensed music bed, ducked under speech |
 | *"Sync these 3 camera angles and cut on whoever's talking"* | Audio-based multicam sync + active-speaker switching |
 | *"Swap my background for a city skyline — no green screen"* | AI matte of the speaker composited over the new background |
@@ -98,7 +98,7 @@ Levea is a cloud non-linear editor (multi-track timeline, GPU compositor, vision
 | **Checking** | Your agent looks at `render_preview` frames and runs `VERIFY_EDIT` | Levea checks the rendered frames, repairs failures and returns a `verificationReport` |
 
 **Turning on autonomous mode:**
-- **Hosted endpoint:** not offered; it lists the 37 direct tools only.
+- **Hosted endpoint:** not offered; it lists the direct tools only.
 - **Local `levea-mcp-server` (0.8.0+):** set `LEVEA_ENABLE_AUTONOMOUS=1`. In the Claude Desktop `.mcpb` (0.8.0+), switch on **Enable autonomous mode**.
 - **OpenClaw plugin and Hermes plugin (`hermes-plugin/`):** both modes are always on. The Hermes MCP registration (`hermes-levea/`) gets what the server it points at lists.
 
@@ -144,7 +144,7 @@ Useful things to know:
 
 ## 🧰 The tool surface
 
-There are **37 MCP tools by default (41 with autonomous mode)**. Through them your agent reaches **195 editing actions**, **28 read and inspection tools**, and **100+ craft skills**.
+By default the MCP server lists the direct tools; autonomous mode adds four more. Through them your agent reaches **190+ editing actions**, **read and inspection tools**, and **100+ craft skills**.
 
 | Group | Tools |
 | --- | --- |
@@ -302,7 +302,7 @@ Those generate locked pixels. Levea edits *your* footage into a structured, edit
 ffmpeg can't see faces, speakers, shots or words. Levea can: it tracks faces for reframes, cuts on word boundaries, keeps captions off faces, mixes to broadcast loudness, and renders on cloud GPUs up to 4K. You also get an editable project instead of a re-encode.
 
 **Is it safe for client work?**
-Every change runs through a typed, allow-listed action engine, and every version is saved and restorable. In autonomous mode, `requirePlanApproval: true` stops after planning so you can approve or edit the plan first.
+Every change runs through a typed, allow-listed action engine, and every version is saved and restorable. To check a plan before anything runs, send it to `execute_batch` with `dry_run: true`.
 
 **How long does an edit take?**
 - Direct edits: about a second.
@@ -329,7 +329,7 @@ Yes. Create a brand kit (`create_brand_kit`) and pass its id. Off-palette colors
 | **Best for** | Remuxing, fixed-coordinate trims | Code-driven motion design, HTML decks, website promos | **Editing real footage**: talking heads, podcasts, interviews, shorts, with graphics on top |
 | **Sees the footage** | ❌ Blind to faces, speakers, words, shots | ❌ No vision models on video | ✅ Faces and active speakers, identity, shots, on-screen text (OCR), hands, depth, word-level transcripts |
 | **9:16 reframe** | ❌ A fixed crop you compute by hand, so a moving speaker drifts out | ❌ No face tracking | ✅ Follows the active speaker; automatic split-screen when two people share the frame |
-| **Captions** | ⚠️ Flat `drawtext` / `.srt` that can sit on a face | ⚠️ Hand-coded CSS per video | ✅ 216 kinetic templates, word-timed, kept off faces and platform UI |
+| **Captions** | ⚠️ Flat `drawtext` / `.srt` that can sit on a face | ⚠️ Hand-coded CSS per video | ✅ 200+ kinetic templates, word-timed, kept off faces and platform UI |
 | **Cuts** | ⚠️ `silencedetect` clips word tails | ❌ Not an NLE | ✅ Word-boundary cuts, filler removal, multicam sync, J/L and match cuts, speed ramps |
 | **Audio** | ⚠️ Manual filter chains | ❌ `<video>` tags drift on long multi-track edits | ✅ Speech-aware ducking, EBU R128 loudness per platform, stems, voiceover, dubbing |
 | **Compositing & color** | ⚠️ Basic `chromakey`, no 3D or depth | ⚠️ Limited by headless Chrome | ✅ Despilled keying, AI mattes, depth bokeh, LUTs, 368 GPU VFX, 168 transitions, real 3D camera moves |
@@ -356,7 +356,7 @@ For pure code-driven motion design with no footage, a hand-written HTML/GSAP com
 | **Broadcast audio** | Manual metering, compression and EQ | Loudness-normalized (EBU R128), true-peak limited, music ducked under speech |
 | **Checking the result** | You watch it and re-render | Rendered frames, measured audio and color, a craft checker and an export polish pass |
 | **Multi-platform delivery** | One render per aspect ratio | TikTok, Reels, Shorts and YouTube in one pass |
-| **Extensibility** | Plugins that call external binaries | 195 actions over MCP, your own `SKILL.md` playbooks and your own WGSL GPU effects |
+| **Extensibility** | Plugins that call external binaries | 190+ actions over MCP, your own `SKILL.md` playbooks and your own WGSL GPU effects |
 
 </details>
 
@@ -387,7 +387,7 @@ For pure code-driven motion design with no footage, a hand-written HTML/GSAP com
   - Shot detection, on-screen text detection, OCR and replacement
   - Point, region, planar (corner-pin) and hand tracking; 3D camera solve with world-pinned overlays
 - **Captions:**
-  - 216 templates (Hormozi, karaoke, typewriter, podcast lower-thirds and more), word-timed with keyword emphasis
+  - 200+ templates (Hormozi, karaoke, typewriter, podcast lower-thirds and more), word-timed with keyword emphasis
   - Kept off faces and out of TikTok/Reels/Shorts UI zones
   - Latin, Indic, Arabic, Cyrillic and Greek scripts
 - **Titles and motion graphics:**

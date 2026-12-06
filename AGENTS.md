@@ -8,19 +8,19 @@ Guidance for AI agents (Claude, GPT-class models, OpenClaw, Hermes, Cursor, Clin
 
 ## Tools
 
-The surface supports **two complementary execution harnesses** plus typed management & polling. The server lists 37 tools by default and 41 with autonomous mode:
-- **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools`, `get_action_schema`, `execute_action`, `execute_batch`, `render_preview`, `search_skills`, `load_skill`, `read_skill_resource`) — the default:** Drive any of the **195 canonical actions**, **28 read/inspection tools**, and **100+ production craft skills (`SKILL.md`)** directly from your own agent loop without Levea's planner, inspect real GPU-composited JPEG screenshots via `render_preview` (like `ffmpeg` frame grabs), and export via `EXPORT_VIDEO`.
+The surface supports **two complementary execution harnesses** plus typed management & polling. The server lists the direct tools by default and adds four with autonomous mode:
+- **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools`, `get_action_schema`, `execute_action`, `execute_batch`, `render_preview`, `search_skills`, `load_skill`, `read_skill_resource`) — the default:** Drive any of the **190+ canonical actions**, **read/inspection tools**, and **100+ production craft skills (`SKILL.md`)** directly from your own agent loop without Levea's planner, inspect real GPU-composited JPEG screenshots via `render_preview` (like `ffmpeg` frame grabs), and export via `EXPORT_VIDEO`.
 - **Levea Harness — Goal Delegation (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`) — opt-in:** Delegate a full creative brief to Levea's autonomous editing agent (inspects footage, executes actions iteratively, checks rendered frames, repairs issues, and exports). Listed only with `LEVEA_ENABLE_AUTONOMOUS=1`.
 
 ### Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools`, `get_action_schema`, `execute_action`, `execute_batch`, `render_preview`, `search_skills`, `load_skill`, `read_skill_resource`) (8)
 
 | Tool | What it does |
 |---|---|
-| `search_tools` | Search all 195 canonical actions, 28 read tools, and preset catalogs (`captions`, `vfx`, `transitions`, `color_presets`, `title_cards`, `fonts`, `blend_modes`, `properties`, `animatable`); returns matching actions/presets and the 5-phase NLE `editorialPlaybook` |
+| `search_tools` | Search all canonical actions, read tools, and preset catalogs (`captions`, `vfx`, `transitions`, `color_presets`, `title_cards`, `fonts`, `blend_modes`, `properties`, `animatable`); returns matching actions/presets and the 5-phase NLE `editorialPlaybook` |
 | `get_action_schema` | Fetch the full JSON `inputSchema` and parameter constraints for any canonical action or read tool |
 | `source_map` | The whole of every source in one read: the transcript as sentence lines with source times, plus the measured loudness, pauses, speaker turns and shot changes. With `video_url` / `assets` and no `project_id` it first creates the project |
 | `timeline_view` | The whole edit as one compact EDL-style text block: every layer with its timing, source range, mix, captions, look, effects and transitions, plus picture-track gaps and markers |
-| `execute_action` | Execute any single canonical action (all 195 actions, e.g. `REMOVE_SILENCES`, `VERTICAL_REFRAME`, `COLOR_GRADE`, `GENERATE_CAPTIONS`, `PLAN_MOTION_GRAPHICS`, `GENERATE_MUSIC`, `AUTO_DUCK`, `EXPORT_VIDEO`) or read tool (`list_layers`, `query_transcript`, `inspect_layer`, `list_sources`, `search_shots`, `shot_timeline`, `read_source_transcript`, `measure_audio`, `measure_picture`, `measure_color`) directly on `project_id`. Pass `video_url` or `assets` on the first call to bootstrap a new project |
+| `execute_action` | Execute any single canonical action (e.g. `REMOVE_SILENCES`, `VERTICAL_REFRAME`, `COLOR_GRADE`, `GENERATE_CAPTIONS`, `PLAN_MOTION_GRAPHICS`, `GENERATE_MUSIC`, `AUTO_DUCK`, `EXPORT_VIDEO`) or read tool (`list_layers`, `query_transcript`, `inspect_layer`, `list_sources`, `search_shots`, `shot_timeline`, `read_source_transcript`, `measure_audio`, `measure_picture`, `measure_color`) directly on `project_id`. Pass `video_url` or `assets` on the first call to bootstrap a new project |
 | `execute_batch` | Execute an ordered array of `{ action, params }` steps in one atomic round-trip with automatic safe-zone checks, timeline reconciliation, layout de-stacking, async asset completion, and project commit |
 | `render_preview` | Render real GPU-composited JPEG screenshots at `timestamps: [...]` (with optional `0..1` `region` crop) showing all live video layers, captions, title cards, grades, and VFX; returns native MCP `image` blocks + `frames[]` so the agent can visually verify frames before `EXPORT_VIDEO` |
 | `search_skills` | Search 100+ production craft skills (`SKILL.md` playbooks across editing, color grading, captions, audio mixing, motion graphics, VFX, documentary, podcast, and social shorts) |
@@ -40,7 +40,7 @@ The surface supports **two complementary execution harnesses** plus typed manage
 Since `levea-mcp-server` 0.8.0, four tools are hidden by default: `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit` and `get_active_task`.
 - `LEVEA_ENABLE_AUTONOMOUS=1` (or `true`) in the MCP server's environment lists them again; in Claude Desktop (MCPB) the **Enable autonomous mode** setting does the same. With it the server lists exactly the 0.7.x tools and sends the same instructions.
 - Without it, calling one of them returns a tool error that names the flag, and the `initialize` instructions describe only the direct tools.
-- The hosted endpoint uses this default (37 tools); autonomous mode is not offered there.
+- The hosted endpoint uses this default; autonomous mode is not offered there.
 - The REST API, the web app, the OpenClaw plugin, the Hermes plugin (`hermes-plugin/`) and the ChatGPT GPT Action kit (`chatgpt/`) keep autonomous mode. The ChatGPT app (`chatgpt-plugin/`), the Claude plugin and the hosted path of `hermes-levea/` connect to the hosted endpoint, so they get the direct tools.
 
 ### ShaderFX — your own GPU effects (4)
@@ -138,7 +138,7 @@ Full input schemas are returned by `tools/list` over MCP.
 2. **Autonomous mode: treat every call as expensive and long-running.** A single `autonomous_edit` can plan + execute many steps and trigger an auto-export. Minutes, not seconds: a full edit with motion graphics, music, and export can take 10–20 minutes. If the client's wait runs out first (5 min for `autonomous_edit`, 30 for `autonomous_edit_streaming`), the result is `status: "running"` with the `project_id`; the edit keeps running, so follow it with `get_active_task` instead of calling again. For full edits, prefer `queue_edit` + `check_task_status`. **Do not retry on transient errors without backoff**; never re-invoke as a substitute for polling.
 3. **Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`) long calls wait for themselves.** `execute_action` / `execute_batch` / `render_preview` on slow steps (FACE_RETOUCH, LIPSYNC_VIDEO, generation, DETECT_* on a long source) keep the call open until the result is ready, up to `LEVEA_REQUEST_TIMEOUT_MS`. If one still answers ⏳ `running`, resend the **identical** call to keep waiting (it is never run twice) or call `check_task_status`. Do not change its params or start other edits on the project meanwhile. For a recipe for a common task (source window, exact length, captions, music + ducking, reframe, export with loudness), use `search_tools({ query })`: it returns the matching `editorialPlaybook.workflows`.
 4. **Async / job pattern.** Mutating calls may return a `jobId`. Poll with `check_job_status` (or call with `wait: true` to block until terminal). Never re-invoke an edit to "check progress."
-5. **Autonomous mode: plan approval for irreversible work.** When the user's intent is destructive or hard to undo, set `requirePlanApproval: true` in `autonomous_edit` params — the editor stops after planning, returns the plan, waits for confirmation. Resume by re-calling with the returned `workingMemory` and `planDecision: "approve"` (an approval prompt such as `"yes"` also works), optionally with an `editedPlan`.
+5. **Hard-to-undo work: check first, then run.** Every call is saved as a new project version, so `UNDO` / `restore_version` / `revert_steps` bring an earlier state back. To check a plan before anything runs, build it yourself and send it to `execute_batch` with `dry_run: true` (params are validated; nothing runs), show it to the user, then send it again without `dry_run`.
 6. **Use `editor_health` for connection diagnostics**, not auth diagnostics — it's unauthenticated. A 200 here just means the host is reachable; a bad `LEVEA_API_KEY` will surface on the first edit call.
 
 ## Response shape
@@ -162,7 +162,7 @@ Remote MCP clients (Cursor, Grok Bot, Claude.ai Connectors, ChatGPT) connect dir
 - **Authorization Server Metadata (RFC 8414)**: `https://api.livecore.ai/.well-known/oauth-authorization-server`
 - **Dynamic Client Registration (RFC 7591)**: `https://api.livecore.ai/api/v1/misc/oauth/register`
 
-With OAuth 2.1 (`scope="levea"`), no API key or `LEVEA_API_KEY` variable is needed to list tools or run video edits. The hosted endpoint lists the 37 direct tools; autonomous mode is not offered there.
+With OAuth 2.1 (`scope="levea"`), no API key or `LEVEA_API_KEY` variable is needed to list tools or run video edits. The hosted endpoint lists the direct tools; autonomous mode is not offered there.
 
 ### 2. Local stdio MCP (`npx -y levea-mcp-server`) — Bearer API key
 
@@ -192,7 +192,6 @@ The client never accepts a *full path* in `LEVEA_API_URL` — set only the host.
 | `status: "running"` (`type: "still_running"`) | Autonomous mode: the client stopped waiting; the edit is still running | Call `get_active_task` with the returned `project_id`; never re-invoke the edit. |
 | `status: "awaiting_input"` | Autonomous mode: the brief needs media the project does not have yet, or the user said files are still coming. No run started; nothing changed | Relay the question. Send the media (`video_url` / `assets`) on the same `project_id`; the kept brief (up to 3 days) runs then. Do not resend the same text without media. |
 | Error code `REMOTE_SOURCE_UNAVAILABLE` / `REMOTE_SOURCE_NOT_FOUND` / `REMOTE_SOURCE_ACCESS_DENIED` / `SOURCE_MEDIA_INVALID_DATA` | The source link or file cannot be used (private, region- or copyright-blocked, embedding disabled, deleted, unshared, or undecodable) | Final for that link: **do not retry**. Ask the user for another link or a direct upload (`asset_upload_url`). `REMOTE_SOURCE_QUOTA_EXCEEDED` (Drive quota) can clear later. |
-| `status: "awaiting_approval"` | Autonomous mode: plan proposed (`requirePlanApproval: true`) | Show the plan; when the user agrees, call again with the returned `workingMemory` and `planDecision: "approve"`. |
 
 ## Cost-shaping recommendations
 
