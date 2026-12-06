@@ -27,7 +27,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Optional, Tuple
 
-PLUGIN_VERSION = "1.1.6"
+PLUGIN_VERSION = "1.1.7"
 TOOLSET = "levea_video_editor"
 DEFAULT_API_URL = "https://api.livecore.ai"
 def _env_seconds(name: str, fallback: float) -> float:
@@ -1010,7 +1010,7 @@ ACTIVE_TASK_SCHEMA = {
 
 SEARCH_TOOLS_SCHEMA = {
     "name": "levea_search_tools",
-    "description": "Search all 195 canonical video editing actions, 28 read/inspection tools, AND canonical preset catalogs (captions, vfx, transitions, color_presets, title_cards, fonts, blend_modes, properties, animatable) by keyword, category, or catalog filter, and retrieve the 5-phase NLE editorialPlaybook.",
+    "description": "Search all canonical video editing actions, read/inspection tools, AND canonical preset catalogs (captions, vfx, transitions, color_presets, title_cards, fonts, blend_modes, properties, animatable) by keyword, category, or catalog filter, and retrieve the 5-phase NLE editorialPlaybook.",
     "parameters": {
         "type": "object",
         "properties": {
@@ -1054,7 +1054,7 @@ GET_ACTION_SCHEMA_SCHEMA = {
 
 EXECUTE_ACTION_SCHEMA = {
     "name": "levea_execute_action",
-    "description": "Execute any single canonical editor action (all 195 actions) or read tool directly on a project scene without autonomous_edit.",
+    "description": "Execute any single canonical editor action or read tool directly on a project scene without autonomous_edit.",
     "parameters": {
         "type": "object",
         "properties": {

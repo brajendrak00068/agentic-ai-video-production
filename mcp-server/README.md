@@ -5,7 +5,7 @@
 [![npm](https://img.shields.io/npm/v/levea-mcp-server?label=npm%20levea-mcp-server)](https://www.npmjs.com/package/levea-mcp-server)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-levea--mcp--server-orange)](https://registry.modelcontextprotocol.io/v0/servers?search=levea-mcp-server)
 
-> **Beta.** The agent can make mistakes. Preview every output before publishing or sharing. For high-stakes or irreversible edits in [autonomous mode](#autonomous-mode-opt-in), pass `requirePlanApproval: true` so the agent stops after planning and waits for your approval before anything runs.
+> **Beta.** The agent can make mistakes. Preview every output before publishing or sharing. Every call is saved as a new project version, so `UNDO` / `restore_version` bring an earlier state back.
 
 ---
 
@@ -21,7 +21,7 @@ Levea goes further across the whole workflow: it runs **2D and 3D motion graphic
 | **9:16 Active-Speaker Reframe** | ❌ No face tracking: you compute a fixed crop by hand (`crop=ih*9/16:ih`), so a moving speaker drifts out of frame | ❌ DOM/CSS has no per-frame face or mouth landmark detector | ✅ **68-point face & active-mouth tracking** per frame + auto 2-up split-screen |
 | **3D Camera Tracking & Hand Tracking** | ❌ None | ❌ Browser DOM cannot solve 3D camera motion or track hands/masks on video | ✅ **3D camera solve**, world-space 3D layer pinning, hand palm tracking, 2D region tracker, non-destructive stabilizer (smoothed camera path, border-hiding zoom, rolling-shutter correction) & AI person mattes |
 | **Green Screen & GPU VFX Compositing** | ❌ Basic `chromakey` leaves green halos; no 3D LUT/bokeh pipeline | ❌ Headless Chrome captures DOM screenshots; no native video shader pipeline | ✅ **Cloud GPU compositor**: Keylight-grade despilled keying, depth bokeh, 368 GPU VFX presets, 168 transitions, `.cube` 3D LUTs & optical-flow motion blur |
-| **Kinetic Captions (216 Templates)** | ❌ Flat static `.srt` / `drawtext` that collides with faces | ⚠️ Must hand-code CSS per video; no automatic face/chin collision solver | ✅ **216 GPU kinetic templates** (`hormozi`, `mrbeast`, `karaoke`) + measured **face/chin & TikTok safe-zone solver** |
+| **Kinetic Captions (200+ Templates)** | ❌ Flat static `.srt` / `drawtext` that collides with faces | ⚠️ Must hand-code CSS per video; no automatic face/chin collision solver | ✅ **200+ GPU kinetic templates** (`hormozi`, `mrbeast`, `karaoke`) + measured **face/chin & TikTok safe-zone solver** |
 | **Multicam Podcast & Broadcast Audio** | ❌ `silencedetect` clips word tails; no multicam speaker switching | ❌ Not an audio/multicam NLE; `<video>` tags in headless Chrome desync on long multi-track cuts | ✅ **Waveform multicam sync**, ASR word-boundary cuts, filler removal, `-18 LUFS` auto-ducking, stem separation & lip-synced dubbing |
 | **Motion Graphics** | ❌ None | ✅ Full HTML/CSS/GSAP/Three.js compositions | ✅ **Included natively** — 2D/3D motion graphics plus After Effects shape layers (Trim Paths, Repeaters), composited *over* real tracked footage |
 | **Human Final Polish (GUI)** | ❌ Edit the command and re-encode to nudge one word | ❌ Must edit HTML/CSS code and re-render headless Chrome frames | ✅ **1-Click `livecore.ai` Web Studio**: scrub multi-source timelines, drag captions, or swap templates without re-rendering |
@@ -118,7 +118,7 @@ Scope:  levea  (vendor-advertised in RFC 9728 & RFC 8414 metadata)
 | **Advertised OAuth Scope** | `levea` (`scopes_supported: ["levea"]`, `code_challenge_methods_supported: ["S256"]`) |
 | **Account & Pricing** | Free tier available (3 cloud edits/month, 720p export, watermark) + paid plans at https://livecore.ai |
 
-Same backend. The hosted endpoint lists the 37 default tools; autonomous mode is not offered there. OAuth-capable clients (Cursor, Grok Bot, Claude.ai, ChatGPT) register dynamically and open the Levea browser sign-in flow automatically with the `levea` scope — **no API key or client ID is needed** for both listing tools and running video edits. Non-OAuth clients can pass `Authorization: Bearer <LEVEA_API_KEY>` (or `?apiKey=...`). Every request is authenticated; an unauthenticated call returns `401` with `WWW-Authenticate: Bearer realm="levea", resource_metadata="https://api.livecore.ai/.well-known/oauth-protected-resource/api/v1/misc/mcp", scope="levea"`.
+Same backend. The hosted endpoint lists the default tools; autonomous mode is not offered there. OAuth-capable clients (Cursor, Grok Bot, Claude.ai, ChatGPT) register dynamically and open the Levea browser sign-in flow automatically with the `levea` scope — **no API key or client ID is needed** for both listing tools and running video edits. Non-OAuth clients can pass `Authorization: Bearer <LEVEA_API_KEY>` (or `?apiKey=...`). Every request is authenticated; an unauthenticated call returns `401` with `WWW-Authenticate: Bearer realm="levea", resource_metadata="https://api.livecore.ai/.well-known/oauth-protected-resource/api/v1/misc/mcp", scope="levea"`.
 
 Every client calls the **same backend**: this MCP server, the hosted endpoint, the OpenClaw and Hermes plugins, and the ChatGPT action share one tool contract.
 
@@ -133,15 +133,15 @@ Every client calls the **same backend**: this MCP server, the hosted endpoint, t
 
 ### Tools the AI sees
 
-**37 tools by default, 41 with [autonomous mode](#autonomous-mode-opt-in).** By default your agent drives any of the **195 canonical actions**, **28 read/inspection tools**, and **100+ editing craft skills** directly with GPU screenshot inspection (**Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`)**), plus typed state-management and polling. With autonomous mode on, it can also delegate a full creative brief to Levea's autonomous editing agent (**Levea Harness (`autonomous_edit`)**).
+**The direct tools by default; [autonomous mode](#autonomous-mode-opt-in) adds four.** By default your agent drives any of the **190+ canonical actions**, **read/inspection tools**, and **100+ editing craft skills** directly with GPU screenshot inspection (**Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`)**), plus typed state-management and polling. With autonomous mode on, it can also delegate a full creative brief to Levea's autonomous editing agent (**Levea Harness (`autonomous_edit`)**).
 
 | Group | Tools |
 |---|---|
-| **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools`, `get_action_schema`, `execute_action`, `execute_batch`, `render_preview`, `search_skills`, `load_skill`, `read_skill_resource`)** (195 actions, 28 read tools & 100+ skills) | `search_tools` · `get_action_schema` · `execute_action` · `execute_batch` · `render_preview` (returns real GPU-composited JPEG screenshots as MCP `image` blocks, like `ffmpeg` frame grabs) · `search_skills` · `load_skill` · `read_skill_resource` |
+| **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools`, `get_action_schema`, `execute_action`, `execute_batch`, `render_preview`, `search_skills`, `load_skill`, `read_skill_resource`)** (190+ actions, read tools & 100+ skills) | `search_tools` · `get_action_schema` · `execute_action` · `execute_batch` · `render_preview` (returns real GPU-composited JPEG screenshots as MCP `image` blocks, like `ffmpeg` frame grabs) · `search_skills` · `load_skill` · `read_skill_resource` |
 | **Levea Harness — Goal Delegation (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`)** (opt-in: listed only with `LEVEA_ENABLE_AUTONOMOUS=1`) | `autonomous_edit` (primary, JSON) · `autonomous_edit_streaming` (SSE — per-step progress) · `queue_edit` (async fire-and-forget) |
 | **ShaderFX (custom GPU shaders)** | `create_shader_effect` · `list_shader_effects` · `apply_shader_effect` · `delete_shader_effect` — write WGSL `fn fx(c: FxCtx) -> vec4<f32>` filters (read the footage via `src()`), transitions (`clip_a()` / `clip_b()`) and generators; validated server-side with line/column errors, saved to a reusable library with typed params. ABI v3: named textures, feedback trails, multi-pass, data buffers and instanced particles / sprites. Contract + examples: [`skills/shaderfx-effects`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/skills/shaderfx-effects/SKILL.md) or `load_skill shaderfx-effects` |
 | Job / task polling | `check_job_status` · `check_task_status` · `get_active_task` (opt-in, with autonomous mode) |
-| Caption templates | `list_caption_templates` · `apply_caption_template` · `save_caption_template` · `save_current_caption_template` · `delete_caption_template` (216 built-in + your saved) |
+| Caption templates | `list_caption_templates` · `apply_caption_template` · `save_caption_template` · `save_current_caption_template` · `delete_caption_template` (200+ built-in + your saved) |
 | Brand kits | `list_brand_kits` · `get_brand_kit` · `create_brand_kit` · `update_brand_kit` · `delete_brand_kit` (palette · fonts · logo · voice · gradeBias · enforcement) |
 | Projects | `list_projects` · `get_project` · `create_project` · `delete_project` |
 | Assets | `asset_upload_url` (signed PUT) · `list_assets` · `delete_asset` · `transcribe_asset` |
@@ -155,9 +155,9 @@ Every direct tool call (`execute_action` / `execute_batch`) includes automatic p
 Since 0.8.0 the server lists the direct tools by default: your agent plans the edit, and Levea executes each action exactly as given and reports what happened. Levea's autonomous mode, where Levea plans and executes the edit from a natural-language prompt, is four more tools that are listed only when you turn it on: `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit` and `get_active_task`.
 
 - **Turn it on:** set `LEVEA_ENABLE_AUTONOMOUS=1` (or `true`) in the MCP server's environment, e.g. `"env": { "LEVEA_API_KEY": "...", "LEVEA_ENABLE_AUTONOMOUS": "1" }` in the stdio block above, or `claude mcp add levea -e LEVEA_API_KEY=... -e LEVEA_ENABLE_AUTONOMOUS=1 -- npx -y levea-mcp-server`. In Claude Desktop (`.mcpb` bundle), switch on **Enable autonomous mode** in the extension settings.
-- **With the flag** the server lists all 41 tools (the 0.7.x list plus `source_map` and `timeline_view`) and sends the same instructions as 0.7.x.
+- **With the flag** the server lists every tool (the 0.7.x list plus `source_map` and `timeline_view`) and sends the same instructions as 0.7.x.
 - **Without it**, calling one of the four returns a tool error that names the flag.
-- **The hosted endpoint** uses this default (37 tools); autonomous mode is not offered there.
+- **The hosted endpoint** uses this default; autonomous mode is not offered there.
 - **Unchanged:** the REST API, the web app, the OpenClaw plugin, the Hermes plugin (`hermes-plugin/`) and the ChatGPT GPT Action kit (`chatgpt/`) keep autonomous mode. The ChatGPT app (`chatgpt-plugin/`), the Claude plugin and the hosted path of `hermes-levea/` connect to the hosted endpoint, so they get the direct tools.
 
 ### How Skills Work & How to Use Your Own Custom Skills (`SKILL.md`)
@@ -253,7 +253,7 @@ The full toolset behind the prompt. Everything below is reachable from natural l
 
 ### 💬 Captions & text
 - **Generate** — auto-captions from the transcript
-- **Style** — 216 built-in templates (Hormozi, Spotlight, Karaoke, phrase lockups, two-line podcast looks, …), or an AI director that picks/generates one at runtime
+- **Style** — 200+ built-in templates (Hormozi, Spotlight, Karaoke, phrase lockups, two-line podcast looks, …), or an AI director that picks/generates one at runtime
 - **Scripts** — Latin, Indic, Arabic, Cyrillic, and Greek text
 - **Animate** — per-word animations (typewriter, slide, fade, scale, rotate, bounce, flip, swing, elastic, blur, glitch, wave — each with a matching exit)
 - **Typography** — crisp scalable glyphs (MSDF), stroke / outline, drop shadow, gradient fill, background pill / box, per-word karaoke fill + underline
@@ -310,8 +310,6 @@ With [autonomous mode](#autonomous-mode-opt-in) on, `autonomous_edit` accepts an
 "Look at the first 30 seconds and suggest 3 ways to hook the viewer"
 "Review this footage and propose edits to tighten the pacing"
 ```
-
-Pair these with `requirePlanApproval: true` for propose-only mode — the agent stops after planning and waits for your approval (see [Plan approval](#plan-approval)).
 
 **3. Full creative briefs** — multi-step orchestrations executed end-to-end. The agent plans the edit, executes each step, verifies the result on the rendered frames, and exports every requested format. Use SSE to watch each step land in real time.
 
@@ -379,10 +377,7 @@ curl -sS -X POST "$LEVEA_API_URL/api/v1/misc/openclaw/v1/execute" \
 | `scene` | Existing scene/timeline state to continue editing (advanced). |
 | `captionTemplatePreset` | Caption template id to apply: a builtin slug (e.g. `hormozi`, `viral-pop`, `karaoke`) or a saved template id. With the MCP server, `list_caption_templates` lists the exact ids; elsewhere, name the look in the prompt. |
 | `captionTemplateMode` | How to apply `captionTemplatePreset`: one of `add`, `recreate`, `style`, `translate`, `clear`, `remove_fillers`. |
-| `requirePlanApproval` | When `true`, pause after planning and return `workingMemory` for the user to approve. |
-| `workingMemory` | State returned by a paused plan-approval call; send it back to resume. |
-| `editedPlan` | The user's edited version of a plan returned by an approval pause. |
-| `planDecision` | Set to `"approve"` to approve the plan from an approval pause; resend it with that response's `workingMemory`. |
+| `workingMemory` | `workingMemory` from an earlier edit result on this project; send it back unchanged to continue from that turn. |
 | `attachedImages` | Reference image URLs for planning (style, branding). |
 | `style_reference_url` | A reference video whose editing style the result should match (pacing, captions, framing, zooms, transitions, grade). |
 | `skills` | Your own saved skills (save_skill) to apply to this edit, as "user/<slug>" ids. Skills saved with apply: always are applied to every edit without being named. |
@@ -400,7 +395,7 @@ curl -sS -X POST "$LEVEA_API_URL/api/v1/misc/openclaw/v1/execute" \
   "tool": "autonomous_edit",
   "success": true,
   "partial": false,
-  "status": "completed | failed | awaiting_input | awaiting_approval",
+  "status": "completed | failed | awaiting_input",
   "scene": { },
   "reply": "Human-readable summary of what changed",
   "message": "Short status message",
@@ -441,7 +436,7 @@ Set `Accept: text/event-stream` or `?stream=true`. Notable event types:
 | `thought` · `reasoning_chunk` | Per-step reasoning visibility |
 | `tool_call` · `tool_result` | Action started / finished |
 | `background_job_completed` | Async job done |
-| `success` / `partial_success` / `awaiting_approval` | Terminal payload |
+| `success` / `partial_success` / `awaiting_input` | Terminal payload |
 | `error` | Terminal failure |
 
 ### Async job lifecycle
@@ -465,10 +460,6 @@ curl -sS "$LEVEA_API_URL/api/v1/misc/openclaw/v1/jobs/$JOB_ID" \
 ### Auto-export
 
 After any **mutating** tool call that changed the scene (including partial successes), if no export is already queued the route auto-fires one **synchronously** — so the response carries a real `videoUrl`. Read-only and conversational `autonomous_edit` calls do **not** trigger auto-export.
-
-### Plan approval
-
-Pass `requirePlanApproval: true` to make the agent stop after planning. It returns `status: "awaiting_approval"` + populated `workingMemory`. Resume by sending the same `workingMemory` with `planDecision: "approve"` (or an approval prompt such as `yes`, `approve`, `go`), optionally with an `editedPlan`. To change the plan instead, send a new prompt with the same `workingMemory`.
 
 ### Verification report
 
@@ -512,7 +503,7 @@ This isn't an editor with AI features bolted on — it's an autonomous agent tha
 
 ## Safety & limits
 
-- **Beta** — outputs can be wrong. Preview every result before sharing. For irreversible workflows in autonomous mode, pass `requirePlanApproval: true` to inspect and approve the plan first.
+- **Beta** — outputs can be wrong. Preview every result before sharing. Every call is saved as a new project version (`UNDO` / `restore_version`); to check a plan before it runs, send it to `execute_batch` with `dry_run: true`.
 - OAuth or API-key authentication on every request.
 - Destructive actions (mass deletes, clears) require explicit confirmation params.
 - Direct calls are validated before they run. In autonomous mode, output is verified after execution; auto-repairs on failure.

@@ -140,54 +140,15 @@
       }
     },
     {
-      "name": "requirePlanApproval",
-      "placement": "top",
-      "surfaces": [
-        "all"
-      ],
-      "doc": "When `true`, pause after planning and return `workingMemory` for the user to approve.",
-      "schema": {
-        "type": "boolean",
-        "description": "If true, the backend stops after planning and returns workingMemory for user approval. Resend with workingMemory (and optionally editedPlan) to continue."
-      }
-    },
-    {
       "name": "workingMemory",
       "placement": "top",
       "surfaces": [
         "all"
       ],
-      "doc": "State returned by a paused plan-approval call; send it back to resume.",
+      "doc": "`workingMemory` from an earlier edit result on this project; send it back unchanged to continue from that turn.",
       "schema": {
         "type": "object",
-        "description": "Working memory returned by an awaiting-approval call; resend it to resume."
-      }
-    },
-    {
-      "name": "editedPlan",
-      "placement": "top",
-      "surfaces": [
-        "all"
-      ],
-      "doc": "The user's edited version of a plan returned by an approval pause.",
-      "schema": {
-        "type": "object",
-        "description": "Optional pre-edited plan object returned by a prior awaiting_approval response."
-      }
-    },
-    {
-      "name": "planDecision",
-      "placement": "top",
-      "surfaces": [
-        "all"
-      ],
-      "doc": "Set to `\"approve\"` to approve the plan from an approval pause; resend it with that response's `workingMemory`.",
-      "schema": {
-        "type": "string",
-        "enum": [
-          "approve"
-        ],
-        "description": "Typed approval of a plan returned by an awaiting_approval response. Send \"approve\" together with the workingMemory (and optionally editedPlan) from that response to run the plan as proposed. Omit it to revise the plan with a new prompt instead."
+        "description": "Working memory returned by an earlier edit result on this project; send it back unchanged to continue from that turn."
       }
     },
     {

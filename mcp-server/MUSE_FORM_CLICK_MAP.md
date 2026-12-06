@@ -76,7 +76,7 @@ guarantees it — Meta reviews accuracy against the privacy policy.
 |---|---|---|
 | Test account sign-in / credential | ⌨️ | Test account API key (from §6 step 0) — no MFA, works immediately |
 | Sign-in instructions | ⌨️ | `Connect with Authorization: Bearer <test key> — no further setup. Account is pre-seeded: one 30–60 min podcast video, 2–3 B-roll clips, one brand kit, one saved caption template, one project.` |
-| Demo instructions | ⌨️ | Paste the 5-step reviewer script from MUSE doc §6 (viral-reels edit → caption template → brand kit + vertical export → delete_project sensitive-write approval → requirePlanApproval flow). Add the note: full edits take minutes; `status:"running"` + polling tools is the designed behavior. |
+| Demo instructions | ⌨️ | Paste the 5-step reviewer script from MUSE doc §6 (viral-reels edit → caption template → brand kit + vertical export → delete_project sensitive-write approval → plan-first `execute_batch` `dry_run` flow). Add the note: full edits take minutes; `status:"running"` + polling tools is the designed behavior. |
 | Keep account accessible through review | ✅ | don't rotate the key, don't delete seeded media |
 
 ## Stage C — Review and submit

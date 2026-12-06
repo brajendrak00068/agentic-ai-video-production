@@ -91,7 +91,7 @@ Payments:           No in-connector checkout; edits consume the user's
 
 **Long description (paste-ready):**
 
-> Levea is a cloud GPU video editor that ChatGPT drives with 195 editing actions.
+> Levea is a cloud GPU video editor that ChatGPT drives with 190+ editing actions.
 > Describe what you want: ChatGPT plans the edit, and Levea runs each step exactly
 > as asked and reports what happened. Turn long podcasts and interviews into
 > vertical reels with captions; add transitions, kinetic typography, B-roll, music

@@ -4,7 +4,7 @@ This file helps coding agents (Cline, Claude Code, Cursor, etc.) install and
 configure the Levea autonomous AI video editor MCP server automatically.
 
 ## What this server does
-By default (37 tools) the agent plans the edit and the direct canonical suite
+By default the agent plans the edit and the direct canonical suite
 (`search_tools`, `get_action_schema`, `source_map`, `timeline_view`, `execute_action`, `execute_batch`,
 `render_preview`, `search_skills`, `load_skill`, `read_skill_resource`)
 executes each action exactly as given and reports what happened (viral clips,
@@ -17,9 +17,8 @@ Autonomous mode is opt-in: with `LEVEA_ENABLE_AUTONOMOUS=1` in the server's
 environment (Claude Desktop `.mcpb`: the "Enable autonomous mode" setting) it
 also lists `autonomous_edit` (send a natural-language description of the video
 you want and it plans, edits, verifies on the rendered frames, and exports),
-`autonomous_edit_streaming`, `queue_edit` for long edits, and `get_active_task`
-(41 tools). Without the flag, calling one of them returns an error naming the
-flag. The hosted endpoint uses this default (37 tools); autonomous mode is not offered there.
+`autonomous_edit_streaming`, `queue_edit` for long edits, and `get_active_task`. Without the flag, calling one of them returns an error naming the
+flag. The hosted endpoint uses this default; autonomous mode is not offered there.
 
 ## Default: hosted endpoint (OAuth, nothing to install)
 Connect to the hosted Streamable HTTP endpoint. The client signs the user in to

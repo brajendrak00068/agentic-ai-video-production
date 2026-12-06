@@ -17,7 +17,6 @@ export interface EditorRequest {
   assets?: any[];
   project_id?: string;
   scene?: any;
-  requirePlanApproval?: boolean;
   workingMemory?: Record<string, any>;
   attachedImages?: string[];
   flaggedIssues?: string[];
@@ -26,7 +25,6 @@ export interface EditorRequest {
   core_only?: boolean;
   brandId?: string;
   projectBrandId?: string;
-  editedPlan?: Record<string, any>;
   platforms?: string[];
   autoExport?: boolean;
 }

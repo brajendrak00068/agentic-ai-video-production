@@ -882,7 +882,7 @@ function summarizeExec(r: ExecuteResult): string {
 }
 
 // Edit outcomes that carry success:false but are not errors: the client is
-// expected to continue (approve the plan, answer a question, poll pending work,
+// expected to continue (answer a question, poll pending work,
 // follow an edit that outlived the client's wait).
 const NON_ERROR_OUTCOMES: ReadonlySet<string> = new Set(['awaiting_approval', 'awaiting_input', 'partial_success', 'still_running']);
 

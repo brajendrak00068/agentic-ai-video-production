@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.3",
   "name": "levea-mcp-server",
-  "version": "0.8.4",
+  "version": "0.8.5",
   "description": "MCP server for the Levea autonomous AI video editor — natural-language video editing (viral clips, captions, vertical reframe, chroma key, audio cleanup, motion tracking, B-roll, voiceover, music, MP4 export) for Claude Desktop, Claude Code, Cursor, Cline, OpenClaw, and Hermes.",
   "author": {
     "name": "brajendrak00068"
@@ -115,26 +115,10 @@
               ],
               "description": "How to apply captionTemplatePreset."
             },
-            "requirePlanApproval": {
-              "type": "boolean",
-              "description": "If true, the backend stops after planning and returns workingMemory for user approval. Resend with workingMemory (and optionally editedPlan) to continue."
-            },
             "workingMemory": {
               "type": "object",
-              "description": "Working memory returned by an awaiting-approval call; resend it to resume.",
+              "description": "Working memory returned by an earlier edit result on this project; send it back unchanged to continue from that turn.",
               "additionalProperties": true
-            },
-            "editedPlan": {
-              "type": "object",
-              "description": "Optional pre-edited plan object returned by a prior awaiting_approval response.",
-              "additionalProperties": true
-            },
-            "planDecision": {
-              "type": "string",
-              "enum": [
-                "approve"
-              ],
-              "description": "Typed approval of a plan returned by an awaiting_approval response. Send \"approve\" together with the workingMemory (and optionally editedPlan) from that response to run the plan as proposed. Omit it to revise the plan with a new prompt instead."
             },
             "attachedImages": {
               "type": "array",
@@ -308,22 +292,9 @@
                 "remove_fillers"
               ]
             },
-            "requirePlanApproval": {
-              "type": "boolean"
-            },
             "workingMemory": {
               "type": "object",
               "additionalProperties": true
-            },
-            "editedPlan": {
-              "type": "object",
-              "additionalProperties": true
-            },
-            "planDecision": {
-              "type": "string",
-              "enum": [
-                "approve"
-              ]
             },
             "attachedImages": {
               "type": "array",

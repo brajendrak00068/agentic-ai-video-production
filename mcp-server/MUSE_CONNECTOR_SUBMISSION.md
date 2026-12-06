@@ -66,7 +66,7 @@ without editing skills — from short-form social clips to full YouTube-ready pr
 and exports end-to-end:
 
 - Turn long recordings (podcasts, webinars, interviews) into vertical clips and reels
-- Captions with 216 animated caption templates, B-roll, music, sound effects, beat sync
+- Captions with 200+ animated caption templates, B-roll, music, sound effects, beat sync
 - Vertical reframe with speaker tracking, multi-cam edits, silence/filler cleanup
 - AI voiceover and dubbing, color grading, motion graphics, chroma key, face/object blur
 - Cloud MP4 export with per-platform presets; project, asset, brand-kit, and template
@@ -81,7 +81,7 @@ and exports end-to-end:
 - "Create a complete YouTube-ready video."
 
 **Value beyond the browser (§1.2).** A browser cannot edit video. Levea gives Muse a cloud
-GPU editing timeline with 195 editing actions: Muse plans the edit, Levea runs each action
+GPU editing timeline with 190+ editing actions: Muse plans the edit, Levea runs each action
 exactly as given and reports what happened, renders preview frames for Muse to check, and
 returns a rendered MP4 URL, with job IDs for long renders. Progress is preserved across long
 operations — calls that outlive a request return a resumable `running` status with polling
@@ -244,7 +244,7 @@ irreversible `delete_*` tools. These are the 37 tools the hosted endpoint lists
 ## 7. Compliance notes (Terms + Policies — points reviewers will probe)
 
 - **Bounded action range (Policies §1.3):** Muse plans; Levea executes only canonical
-  editing actions from a server-side registry (195), each validated against its schema
+  editing actions from a server-side registry (190+), each validated against its schema
   before it runs; no shell, filesystem, or raw-renderer access is exposed.
 - **Biometric rule (Policies §1.7):** face tracking/face blur are framing- and
   privacy-features; they never identify individuals. No biometric identification exists

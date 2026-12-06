@@ -1,7 +1,7 @@
 ---
 name: motion-tracking-stabilization
 description: "Stabilize shaky video (non-destructive stabilizer (smoothed camera path, border-hiding zoom, rolling-shutter correction)), solve 3D camera tracker anchors, track 2D regions/points with rotation and scale, and attach graphics or props to moving hands and objects."
-version: 1.0.3
+version: 1.0.4
 author: brajendrak00068
 license: MIT
 ---
@@ -41,10 +41,7 @@ Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_ski
 - `scene` (object, optional): Existing scene/timeline state to continue editing (advanced).
 - `captionTemplatePreset` (string, optional): Caption template id to apply: a builtin slug (e.g. `hormozi`, `viral-pop`, `karaoke`) or a saved template id. With the MCP server, `list_caption_templates` lists the exact ids; elsewhere, name the look in the prompt.
 - `captionTemplateMode` (string, optional): How to apply `captionTemplatePreset`: one of `add`, `recreate`, `style`, `translate`, `clear`, `remove_fillers`.
-- `requirePlanApproval` (boolean, optional): When `true`, pause after planning and return `workingMemory` for the user to approve.
-- `workingMemory` (object, optional): State returned by a paused plan-approval call; send it back to resume.
-- `editedPlan` (object, optional): The user's edited version of a plan returned by an approval pause.
-- `planDecision` (string, optional): Set to `"approve"` to approve the plan from an approval pause; resend it with that response's `workingMemory`.
+- `workingMemory` (object, optional): `workingMemory` from an earlier edit result on this project; send it back unchanged to continue from that turn.
 - `attachedImages` (array, optional): Reference image URLs for planning (style, branding).
 - `style_reference_url` (string, optional): A reference video whose editing style the result should match (pacing, captions, framing, zooms, transitions, grade).
 - `skills` (array, optional): Your own saved skills (save_skill) to apply to this edit, as "user/<slug>" ids. Skills saved with apply: always are applied to every edit without being named.
@@ -74,7 +71,7 @@ Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_ski
 ## Response fields
 
 - `success` (boolean): True when the edit and verification passed.
-- `status` (string): One of `completed`, `waiting`, `awaiting_approval`, or `failed`.
+- `status` (string): One of `completed`, `waiting`, `awaiting_input`, or `failed`.
 - `projectId` (string): Active project identifier for subsequent edits.
 - `projectRevision` (number): Committed project revision number.
 - `videoUrl` (string, optional): Rendered MP4 download URL when export completes.

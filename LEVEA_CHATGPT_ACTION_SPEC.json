@@ -120,7 +120,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "description": "completed, failed, or awaiting_approval (the plan is waiting for approval)."
+                      "description": "completed, failed, or awaiting_input (the editor asked a question; nothing changed)."
                     },
                     "message": {
                       "type": "string",
@@ -144,7 +144,7 @@
                     },
                     "workingMemory": {
                       "type": "object",
-                      "description": "Returned with status awaiting_approval; send it back with planDecision \"approve\" to run the plan."
+                      "description": "The editor's state for this turn (informational)."
                     },
                     "verificationReport": {
                       "type": "object",
