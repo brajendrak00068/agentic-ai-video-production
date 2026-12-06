@@ -190,6 +190,8 @@ The client never accepts a *full path* in `LEVEA_API_URL` — set only the host.
 | `success: true`, `videoUrl` present | Export landed | Show the URL to the user. Read `verificationReport.status`: only `verified` means the result passed its checks on the rendered frames; mention `qualityNotes`. |
 | `status: "running"` with `taskId: "dc_…"` | A direct call is still running on the server | Resend the identical call to keep waiting (it is never run twice) or call `check_task_status` with the taskId. |
 | `status: "running"` (`type: "still_running"`) | Autonomous mode: the client stopped waiting; the edit is still running | Call `get_active_task` with the returned `project_id`; never re-invoke the edit. |
+| `status: "awaiting_input"` | Autonomous mode: the brief needs media the project does not have yet, or the user said files are still coming. No run started; nothing changed | Relay the question. Send the media (`video_url` / `assets`) on the same `project_id`; the kept brief (up to 3 days) runs then. Do not resend the same text without media. |
+| Error code `REMOTE_SOURCE_UNAVAILABLE` / `REMOTE_SOURCE_NOT_FOUND` / `REMOTE_SOURCE_ACCESS_DENIED` / `SOURCE_MEDIA_INVALID_DATA` | The source link or file cannot be used (private, region- or copyright-blocked, embedding disabled, deleted, unshared, or undecodable) | Final for that link: **do not retry**. Ask the user for another link or a direct upload (`asset_upload_url`). `REMOTE_SOURCE_QUOTA_EXCEEDED` (Drive quota) can clear later. |
 | `status: "awaiting_approval"` | Autonomous mode: plan proposed (`requirePlanApproval: true`) | Show the plan; when the user agrees, call again with the returned `workingMemory` and `planDecision: "approve"`. |
 
 ## Cost-shaping recommendations
