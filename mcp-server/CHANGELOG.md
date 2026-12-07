@@ -1,5 +1,9 @@
 # Changelog — levea-mcp-server
 
+## Unreleased
+- Direct tools first: `tools/list` starts with `search_tools`, `get_action_schema`, `source_map`, `timeline_view`, `execute_action`, `execute_batch` and `render_preview`. With `LEVEA_ENABLE_AUTONOMOUS=1`, `autonomous_edit`, `autonomous_edit_streaming` and `queue_edit` come last.
+- `autonomous_edit`, `autonomous_edit_streaming` and `queue_edit` are described as delegation for a caller that can't run its own look-and-fix loop (no longer "PRIMARY EDIT TOOL"); `execute_batch` is the primary edit tool for agents. The `initialize` instructions name the loop in both modes: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`. No tool, schema or behaviour change; autonomous mode stays opt-in.
+
 ## 0.8.5
 - `requirePlanApproval`, `planDecision` and `editedPlan` are no longer in the `autonomous_edit` / `autonomous_edit_streaming` input schemas or the docs. The Levea backend stopped reading them on 2026-11-11 and never returns `awaiting_approval`, so they promised a pause that never happened. A call that still sends them works as before: the fields are dropped and the edit runs. To check a plan before it runs, send it to `execute_batch` with `dry_run: true`; every call is saved as a new version (`UNDO` / `restore_version`).
 - `workingMemory` is described as what it is: the state of an earlier edit result, sent back unchanged to continue from that turn.
