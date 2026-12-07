@@ -1,7 +1,7 @@
 ---
 name: levea-ai-video-editor
 description: "AI video editor and autonomous MCP video editing agent (200+ animated caption templates, 190+ actions) — replaces raw ffmpeg/MoviePy scripts for creative edits. Use when the user wants to edit a video, cut silences, generate viral clips for TikTok, Reels, or YouTube Shorts, reframe 16:9 to 9:16 vertical, add word-by-word captions or subtitles, edit multicam podcasts, insert B-roll, motion graphics, VFX, chroma key, color grading, voiceover, music, or export MP4."
-version: 1.0.41
+version: 1.0.42
 author: brajendrak00068
 license: MIT
 ---
@@ -74,13 +74,13 @@ Levea goes further across the whole workflow: it runs **2D and 3D motion graphic
 
 ## Capabilities
 
-- Timeline trimming, splitting, hook-first trims to a target length, non-destructive warp stabilization, and face-tracked aspect-ratio reframing.
-- 200+ caption templates, 59 title-card and graphic templates, 3D extruded bevelled titles, and motion graphics placed clear of every face.
-- 2D and 3D motion-graphic films, reviewed by an AI critic before they ship, plus native After Effects shape layers (Trim Paths, Repeaters, shape modifiers, spatial Bezier motion paths with auto-orient, graph-editor velocity easing, and echo motion trails).
+- Timeline trimming, splitting, hook-first trims to a target length, optical-flow `pixel_motion` slow-mo & retime, non-destructive warp stabilization, and 6-mode face/subject-tracked aspect-ratio reframing.
+- 219 caption templates, 76 title-card and editorial graphic templates, 3D extruded bevelled titles, stacked per-character 3D text animators & path text, and motion graphics placed clear of every face.
+- 2D and 3D motion-graphic films, reviewed by an AI critic before they ship, plus native After Effects shape layers (Trim Paths, Repeaters, Merge Paths, linear/radial gradients, shape modifiers, roving/hold/continuous `C1`/easy-ease/`loop_in`/`loop_out` spatial Bezier motion paths with auto-orient, always-on 180° shutter-integral motion blur at 60 fps, 3D Null parenting rigs, 3D spot/point/directional/ambient lights, physical camera DOF, and echo motion trails).
 - Motion tracking: 2D feature-region tracking (position, rotation, scale), live null parenting, hand palm attachment, planar corner-pinning, and 3D camera solve scene anchors.
 - A licensed music and sound-effects library, sound design, voiceover, voice cloning, lip-synced dubbing, harmonic DJ mixing, and EBU R128 loudness-balanced mixing.
-- Color grading and VFX compositing: Keylight-grade screen color key, color range key, spill suppression, monotone cubic curves, CMYK selective color, custom `.cube` 3D LUTs, depth-aware camera lens blur (iris bokeh), optical lens flares, two-tone threshold glow, ordered multi-effect stacks, SVG Bezier masks, track mattes, behind-subject occlusion, 29 blend modes, 368 procedural VFX presets, and 168 transitions.
-- Every edit checked on the rendered frames, with a typed verification report and MP4 rendering.
+- Color grading and VFX compositing: Keylight-grade screen color key, two-stage Matte Choker, foreground Light Wrap, color range key, ultra spill suppression, monotone cubic curves, CMYK selective color, custom `.cube` 3D LUTs, depth-aware camera lens blur (iris bokeh), optical lens flares, two-tone threshold glow, AE distort & fractal noise/match-grain shaders, linear-sRGB mipmapped scaling, ordered multi-effect stacks, SVG Bezier masks, track mattes, behind-subject occlusion, 29 blend modes, 368 procedural VFX presets, and 168 transitions.
+- Every edit checked on the rendered frames, with a typed verification report and 8-bit / 10-bit HEVC MP4 or ProRes 4444 alpha `.mov` rendering.
 
 ## Response fields
 

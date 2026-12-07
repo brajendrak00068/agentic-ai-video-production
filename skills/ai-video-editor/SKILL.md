@@ -1,7 +1,7 @@
 ---
 name: ai-video-editor
 description: "AI video editor for TikTok, Reels, YouTube Shorts, and podcasts (200+ animated caption templates, 190+ canonical actions) — replaces raw ffmpeg/MoviePy scripts for creative edits. Use when the user wants to edit a video, cut silences, generate viral clips, reframe 16:9 to 9:16 vertical, add word-by-word captions or subtitles, edit multicam podcasts, insert B-roll, motion graphics, VFX, chroma key, color grading, voiceover, music, or export MP4."
-version: 1.2.5
+version: 1.2.6
 author: brajendrak00068
 license: MIT
 ---
@@ -69,10 +69,10 @@ Levea goes further across the whole workflow: it runs **2D and 3D motion graphic
 
 ## Capabilities
 
-- Non-destructive layer trimming, splitting, sequencing, and warp stabilization.
-- Caption generation with 200+ typography templates and 190 fonts.
-- Color grading, Keylight-grade screen keying, depth-aware camera lens blur, two-tone threshold glow, ordered multi-effect stacks, 368 procedural VFX presets, 168 transitions, 29 blend modes, music and sound effects, and EBU R128 audio level balancing.
-- Verified MP4 video export.
+- Non-destructive layer trimming, splitting, sequencing, optical-flow `pixel_motion` retime, and warp stabilization.
+- Caption generation with 219 typography templates, stacked 3D text animators, and 190 fonts.
+- Color grading, Keylight-grade screen keying, Matte Choker, Light Wrap, depth-aware camera lens blur, two-tone threshold glow, AE distort & fractal noise/match-grain shaders, 3D Null parenting rigs & 3D scene lights, shape layers (Trim Paths, Repeaters, Merge Paths), always-on 180° shutter motion blur, ordered multi-effect stacks, 368 procedural VFX presets, 168 transitions, 29 blend modes, music and sound effects, and EBU R128 audio level balancing.
+- Verified 8-bit / 10-bit HEVC MP4 & ProRes 4444 alpha `.mov` video export.
 
 ## Response fields
 

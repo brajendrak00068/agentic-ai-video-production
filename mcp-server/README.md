@@ -20,10 +20,10 @@ Levea goes further across the whole workflow: it runs **2D and 3D motion graphic
 | **Cloud Computer Vision Models** | ❌ Zero neural vision; blind to faces, hands, depth, objects & burned-in text | ❌ Browser DOM cannot run vision models on video streams | ✅ **Dedicated cloud vision models**: face/speaker re-ID, 68-point face landmarks, full-body pose & hand tracking, video depth, hair-accurate AI matting, dense point tracking, scene OCR, shot detection, watermark inpainting, optical-flow slow-mo, 4× super-resolution & lip-sync |
 | **9:16 Active-Speaker Reframe** | ❌ No face tracking: you compute a fixed crop by hand (`crop=ih*9/16:ih`), so a moving speaker drifts out of frame | ❌ DOM/CSS has no per-frame face or mouth landmark detector | ✅ **68-point face & active-mouth tracking** per frame + auto 2-up split-screen |
 | **3D Camera Tracking & Hand Tracking** | ❌ None | ❌ Browser DOM cannot solve 3D camera motion or track hands/masks on video | ✅ **3D camera solve**, world-space 3D layer pinning, hand palm tracking, 2D region tracker, non-destructive stabilizer (smoothed camera path, border-hiding zoom, rolling-shutter correction) & AI person mattes |
-| **Green Screen & GPU VFX Compositing** | ❌ Basic `chromakey` leaves green halos; no 3D LUT/bokeh pipeline | ❌ Headless Chrome captures DOM screenshots; no native video shader pipeline | ✅ **Cloud GPU compositor**: Keylight-grade despilled keying, depth bokeh, 368 GPU VFX presets, 168 transitions, `.cube` 3D LUTs & optical-flow motion blur |
-| **Kinetic Captions (200+ Templates)** | ❌ Flat static `.srt` / `drawtext` that collides with faces | ⚠️ Must hand-code CSS per video; no automatic face/chin collision solver | ✅ **200+ GPU kinetic templates** (`hormozi`, `mrbeast`, `karaoke`) + measured **face/chin & TikTok safe-zone solver** |
+| **Green Screen & GPU VFX Compositing** | ❌ Basic `chromakey` leaves green halos; no 3D LUT/bokeh pipeline | ❌ Headless Chrome captures DOM screenshots; no native video shader pipeline | ✅ **Cloud GPU compositor**: Keylight-grade despilled keying, two-stage Matte Choker, foreground Light Wrap, depth bokeh, AE distort & fractal noise/match-grain shaders, 368 GPU VFX presets, 168 transitions, `.cube` 3D LUTs & always-on 180° shutter motion blur |
+| **Kinetic Captions (200+ Templates)** | ❌ Flat static `.srt` / `drawtext` that collides with faces | ⚠️ Must hand-code CSS per video; no automatic face/chin collision solver | ✅ **219 GPU kinetic templates** (`hormozi`, `mrbeast`, `karaoke`) + measured **face/chin & TikTok safe-zone solver** |
 | **Multicam Podcast & Broadcast Audio** | ❌ `silencedetect` clips word tails; no multicam speaker switching | ❌ Not an audio/multicam NLE; `<video>` tags in headless Chrome desync on long multi-track cuts | ✅ **Waveform multicam sync**, ASR word-boundary cuts, filler removal, `-18 LUFS` auto-ducking, stem separation & lip-synced dubbing |
-| **Motion Graphics** | ❌ None | ✅ Full HTML/CSS/GSAP/Three.js compositions | ✅ **Included natively** — 2D/3D motion graphics plus After Effects shape layers (Trim Paths, Repeaters), composited *over* real tracked footage |
+| **Motion Graphics & 3D Rigs** | ❌ None | ✅ Full HTML/CSS/GSAP/Three.js compositions | ✅ **Included natively** — 2D/3D motion graphics, 3D Null parenting rigs, 3D lights, physical camera DOF, stacked 3D text animators & After Effects shape layers (Trim Paths, Repeaters, Merge Paths, gradients), composited *over* real tracked footage |
 | **Human Final Polish (GUI)** | ❌ Edit the command and re-encode to nudge one word | ❌ Must edit HTML/CSS code and re-render headless Chrome frames | ✅ **1-Click `livecore.ai` Web Studio**: scrub multi-source timelines, drag captions, or swap templates without re-rendering |
 
 ---
@@ -223,29 +223,29 @@ The full toolset behind the prompt. Everything below is reachable from natural l
 - **Jobs** — async job status polling
 
 ### ✂️ Structural editing
-- **Layers** — insert / update / replace / delete (video, audio, image, text, shape, solid, adjustment, group, light, vfx, visualizer, lottie)
-- **Timing** — trim, split, retime (slow-mo 0.5×, fast-forward 2×, freeze-frame), reverse, stabilize
+- **Layers** — insert / update / replace / delete (video, audio, image, text, shape, solid, adjustment, group, null, light, vfx, visualizer, lottie)
+- **Timing** — trim, split, retime (slow-mo 0.5×, fast-forward 2×, freeze-frame, `frame_blending: "pixel_motion"` bidirectional pyramidal Lucas-Kanade optical flow & `"frame_mix"`), reverse, stabilize
 - **Arrange** — reposition, sequence, snap to transcript word boundaries
 - **Assemble** — multi-cam sync + automatic angle switching, montage assembly (shot discovery + sequencing from source footage), slideshow generation, chapter markers, SRT import
 - **Safety** — gap healing, audio normalize, duration reconcile (pre-export pass), multi-step undo / redo
 
 ### 🎬 Visual editing
 - **Color grade** — brightness, contrast, saturation, hue, lift/gamma/gain, monotone cubic RGB curves, CMYK per-hue selective color, 5-point histogram levels, LUT / film-look presets (including your own `.cube` 1D/3D files), auto color, shot-to-shot color matching, vignette, chromatic aberration
-- **VFX & optics** — 368 procedural VFX presets + ordered multi-effect stacks (up to 4 chained effects per layer), depth-map-driven camera lens blur (polygonal iris bokeh + highlight bloom), optical lens flares, After Effects two-tone threshold glow, layer echo motion trails, film burn, bloom, rain, dust, smoke, fire, explosion, lightning, snow, glitch, scanlines, grain, slit-scan, glassmorphism, bokeh, portal, …
+- **VFX, distort & optics** — 368 procedural VFX presets + ordered multi-effect stacks (up to 4 chained effects per layer), depth-map-driven camera lens blur (polygonal iris bokeh + highlight bloom), optical lens flares, After Effects two-tone threshold glow, AE distort & noise/grain suite (`turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map`, `fractal_noise`, `match_grain`), linear-sRGB mipmapped downscaling, always-on 180° velocity-gated shutter-integral motion blur, layer echo motion trails, film burn, bloom, rain, dust, smoke, fire, explosion, lightning, snow, glitch, scanlines, grain, slit-scan, glassmorphism, bokeh, portal, …
 - **Transitions** — 168 named transitions (wipes, whips, twitch cut hits, light-band reveals, glitches, CRT power-off, …)
-- **Editing techniques** — speed ramps, time remap, and posterize time, J/L, match, and smash cuts, non-destructive warp stabilization (smooth camera path + border-hiding auto-scale), AI outpainting to a new aspect ratio, eye-contact correction, face retouch
-- **Composite** — Keylight-grade screen color key (with despill, clip black/white, softness, shrink/grow), Lab/YUV/RGB color range key, spill suppression, AI background removal (alpha matte), custom SVG Bezier masks, feathered/inverted mattes, track mattes (`alpha`, `inv_alpha`, `luma`, `inv_luma`), and universal behind-subject occlusion
+- **Editing techniques** — speed ramps, time remap, optical-flow `pixel_motion` frame interpolation, posterize time, J/L, match, and smash cuts, non-destructive warp stabilization (smooth camera path + border-hiding auto-scale), AI outpainting to a new aspect ratio, eye-contact correction, face retouch
+- **Composite** — Keylight-grade screen color key (with despill, clip black/white, softness, shrink/grow), two-stage Matte Choker (`matte_choke_1` / `matte_choke_2`), foreground Light Wrap, Lab/YUV/RGB color range key, ultra spill suppression (`spill_suppress_method: "ultra"`, `spill_replace_color`), AI background removal (alpha matte), custom SVG Bezier masks, feathered/inverted mattes, track mattes (`alpha`, `inv_alpha`, `luma`, `inv_luma`), and universal behind-subject occlusion
 - **Blend & opacity** — all 29 After Effects blend modes (multiply, screen, overlay, color dodge / burn, classic dodge / burn, linear burn / light, vivid / pin light, hard mix, difference, exclusion, subtract, divide, hue / saturation / color / luminosity, additive) + per-layer & group opacity
-- **Shape & transform** — native shape layers with arc-length Trim Paths, After Effects Repeater (per-copy offset/scale/rotation, opacity ramp), shape modifiers (pucker & bloat, round corners, zig zag, wiggle paths, offset paths), clip shapes (circle, dome, star, hexagon, polygon), crop, 3D rotation / perspective, spatial Bezier motion paths with auto-orient, and graph-editor velocity/influence easing
-- **Lighting** — up to 8 scene lights illuminating 3D-transformed layers
+- **Shape & transform** — native shape layers with arc-length Trim Paths, After Effects Repeater (per-copy offset/scale/rotation, opacity ramp), boolean Merge Paths (`add`, `subtract`, `intersect`, `exclude_intersections` across `shape_paths[]`), linear & radial shape gradients, miter/bevel/round stroke joins & caps with miter limit, shape modifiers (pucker & bloat, round corners, zig zag, wiggle paths, offset paths), clip shapes (circle, dome, star, hexagon, polygon), crop, 3D rotation / perspective, 3D Null parenting chains (`type: "null"`, `parent_id` up to 8 levels), roving/hold/continuous (`C1`)/easy-ease/`loop_in`/`loop_out` spatial Bezier motion paths with auto-orient, and graph-editor velocity/influence easing on a 60 fps default motion-design timeline
+- **Lighting & 3D Camera DOF** — up to 8 3D scene lights (`point`, `spot`, `directional`, `ambient` with `cone_angle`, `softness`, `falloff`, `radius`, `target`) illuminating 3D-transformed layers, plus physical 3D camera Depth of Field (`camera_dof_enabled`, `camera_focus_distance`, `camera_aperture`, `camera_focal_length`)
 - **Reframe & layout** — caption-safe vertical reframe (9:16) + vertical montage, split screen (top/bottom, L/R, PiP, grid)
 - **Track** — 2D feature-region tracking (position, rotation, scale), live null parenting, planar corner-pinning, monocular 3D camera solve, face tracking with zoom-follow, hand tracking (an overlay follows the palm), branding overlays
-- **Camera** — keyframed 3D camera moves (push-in, orbit, drift) with depth-based parallax
+- **Camera** — keyframed 3D camera moves (push-in, orbit, drift) with depth-based parallax and focus pull
 
 ### 📊 Motion graphics & data viz
 *Every graphic is placed clear of faces and reviewed by an AI critic before it reaches the timeline:*
 - **Data** — transcript-driven charts (bar, line, pie), stat callouts, animated counters
-- **Lower-thirds & cards** — lower-thirds, 59 title / chapter / graphic templates, real 3D extruded bevelled titles (with PBR materials, environment lighting, and camera moves), checklists, keyword pills
+- **Lower-thirds & cards** — lower-thirds, 76 title / chapter / editorial graphic templates, real 3D extruded bevelled titles (with PBR materials, environment lighting, and camera moves), checklists, keyword pills
 - **Diagrams** — flowcharts, timelines, geo callouts
 - **Layouts** — collage layouts, any-layer behind-the-subject occlusion, sticker cut-outs
 - **Films** — standalone motion-graphic films from one sentence: 2D motion design and 3D character films with camera moves, lighting, music, and sound design
@@ -253,11 +253,11 @@ The full toolset behind the prompt. Everything below is reachable from natural l
 
 ### 💬 Captions & text
 - **Generate** — auto-captions from the transcript
-- **Style** — 200+ built-in templates (Hormozi, Spotlight, Karaoke, phrase lockups, two-line podcast looks, …), or an AI director that picks/generates one at runtime
+- **Style** — 219 built-in templates (Hormozi, Spotlight, Karaoke, phrase lockups, two-line podcast looks, …), or an AI director that picks/generates one at runtime
 - **Scripts** — Latin, Indic, Arabic, Cyrillic, and Greek text
-- **Animate** — per-word animations (typewriter, slide, fade, scale, rotate, bounce, flip, swing, elastic, blur, glitch, wave — each with a matching exit)
-- **Typography** — crisp scalable glyphs (MSDF), stroke / outline, drop shadow, gradient fill, background pill / box, per-word karaoke fill + underline
-- **Shape** — curved text paths (circle, wave, custom SVG), Lottie playback control
+- **Animate** — per-word animations (typewriter, slide, fade, scale, rotate, bounce, flip, swing, elastic, blur, glitch, wave — each with a matching exit) plus stacked After Effects `text_animators[]` (`ramp_up`, `ramp_down`, `triangle`, `round`, `smooth` selectors, `based_on: chars | chars_no_spaces | words | lines`, `anchor_point_grouping`, per-character 3D `rotate_x` / `rotate_y` / `rotate_z`, per-character `fill_color` / `stroke_color` / `tracking` / `blur`, and wiggly selectors)
+- **Typography** — crisp scalable glyphs (MSDF), stroke / outline, drop shadow, gradient fill, background pill / box, per-word karaoke fill + underline + active-word glow
+- **Shape** — curved text paths (`circle`, `arc`, `wave`, `custom` SVG with perpendicular & force-alignment controls), Lottie playback control
 
 ### 🎵 Audio
 - **Clean up** — remove silences, breaths, filler words; word-level mute/cut
@@ -287,7 +287,7 @@ The full toolset behind the prompt. Everything below is reachable from natural l
 - **Pacing optimizer** — filler + silence + low-energy removal for retention
 
 ### 📦 Export
-- **MP4** — single file (resolution / codec / quality tier)
+- **MP4 & ProRes 4444 `.mov`** — 8-bit or 10-bit HEVC (`bit_depth: 10` with TPDF dithering) MP4/GIF up to 4K 60fps, or ProRes 4444 straight-alpha `.mov` (`format: "mov"`)
 - **Viral-clip batch** — auto-segmented short-form, packaged as a ZIP
 - **Multi-platform pack** — TikTok + Reels + Shorts + YouTube + Instagram in one pass
 

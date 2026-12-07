@@ -1,8 +1,9 @@
 # Changelog — levea-mcp-server
 
-## Unreleased
+## 0.8.6
 - Direct tools first: `tools/list` starts with `search_tools`, `get_action_schema`, `source_map`, `timeline_view`, `execute_action`, `execute_batch` and `render_preview`. With `LEVEA_ENABLE_AUTONOMOUS=1`, `autonomous_edit`, `autonomous_edit_streaming` and `queue_edit` come last.
 - `autonomous_edit`, `autonomous_edit_streaming` and `queue_edit` are described as delegation for a caller that can't run its own look-and-fix loop (no longer "PRIMARY EDIT TOOL"); `execute_batch` is the primary edit tool for agents. The `initialize` instructions name the loop in both modes: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`. No tool, schema or behaviour change; autonomous mode stays opt-in.
+- Docs and skills updated for all 6 After Effects pillars: Motion Core (`hold`, `roving`, `continuous: true` `C1` tangents, `easy_ease`, `loop_in` / `loop_out` `cycle`/`pingpong`/`offset`/`continue`, always-on 180° shutter-integral motion blur, 60 fps default motion-design timeline), Optical-Flow `pixel_motion` retime & linear-sRGB mipmapped scaling, 3D Null parenting rigs (`type: "null"`), 3D scene lights (`point`/`spot`/`directional`/`ambient`) & physical 3D camera Depth of Field, Shape Layer Merge Paths & linear/radial gradients, stacked per-character 3D Text Animators & path text, two-stage Matte Choker, Light Wrap, AE Distort & Fractal Noise / Match Grain, and 10-bit HEVC (`bit_depth: 10`) / ProRes 4444 alpha `.mov` (`format: "mov"`) export.
 
 ## 0.8.5
 - `requirePlanApproval`, `planDecision` and `editedPlan` are no longer in the `autonomous_edit` / `autonomous_edit_streaming` input schemas or the docs. The Levea backend stopped reading them on 2026-11-11 and never returns `awaiting_approval`, so they promised a pause that never happened. A call that still sends them works as before: the fields are dropped and the edit runs. To check a plan before it runs, send it to `execute_batch` with `dry_run: true`; every call is saved as a new version (`UNDO` / `restore_version`).

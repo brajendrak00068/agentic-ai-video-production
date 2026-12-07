@@ -1,14 +1,14 @@
 ---
 name: vfx-compositing-keying
-description: "Composite video layers with green screen chroma key (Keylight spill suppression), AI background removal without green screen, rotoscoping, color grading, .cube 3D LUTs, depth bokeh camera lens blur, glow, face blur, watermark removal, Bezier masks, and 368 GPU VFX."
-version: 1.0.5
+description: "Composite video layers with green screen chroma key (Keylight spill suppression, Matte Choker & Light Wrap), AI background removal without green screen, rotoscoping, optical-flow pixel_motion slow-mo, AE distort & fractal noise, color grading, .cube 3D LUTs, depth bokeh camera lens blur, glow, Bezier masks, 368 GPU VFX, and 10-bit HEVC / ProRes 4444 alpha export."
+version: 1.0.6
 author: brajendrak00068
 license: MIT
 ---
 
-# VFX Compositing, Keying, Optics, and Color Finishing
+# VFX Compositing, Keying, Optics, Distort, and 10-Bit Color Finishing
 
-Composite video layers with Keylight screen keying, spill suppression, depth-aware camera lens blur, two-tone threshold glow, ordered effect stacks, curves, selective color, .cube 3D LUTs, Bezier masks, and 29 blend modes.
+Composite video layers with Keylight screen keying, two-stage Matte Choker, foreground Light Wrap, ultra spill suppression, depth-aware camera lens blur, two-tone threshold glow, AE distort & fractal noise/match-grain shaders, optical-flow `pixel_motion` frame interpolation, linear-sRGB mipmapped scaling, ordered effect stacks, curves, selective color, .cube 3D LUTs, Bezier masks, 29 blend modes, and 10-bit HEVC / ProRes 4444 alpha delivery.
 
 ## Setup
 
@@ -22,10 +22,10 @@ This skill calls the Levea (livecore.ai) editing service, which requires a Levea
 
 ## When to use
 
-- Keying out green or blue screens with Keylight-style screen color key, Lab/YUV/RGB color range keying, and spill suppression, or isolating subjects without a green screen using AI person mattes.
-- Applying optical camera effects on footage: depth-map-driven camera lens blur with polygonal iris bokeh, optical clip lens flares, and After Effects two-tone threshold glow.
-- Stacking up to four ordered procedural effects on a single layer, applying custom SVG Bezier mask paths, feathered/inverted mattes, track mattes, or placing titles and graphics behind the foreground subject.
-- Performing per-clip precision color work: monotone cubic RGB curves, CMYK per-hue selective color, 5-point histogram levels, and custom `.cube` 3D LUT files.
+- Keying out green or blue screens with Keylight-style screen color key, Lab/YUV/RGB color range keying, two-stage Matte Choker (`matte_choke_1` / `matte_choke_2`), ultra spill suppression (`spill_suppress_method: "ultra"`, `spill_replace_color`), and foreground Light Wrap (`light_wrap_intensity`, `light_wrap_width`, `light_wrap_background_blur`), or isolating subjects without a green screen using AI person mattes.
+- Applying optical camera, distort, and noise/grain effects on footage: depth-map-driven camera lens blur with polygonal iris bokeh, optical clip lens flares, After Effects two-tone threshold glow, `turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map` (`displacement_source_layer_id`), `fractal_noise`, and `match_grain`.
+- Retiming clips with bidirectional pyramidal Lucas-Kanade optical flow (`frame_blending: "pixel_motion"` or `"frame_mix"`), stacking up to four ordered procedural effects on a single layer, applying custom SVG Bezier mask paths, feathered/inverted mattes, track mattes, or placing titles and graphics behind the foreground subject.
+- Performing per-clip precision color work and broadcast delivery: monotone cubic RGB curves, CMYK per-hue selective color, 5-point histogram levels, custom `.cube` 3D LUT files, linear-sRGB mipmapped downscaling, 10-bit HEVC (`bit_depth: 10`, TPDF dithering) MP4 export, and ProRes 4444 straight-alpha `.mov` (`format: "mov"`) export.
 
 ## Tool interface
 
@@ -62,9 +62,9 @@ Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_ski
 
 ## Capabilities
 
-- Keylight-grade screen color key (gain, balance, clip black/white, despill, softness, shrink/grow, preblur), color range key (Lab/YUV/RGB box + fuzziness), spill suppression (standard/ultra), and AI alpha-matte background replacement.
-- Physical optics: camera lens blur (polygonal iris bokeh with highlight bloom and auto-estimated depth-map focal plane), optical lens flares (keyframable light source and prime/zoom lens presets), and After Effects two-tone threshold glow.
-- Precision color finishing: monotone cubic curves (master/R/G/B), CMYK per-range selective color (reds through blacks), 5-point levels, custom `.cube` 1D/3D LUTs, and 50+ cinematic color looks.
+- Keylight-grade screen color key (gain, balance, clip black/white, despill, softness, shrink/grow, preblur), two-stage Matte Choker (`matte_choke_1` / `matte_choke_2` softness, choke, gray-level softness), Color Range key (Lab/YUV/RGB box + fuzziness), Spill Suppressor (`standard` / `ultra`, custom replace color & tint), foreground Light Wrap (background blur sampling around subject edges), and AI alpha-matte background replacement.
+- Physical optics, AE distort & noise/grain: camera lens blur (polygonal iris bokeh with highlight bloom and auto-estimated depth-map focal plane), optical lens flares (keyframable light source and prime/zoom lens presets), After Effects two-tone threshold glow, `turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map` (`displacement_source_layer_id`), `fractal_noise` (`block` / `linear` / `soft_linear` / `spline`, `turbulent_sharp` / `swirly`, octaves, evolution), and `match_grain`.
+- Optical-flow retime, precision color & 10-bit delivery: `frame_blending: "pixel_motion"` (bidirectional pyramidal Lucas-Kanade optical flow with occlusion + RGB chroma confidence) and `"frame_mix"`, linear-sRGB mipmapped downscaling, monotone cubic curves (master/R/G/B), CMYK per-range selective color (reds through blacks), 5-point levels, custom `.cube` 1D/3D LUTs, 50+ cinematic color looks, 10-bit HEVC (`bit_depth: 10` with TPDF dithering), and ProRes 4444 straight-alpha `.mov` (`format: "mov"`).
 - Layer compositing: 368 procedural VFX presets, ordered multi-effect stacks (up to 4 chained effects per layer), SVG Bezier masks, feathered/inverted mattes, track mattes, universal behind-subject occlusion, and all 29 After Effects blend modes.
 
 ## Response fields
