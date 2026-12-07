@@ -66,11 +66,11 @@ without editing skills — from short-form social clips to full YouTube-ready pr
 and exports end-to-end:
 
 - Turn long recordings (podcasts, webinars, interviews) into vertical clips and reels
-- Captions with 200+ animated caption templates, B-roll, music, sound effects, beat sync
-- Vertical reframe with speaker tracking, multi-cam edits, silence/filler cleanup
-- AI voiceover and dubbing, color grading, motion graphics, chroma key, face/object blur
-- Cloud MP4 export with per-platform presets; project, asset, brand-kit, and template
-  management; render/job status polling
+- Captions with 219+ animated caption templates, B-roll, music, sound effects, beat sync
+- 6-mode CV vertical reframe (talking speaker, cooking/overhead hands, full-body dance, wedding, sports, pets), multi-cam edits, silence/filler cleanup
+- After Effects 6-Pillar Suite: shape layers (Trim Paths, Repeaters, Merge Paths, gradients), roving/hold/C1/easy-ease/loop keyframes, 180° shutter motion blur at 60 fps, 3D Null parenting rigs, 3D scene lights & camera DOF, stacked 3D text animators, optical-flow `pixel_motion` slow-mo, Keylight keying, Matte Choker, Light Wrap, and AE distort/fractal-noise shaders
+- AI voiceover and dubbing, color grading, face/object blur
+- Cloud 8-bit/10-bit HEVC MP4 & ProRes 4444 alpha `.mov` export with per-platform presets; project, asset, brand-kit, and template management; render/job status polling
 
 **Example Muse prompts.**
 
