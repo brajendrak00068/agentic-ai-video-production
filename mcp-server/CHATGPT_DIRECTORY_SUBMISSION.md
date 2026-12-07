@@ -95,9 +95,15 @@ Payments:           No in-connector checkout; edits consume the user's
 > Describe what you want: ChatGPT plans the edit, and Levea runs each step exactly
 > as asked and reports what happened. Turn long podcasts and interviews into
 > vertical reels with captions; add transitions, kinetic typography, B-roll, music
-> and sound effects; reframe to 9:16 with speaker tracking; remove silences and
-> filler words; generate AI voiceover; color grade; and export platform-ready MP4s.
-> ChatGPT can render preview frames to check the edit before exporting. Every edit
+> and sound effects; reframe to 9:16 with 6-mode computer-vision subject tracking
+> (active speaker, cooking/overhead hands, full-body dance, wedding, sports, pets);
+> build After Effects-grade shape layers (Trim Paths, Repeaters, Merge Paths), 3D
+> Null parenting rigs, 3D scene lights, physical camera DOF, stacked 3D text
+> animators, and roving/hold/C1/easy-ease/loop keyframes with 180° shutter motion
+> blur; apply Keylight keying, Matte Choker, Light Wrap, optical-flow `pixel_motion`
+> slow-mo, and AE distort/fractal-noise shaders; remove silences and filler words;
+> generate AI voiceover; color grade; and export 8-bit/10-bit HEVC MP4s or ProRes
+> 4444 alpha `.mov` files. ChatGPT can render preview frames to check the edit before exporting. Every edit
 > is saved as a new version you can undo or restore, and exports run as trackable
 > jobs. Requires a Levea account (free tier available).
 

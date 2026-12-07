@@ -15,10 +15,10 @@ Levea supports two editing harnesses plus on-demand craft skills:
 
 ## When to use
 
-- Trimming, cutting, 9:16 vertical reframing, viral clips from long videos.
-- Captions (caption templates such as `hormozi`, `viral-pop`, `karaoke`, `subtitle-bar`, and 200+ more; name the look in the prompt or pass `captionTemplatePreset`), titles, overlays, motion graphics.
-- B-roll, multicam podcast sync, audio cleanup, music, voiceover, color grading.
-- Exporting the verified timeline to MP4.
+- Trimming, cutting, optical-flow `pixel_motion` slow-mo, 6-mode 9:16 vertical reframing, viral clips from long videos.
+- Captions (219+ caption templates such as `hormozi`, `viral-pop`, `karaoke`, `subtitle-bar`; name the look in the prompt or pass `captionTemplatePreset`), stacked 3D text animators, titles, overlays, After Effects shape layers (Trim Paths, Repeaters, Merge Paths), 3D Null parenting rigs, 3D lights & camera DOF, and 180° shutter motion blur.
+- Keylight chroma key, Matte Choker, Light Wrap, AE distort & fractal noise, B-roll, multicam podcast sync, audio cleanup, music, voiceover, color grading.
+- Exporting the verified timeline to 8-bit/10-bit HEVC MP4 or ProRes 4444 alpha `.mov`.
 
 ## Workflow
 

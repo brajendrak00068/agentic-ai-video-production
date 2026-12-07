@@ -4,10 +4,10 @@ Levea is an **AI video editor** and agentic video editing agent for [Hermes Agen
 built for creators, podcasters, YouTubers and marketing teams. Describe the edit in plain language; the Levea
 backend plans it, edits the timeline, verifies the result on the rendered frames, and exports a publish-ready MP4.
 
-Use natural-language prompts to turn long-form videos, podcasts and interviews into short-form viral clips,
-YouTube Shorts, Instagram Reels and TikToks: trim, 9:16 vertical reframe with active-speaker face tracking,
-automatic animated captions, B-roll, multicam podcast editing, audio cleanup, music, AI voiceover, color grading,
-motion graphics, and MP4 export.
+Use natural-language prompts or direct canonical actions to turn long-form videos, podcasts and interviews into short-form viral clips,
+YouTube Shorts, Instagram Reels and TikToks: trim, 6-mode 9:16 vertical reframe (active-speaker face tracking, cooking/overhead hands, full-body dance, wedding, sports, pets),
+219+ animated captions, B-roll, multicam podcast editing, audio cleanup, music, AI voiceover, color grading,
+After Effects motion graphics & 3D rigs (shape layers with Trim Paths/Repeaters/Merge Paths, roving/hold/C1/easy-ease/loop keyframes, 180° shutter motion blur, 3D Null parenting, 3D lights & camera DOF, stacked 3D text animators, Keylight keying, Matte Choker, Light Wrap, optical-flow `pixel_motion` retime), and 8-bit/10-bit HEVC MP4 or ProRes 4444 alpha `.mov` export.
 
 ## Install
 

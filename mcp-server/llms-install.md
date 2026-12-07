@@ -8,8 +8,11 @@ By default the agent plans the edit and the direct canonical suite
 (`search_tools`, `get_action_schema`, `source_map`, `timeline_view`, `execute_action`, `execute_batch`,
 `render_preview`, `search_skills`, `load_skill`, `read_skill_resource`)
 executes each action exactly as given and reports what happened (viral clips,
-captions, 9:16 reframe, 2D and 3D motion graphics, chroma key, motion tracking,
-B-roll, voiceover, music and sound effects, multi-platform export), plus
+219+ captions, 6-mode 9:16 CV reframe, After Effects shape layers with Trim Paths/Repeaters/Merge Paths,
+roving/hold/C1/easy-ease/loop keyframes, 180° shutter motion blur, 3D Null parenting rigs,
+3D lights & camera DOF, stacked 3D text animators, Keylight chroma key, Matte Choker, Light Wrap,
+optical-flow `pixel_motion` retime, motion tracking, B-roll, voiceover, music and sound effects,
+and 8-bit/10-bit HEVC MP4 + ProRes 4444 alpha `.mov` export), plus
 shader-effect, job status, brand kit, project, asset, skill and caption-template
 tools.
 
