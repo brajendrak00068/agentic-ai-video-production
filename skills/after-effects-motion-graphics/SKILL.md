@@ -1,14 +1,14 @@
 ---
 name: after-effects-motion-graphics
-description: "Create After Effects-style motion graphics: title cards, lower thirds, kinetic typography, 3D extruded bevelled titles, shape layers with Trim Paths and Repeaters, Bezier motion paths, and animated charts."
-version: 1.0.4
+description: "Create After Effects-style motion graphics: title cards, lower thirds, kinetic typography, 3D extruded bevelled titles, 3D null parenting rigs, 3D scene lights & camera DOF, shape layers with Trim Paths, Repeaters & Merge Paths, C1/roving/hold/loop Bezier motion paths, stacked text animators, and 180° shutter motion blur."
+version: 1.0.5
 author: brajendrak00068
 license: MIT
 ---
 
-# After Effects Shape Layers, Keyframe Graph, and 3D Titles
+# After Effects Shape Layers, Keyframe Graph, 3D Rigs, and Text Animators
 
-Author After Effects-grade shape layers with Trim Paths, Repeaters, and SDF modifiers, spatial Bezier motion paths with auto-orient, graph-editor velocity easing, echo trails, and 3D extruded bevelled titles.
+Author After Effects-grade shape layers with Trim Paths, Repeaters, Merge Paths, linear/radial gradients, and SDF modifiers, spatial Bezier motion paths with auto-orient, roving/hold/continuous (`C1`)/easy-ease/loop-in/loop-out graph-editor velocity curves, always-on 180° shutter-integral motion blur, stacked per-character 3D text animators, 3D null parenting rigs with spot/point/directional/ambient lights and physical camera DOF, and 3D extruded bevelled titles.
 
 ## Setup
 
@@ -22,10 +22,10 @@ This skill calls the Levea (livecore.ai) editing service, which requires a Levea
 
 ## When to use
 
-- Drawing vector shapes, custom SVG Bezier paths, arrows, underlines, and outlines onto the frame using arc-length Trim Paths.
+- Drawing vector shapes, custom SVG Bezier paths, boolean Merge Paths (`add`, `subtract`, `intersect`, `exclude_intersections`), linear/radial shape gradients, arrows, underlines, and outlines onto the frame using arc-length Trim Paths and miter/bevel/round stroke joins.
 - Building geometric bursts, echoed rings, and step-and-repeat grids with the After Effects Repeater (per-copy offset/scale/rotation, start-to-end opacity ramp) and shape modifiers (pucker & bloat, zig zag, wiggle paths, round corners, offset paths).
-- Animating layers along curved spatial Bezier motion paths with auto-orient, graph-editor velocity/influence handles, layer echo motion trails, or posterize time.
-- Creating real 3D extruded, bevelled hero titles with PBR materials (chrome, metal, glossy, glass, brushed metal), environment lighting, and 3D camera moves.
+- Animating layers along curved spatial Bezier motion paths with auto-orient, roving constant-speed keyframes, hold steps, continuous (`C1`) auto-smooth tangents, easy-ease (`0.333` influence) velocity handles, `loop_in` / `loop_out` (`cycle`, `pingpong`, `offset`, `continue`), always-on 180° shutter-integral motion blur, layer echo motion trails, or posterize time at 60 fps.
+- Rigging 3D scenes with invisible 3D Null controllers (`type: "null"`, `parent_id` chains up to 8 levels deep), 3D scene lights (`point`, `spot`, `directional`, `ambient` with `cone_angle`, `softness`, `falloff`, `radius`, `target`), physical 3D camera Depth of Field (`camera_dof_enabled`, `camera_focus_distance`, `camera_aperture`, `camera_focal_length`), stacked per-character 3D text animators (`text_animators[]` with `ramp_up`/`ramp_down`/`triangle`/`round`/`smooth` selectors and path text), and real 3D extruded, bevelled hero titles with PBR materials (chrome, metal, glossy, glass, brushed metal).
 
 ## Tool interface
 
@@ -62,10 +62,11 @@ Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_ski
 
 ## Capabilities
 
-- Shape Layer Trim Paths & Repeater: arc-length trim start/end/offset, dash arrays, and repeaters with compounded per-copy offset, scale, rotation, anchor, and opacity ramp.
+- Shape Layer Trim Paths, Repeater & Merge Paths: arc-length trim start/end/offset, dash arrays, miter/bevel/round stroke joins & caps with miter limit, linear & radial shape gradients, boolean Merge Paths (`add`, `subtract`, `intersect`, `exclude_intersections` across `shape_paths[]`), and repeaters with compounded per-copy offset, scale, rotation, anchor, and opacity ramp.
 - Shape Modifiers: pucker & bloat, round corners, zig zag, wiggle paths, and offset paths.
-- Keyframe Graph & Spatial Paths: value-space cubic Bezier velocity/influence easing, arc-length spatial motion paths with auto-orient, text range and wiggly selectors, layer echo ghost trails, and posterize time.
-- Real 3D Extruded Titles: true extruded glyph geometry with customizable depth, bevel width/rings, 7 PBR materials, 5 environment lighting rigs, and 6 camera moves.
+- Keyframe Graph, Spatial Paths & Always-On 180° Shutter Motion Blur: value-space cubic Bezier velocity/influence easing, easy-ease (`0.333` influence), continuous (`C1`) auto-smooth tangents, hold keyframes, roving constant-speed spatial Bezier motion paths with auto-orient, `loop_in` and `loop_out` (`cycle`, `pingpong`, `offset`, `continue`), always-on 180° velocity-gated shutter-integral motion blur across moving video/shape/solid/group/caption layers, layer echo ghost trails, and posterize time on a 60 fps default motion-design timeline.
+- Stacked AE Text Animators & Path Typography: multi-selector `text_animators[]` (`ramp_up`, `ramp_down`, `triangle`, `round`, `smooth` shapes, `based_on: chars | chars_no_spaces | words | lines`, `anchor_point_grouping: char | word | line | all`), per-character 3D `rotate_x` / `rotate_y` / `rotate_z`, per-character `fill_color` / `stroke_color` / `tracking` / `blur`, wiggly selectors, and text on a path (`circle`, `arc`, `wave`, `custom` SVG with perpendicular & force-alignment controls).
+- 3D Null Rigs, 3D Scene Lights, Camera DOF & Extruded 3D Titles: invisible 3D Null transform controllers (`type: "null"`, `parent_id` chains up to 8 levels deep), 3D scene lights (`point`, `spot`, `directional`, `ambient` with `cone_angle`, `softness`, `falloff`, `radius`, `target`), physical 3D camera Depth of Field (`camera_dof_enabled`, `camera_focus_distance`, `camera_aperture`, `camera_focal_length`), and true extruded 3D glyph geometry with customizable depth, bevel width/rings, 7 PBR materials, 5 environment lighting rigs, and 6 camera moves.
 
 ## Response fields
 

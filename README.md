@@ -201,8 +201,8 @@ clawhub install levea-ai-video-editor                         # OpenClaw
 | [`multicam-podcast-video-editor`](./skills/multicam-podcast-video-editor/SKILL.md) | Multicam sync and speaker switching |
 | [`silence-removal-audio-cleanup`](./skills/silence-removal-audio-cleanup/SKILL.md) | Silence/filler cuts, voiceover, ducking, loudness |
 | [`ai-b-roll-motion-graphics`](./skills/ai-b-roll-motion-graphics/SKILL.md) | B-roll cutaways, charts, lower thirds, callouts |
-| [`after-effects-motion-graphics`](./skills/after-effects-motion-graphics/SKILL.md) | Shape layers, Trim Paths, Repeaters, 3D titles |
-| [`vfx-compositing-keying`](./skills/vfx-compositing-keying/SKILL.md) | Keying, AI mattes, depth bokeh, LUTs, VFX |
+| [`after-effects-motion-graphics`](./skills/after-effects-motion-graphics/SKILL.md) | Shape layers (Trim Paths, Repeaters, Merge Paths, gradients), 3D Null rigs, 3D lights, camera DOF, text animators, C1/roving/hold/loop motion paths & 180° shutter motion blur |
+| [`vfx-compositing-keying`](./skills/vfx-compositing-keying/SKILL.md) | Keylight keying, Matte Choker, Light Wrap, AI mattes, depth bokeh, AE distort & fractal noise, optical-flow `pixel_motion` slow-mo, LUTs, 368 VFX & 10-bit/ProRes 4444 export |
 | [`motion-tracking-stabilization`](./skills/motion-tracking-stabilization/SKILL.md) | Tracking, hand attachment, 3D camera solve, stabilization |
 | [`shaderfx-effects`](./skills/shaderfx-effects/SKILL.md) | Write your own WGSL filters, transitions, generators |
 
@@ -243,19 +243,19 @@ It becomes `user/my-show-style`, shows up first in `search_skills`, and with `ap
 - **Motion graphics & 3-Layer Title Intelligence:**
   - 76 title-card & editorial graphic templates (including 21 editorial templates: `speaker_lower_third`, `chapter_title`, `split_title`, `quote_callout`, `stat_callout`, `step_indicator`, `product_callout`, `location_tag`, `comparison_title`, `key_takeaway`, `source_citation`, `timeline_marker`, `warning_callout`, `news_headline`, `map_label`, `ticker_bar`, `voice_badge`, `bracket_word_swap`, `polaroid_frame`, `memory_card`, `knockout_text`)
   - Frame pixel contrast & eyedropper palette probing across 8 emotional genre registers
-  - 3D extruded titles, behind-the-subject depth titles (`behind_subject: true`), charts, counters, and After Effects-style shape layers
+  - 3D extruded titles, 3D Null parenting rigs (`type: "null"`), 3D scene lights (`point`, `spot`, `directional`, `ambient`), physical 3D camera Depth of Field (`camera_dof_enabled`), behind-the-subject depth titles (`behind_subject: true`), stacked per-character 3D text animators (`text_animators[]`) & path text, charts, counters, and After Effects-style shape layers (Trim Paths, Repeaters, Merge Paths, linear/radial gradients, and roving/hold/continuous `C1`/easy-ease/`loop_in`/`loop_out` keyframes with always-on 180° shutter-integral motion blur at 60 fps)
   - Full 2D/3D motion-graphic films, reviewed by an AI critic before delivery
 - **Compositing & color:**
-  - Keying with despill, AI mattes and background replacement
+  - Keylight-grade keying with ultra despill, two-stage Matte Choker, foreground Light Wrap, AI mattes and background replacement
   - Masks, track mattes, 29 blend modes, LUTs (including your own `.cube`)
-  - Curves, color matching, depth-based lens blur
+  - Curves, color matching, depth-based lens blur, optical-flow `pixel_motion` retime, linear-sRGB mipmapped scaling, and AE distort & fractal noise/match-grain shaders (`turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map`, `fractal_noise`, `match_grain`)
   - 368 GPU VFX and 168 transitions, plus your own WGSL shaders
 - **Audio:**
   - A licensed music and sound-effects library, music fitted to length
   - Silence/filler cleanup, EQ, denoise, speech-aware ducking
   - EBU R128 loudness mastering per platform, stem separation
   - Voiceover, voice cloning, lip-synced dubbing, beat-matched DJ mixes
-- **Delivery:** public links (including Google Drive files and folders), MP4 in every platform aspect ratio, up to 4K at 60 fps.
+- **Delivery:** public links (including Google Drive files and folders), 8-bit / 10-bit HEVC (`bit_depth: 10`) MP4 or ProRes 4444 straight-alpha `.mov` (`format: "mov"`) in every platform aspect ratio, up to 4K at 60 fps.
 
 > Generated media (video, images, B-roll, music, voice) and neural matting/lip-sync quality depend on model tier and account quota.
 
@@ -391,14 +391,15 @@ For pure code-driven motion design with no footage, a hand-written HTML/GSAP com
   - Kept off faces and out of TikTok/Reels/Shorts UI zones
   - Latin, Indic, Arabic, Cyrillic and Greek scripts
 - **Titles and motion graphics:**
-  - 61 title-card templates, including lower thirds, end cards, counters, checklists and media grids
-  - Film-style 3D extruded metal/chrome/stone titles
-  - Charts and stat callouts, After Effects-style shape layers (Trim Paths, Repeaters, shape modifiers) and Bezier motion paths
+  - 76 title-card & editorial graphic templates, including lower thirds, end cards, counters, checklists and media grids
+  - Film-style 3D extruded metal/chrome/stone titles, 3D Null controller rigs (`type: "null"`), 3D spot/point/directional/ambient lights (`type: "light"`), and physical 3D camera Depth of Field
+  - Stacked per-character 3D text animators (`text_animators[]`) and text on a path (`circle`, `arc`, `wave`, `custom` SVG)
+  - Charts and stat callouts, After Effects-style shape layers (Trim Paths, Repeaters, boolean Merge Paths, linear/radial gradients, shape modifiers), roving/hold/continuous (`C1`)/easy-ease/`loop_in`/`loop_out` Bezier motion paths, and always-on 180° shutter-integral motion blur at 60 fps
   - Full 2D/3D motion-graphic films reviewed by an AI critic
 - **Compositing and color:**
-  - Screen keying with spill suppression and AI background replacement
+  - Screen keying with ultra spill suppression, two-stage Matte Choker, foreground Light Wrap, and AI background replacement
   - Bezier and shape masks, track mattes, 29 blend modes, adjustment layers, stacked effects
-  - Color presets, RGB curves, LUTs (including your own `.cube`), auto color and shot-to-shot matching, depth lens blur
+  - Color presets, RGB curves, LUTs (including your own `.cube`), auto color and shot-to-shot matching, depth lens blur, optical-flow `pixel_motion` frame interpolation, linear-sRGB mipmapped downscaling, and AE distort & noise/grain shaders (`turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map`, `fractal_noise`, `match_grain`)
   - 368 GPU VFX (film burn, bloom, glitch, rain, smoke, light leaks, anamorphic flares and more); your own WGSL shaders
   - Burned-in text and watermark removal
 - **Audio:**
@@ -409,7 +410,7 @@ For pure code-driven motion design with no footage, a hand-written HTML/GSAP com
 - **Privacy:** tracked face blur (everyone, one person, or everyone except the host) and redaction boxes for plates, screens and documents.
 - **Sources and delivery:**
   - Public links, including Google Drive files and folders, and uploads
-  - MP4 or GIF in H.264/H.265/VP9, every platform aspect ratio, up to 4K at 60 fps
+  - 8-bit or 10-bit (`bit_depth: 10`, TPDF-dithered) MP4/GIF in H.264/H.265/VP9, plus ProRes 4444 straight-alpha `.mov` (`format: "mov"`), every platform aspect ratio, up to 4K at 60 fps
   - Several separate files from one timeline
 
 </details>

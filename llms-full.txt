@@ -20,14 +20,14 @@ Levea solves the hardest problem in AI video production: **turning raw long-form
    - Studio voice isolation, EBU R128 loudness normalization, AI voiceover (`GENERATE_VOICEOVER`), licensed background music (`GENERATE_MUSIC`), SFX (`ADD_SFX`), and automatic dialogue ducking (`AUTO_DUCK`).
 4. **Multi-Cam Podcast Editing (`MULTICAM_PODCAST`)**:
    - Audio-waveform synchronization across multiple camera angles and automatic active-speaker camera switching with reaction shots.
-5. **After Effects-Grade Motion Graphics & B-Roll (`PLAN_MOTION_GRAPHICS`, `TITLE_CARD`)**:
-   - Bespoke animated charts, stat callouts, lower thirds, kinetic typography, 3D extruded bevelled titles, and context-matched stock or AI B-roll overlays.
-6. **VFX, Green Screen Chroma Key, Masks & 3D Camera Tracking (`APPLY_VFX`)**:
-   - GPU screen color key (`chroma key`) with spill suppression, rotoscoping / background removal, 3D camera tracker, planar & region point tracking, warp stabilization, bezier masks, echo/motion trails, lens blur, and `.cube` LUT color grading (`COLOR_GRADE`).
+5. **After Effects-Grade Motion Graphics, 3D Rigs & B-Roll (`PLAN_MOTION_GRAPHICS`, `TITLE_CARD`, `CREATE_LAYER`, `ANIMATE_PROPERTY`)**:
+   - Bespoke animated charts, stat callouts, lower thirds, kinetic typography, stacked per-character 3D text animators (`text_animators[]`) & path text, 3D extruded bevelled titles, 3D Null parenting rigs (`type: "null"`), 3D scene lights (`point`, `spot`, `directional`, `ambient`), physical 3D camera Depth of Field (`camera_dof_enabled`), After Effects shape layers (Trim Paths, Repeaters, boolean Merge Paths, linear/radial gradients), roving/hold/continuous (`C1`)/easy-ease/`loop_in`/`loop_out` keyframes, always-on 180° shutter-integral motion blur at 60 fps, and context-matched stock or AI B-roll overlays.
+6. **VFX, Green Screen Chroma Key, Matte Choker, Light Wrap, Distort & 3D Camera Tracking (`APPLY_VFX`, `SCENE_TIMING`)**:
+   - GPU Keylight screen color key (`chroma key`) with ultra spill suppression, two-stage Matte Choker (`matte_choke_1` / `matte_choke_2`), foreground Light Wrap, rotoscoping / background removal, 3D camera tracker, planar & region point tracking, warp stabilization, optical-flow `pixel_motion` frame interpolation, linear-sRGB mipmapped scaling, AE distort & fractal noise/match-grain shaders (`turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map`, `fractal_noise`, `match_grain`), bezier masks, echo/motion trails, lens blur, and `.cube` LUT color grading (`COLOR_GRADE`).
 7. **Style Reference Matching (`style_reference_url`)**:
    - Pass any reference video URL (`style_reference_url`) and Levea extracts its pacing, cut rhythm, caption style, framing, zoom cadence, and color grade into a typed specification and applies it to your footage.
-8. **Perceptual Frame Verification & Cloud GPU MP4 Export (`render_preview`, `EXPORT_VIDEO`)**:
-   - Renders real GPU-composited frames to verify text contrast, legibility, safe zones, and audio sync before exporting 1080p/4K H.264/H.265 MP4.
+8. **Perceptual Frame Verification & 8-Bit / 10-Bit Cloud GPU Export (`render_preview`, `EXPORT_VIDEO`)**:
+   - Renders real GPU-composited frames to verify text contrast, legibility, safe zones, and audio sync before exporting 1080p/4K 60fps H.264/H.265 MP4 (including **10-bit HEVC `bit_depth: 10`** with TPDF dithering) or **ProRes 4444 straight-alpha `.mov` (`format: "mov"`)**.
 
 ---
 
