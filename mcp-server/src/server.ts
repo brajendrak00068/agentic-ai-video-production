@@ -177,24 +177,213 @@ const DIRECT_COMMON_PROPS: Record<string, JsonSchema> = {
 };
 
 const TOOL_DEFS: Tool[] = [
-  // ── Editing ──────────────────────────────────────────────────────────────
+  // ── Direct canonical suite — the primary path for agents: you plan, look and fix ──
   {
-    name: 'autonomous_edit',
+    name: 'search_tools',
     description:
-      'PRIMARY EDIT TOOL. Runs a natural-language video edit end-to-end: Levea\'s editing agent plans, edits, checks the rendered frames and exports. Send the user\'s brief verbatim, from one line to a multi-paragraph creative brief. Waits up to 5 min, but a full edit can take 10-20 min: prefer queue_edit for long edits. The first progress notification names the project_id; if the wait ends first the result is status "running" — follow it with get_active_task, never re-send the edit.',
-    inputSchema: withFiles(AUTONOMOUS_EDIT_SCHEMA) as Tool['inputSchema'],
+      'Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). With a query, matching actions come back with their parameter specs (required params end in "*"). Also returns the editorialPlaybook (fastest call pattern, NLE order, pro workflow). No query = the whole surface.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Keyword, e.g. "karaoke", "whip_pan", "teal_orange", "chromakey".' },
+        catalog: {
+          type: 'string',
+          enum: ['all', 'actions', 'captions', 'vfx', 'transitions', 'color_presets', 'title_cards', 'fonts', 'blend_modes', 'properties', 'animatable'],
+          description: 'Catalog filter (default all).',
+        },
+        category: { type: 'string', description: 'Domain / category filter.' },
+        limit: { type: 'number', description: 'Max results (preset catalogs default to 50).' },
+        include_schemas: { type: 'boolean', description: 'Force parameter specs on / off (default on for ≤ 25 matches).' },
+        offset: { type: 'number', description: 'nextOffset from a previous page.' },
+        detail: { type: 'string', enum: ['summary', 'full'], description: 'summary (default) or full action descriptions.' },
+      },
+      required: [],
+    },
   },
   {
-    name: 'autonomous_edit_streaming',
+    name: 'get_action_schema',
     description:
-      'autonomous_edit with live progress: same parameters (documented on autonomous_edit), per-step MCP progress notifications, waits up to 30 min. Returns the final result.',
-    inputSchema: withFiles(withoutFieldDocs(AUTONOMOUS_EDIT_SCHEMA)) as Tool['inputSchema'],
+      'Full input schema and constraints of canonical actions (e.g. COLOR_GRADE, TRIM_LAYER, GENERATE_CAPTIONS, EXPORT_VIDEO) or read tools (e.g. query_transcript, inspect_layer).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', description: 'Action or read tool name.' },
+        actions: { type: 'array', items: { type: 'string' }, description: 'Several names at once (up to 40); large schemas are summarised (see `compacted`, schemaDetail.paramsOmitted).' },
+        params: { type: 'array', items: { type: 'string' }, description: 'Only these parameters, in full (nested schemas, every enum value).' },
+        params_by_action: {
+          type: 'object',
+          additionalProperties: { type: 'array', items: { type: 'string' } },
+          description: 'Per-action parameter lists with actions: [...], e.g. { "COLOR_GRADE": ["lut"] }.',
+        },
+        detail: { type: 'string', enum: ['summary', 'full'], description: 'summary (default, ≤ ~10k tokens) or the whole stored schema.' },
+      },
+      required: [],
+    },
   },
   {
-    name: 'queue_edit',
+    name: 'source_map',
     description:
-      'Preferred for long edits: queues an autonomous edit and returns a taskId at once, so no client timeout applies. Same fields as autonomous_edit (documented there) plus platforms / autoExport. Poll check_task_status { task_id } or get_active_task { project_id }.',
-    inputSchema: withFiles(withoutFieldDocs(QUEUE_EDIT_SCHEMA, new Set(['prompt']))) as Tool['inputSchema'],
+      'The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked ▲), pauses, speaker turns, shot changes and the emotion logged per shot. A signal that was not measured is named unavailable. With video_url / assets and no project_id it first creates a project from that media and returns its projectId. The same read as execute_action { action: "source_map" }.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        project_id: DIRECT_COMMON_PROPS.project_id!,
+        video_url: DIRECT_COMMON_PROPS.video_url!,
+        assets: DIRECT_COMMON_PROPS.assets!,
+        new_project: DIRECT_COMMON_PROPS.new_project!,
+        variant: DIRECT_COMMON_PROPS.variant!,
+        source: { type: 'string', description: 'Source id from list_sources (default: every source).' },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'timeline_view',
+    description:
+      'The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in–out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. Compact by default (a field most lines of a section share is said once); detail: "full" prints every field of every layer. The same read as execute_action { action: "timeline_view" }.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        project_id: { type: 'string', description: 'Project to read.' },
+        variant: DIRECT_COMMON_PROPS.variant!,
+        detail: { type: 'string', enum: ['compact', 'full'], description: 'compact (default) or full (every field on every line).' },
+      },
+      required: ['project_id'],
+    },
+  },
+  {
+    name: 'execute_action',
+    description:
+      'Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, …) on a project. Pass video_url or assets on the first call to seed a project. Params accept references (@last, @primary, @all:<kind>, @end-3 …). Params are checked first (INVALID_PARAMS with suggestions). Several edits: execute_batch.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', description: 'Canonical action (e.g. TRIM_LAYER, VERTICAL_REFRAME, COLOR_GRADE, GENERATE_CAPTIONS, EXPORT_VIDEO) or read tool name.' },
+        action_params: { type: 'object', description: 'The action\'s parameters (search_tools / get_action_schema).' },
+        ...DIRECT_COMMON_PROPS,
+      },
+      required: ['action'],
+    },
+  },
+  {
+    name: 'execute_batch',
+    description:
+      'The primary edit tool for agents. Run an ordered list of canonical actions and/or read tools (≤ 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params → INVALID_PARAMS with suggestions; only delete_variant needs confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map → PLAN_EDITORIAL_CUT → ASSEMBLE_PICTURE_EDIT → finishing → VERIFY_EDIT → EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        actions: {
+          type: 'array',
+          description: 'Ordered { action, params } steps.',
+          items: {
+            type: 'object',
+            properties: {
+              action: { type: 'string' },
+              params: { type: 'object' },
+            },
+            required: ['action'],
+          },
+        },
+        ...DIRECT_COMMON_PROPS,
+        allow_partial: {
+          anyOf: [{ type: 'boolean' }, { type: 'string', enum: ['until_failure'] }],
+          description: 'false (default): the first failed step stops the batch and nothing is saved (failureCode BATCH_STEP_FAILED, failedStepIndex). true: every step runs and the ones that succeeded are saved; the response then has success: false, partial: true and failedSteps. "until_failure": the steps before the first failure are saved and the rest are not run.',
+        },
+        confirm_destructive: { type: 'boolean', description: 'Needed (true) only by delete_variant, whose history cannot be brought back. Deletes, clears and ripple edits run without it: every call is saved as a new version (UNDO / restore_version / revert_steps).' },
+      },
+      required: ['actions'],
+    },
+  },
+  {
+    name: 'render_preview',
+    description:
+      'Render GPU-composited JPEG frames of the live timeline at given timestamps (optional 0..1 region crop): every layer, caption, title, grade and effect. Returns MCP image blocks to inspect before EXPORT_VIDEO.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        project_id: { type: 'string', description: 'Project to render.' },
+        variant: { type: 'string', description: 'Render a variant (fork_variant id or label) of project_id instead of its main scene.' },
+        timestamps: { type: 'array', items: { type: 'number' }, description: 'Timeline seconds, e.g. [1, 5, 12].' },
+        region: {
+          type: 'object',
+          description: 'Zoom region in 0..1 coordinates.',
+          properties: {
+            x: { type: 'number' },
+            y: { type: 'number' },
+            width: { type: 'number' },
+            height: { type: 'number' },
+          },
+        },
+        scene: { type: 'object', description: 'Inline scene (advanced).' },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'search_skills',
+    description:
+      'Search Levea craft playbooks (SKILL.md: editing, color, captions, audio mixing, motion graphics, VFX, documentary, podcast, social shorts). Your own saved skills come first (source "user"); mine: true lists only yours.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Keyword, e.g. "color", "podcast", "motion".' },
+        mine: { type: 'boolean', description: 'Only your own saved skills.' },
+        category: { type: 'string', description: 'Category filter.' },
+        limit: { type: 'number', description: 'Max skills (default 20).' },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'load_skill',
+    description: 'Load the full playbook (SKILL.md) and resource list of one or more skills from search_skills.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        skill_id: { type: 'string', description: 'Skill id, e.g. "color-grading-finishing".' },
+        skill_ids: { type: 'array', items: { type: 'string' }, description: 'Several skill ids.' },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'read_skill_resource',
+    description: 'Read a bundled reference or template file ("references/…", "templates/…") of a skill.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        skill_id: { type: 'string', description: 'Skill that owns the resource.' },
+        resource: { type: 'string', description: 'Relative path inside the skill.' },
+      },
+      required: ['resource'],
+    },
+  },
+  {
+    name: 'save_skill',
+    description:
+      'Save (or update) your own SKILL.md playbook as "user/<slug>" so the editor edits your way. search_skills lists it first, load_skill loads it, and autonomous_edit / queue_edit apply it when named in `skills` (or always, with frontmatter apply: always). Frontmatter: name, description, tags, categories, actions, apply, brand_id, caption_template, style_reference_url. Saving under a slug you already use replaces that skill; its previous playbook is not kept. Pass skill_md, or with the local npx server a path. Limits: 50 skills, 48k-character playbook, 12 resources.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        skill_md: { type: 'string', description: 'The whole SKILL.md (YAML frontmatter, then markdown).' },
+        path: { type: 'string', description: 'Local npx server only: a SKILL.md file or its folder (other text files upload as resources).' },
+        resources: { type: 'object', description: 'Bundled text files, { "references/look.md": "…" }.', additionalProperties: { type: 'string' } },
+        skill_id: { type: 'string', description: 'Slug to save under (default: frontmatter name).' },
+        apply_by_default: { type: 'boolean', description: 'Apply to every autonomous_edit (overrides frontmatter).' },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'delete_skill',
+    description: 'Delete one of your saved skills ("user/<slug>").',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        skill_id: { type: 'string', description: 'The skill to delete ("user/<slug>").' },
+      },
+      required: ['skill_id'],
+    },
   },
 
   // ── ShaderFX — your own GPU effects, transitions and generators ──────────
@@ -530,213 +719,24 @@ const TOOL_DEFS: Tool[] = [
     inputSchema: { type: 'object', properties: {}, required: [] },
   },
 
-  // ── Direct canonical suite (drive the editor yourself) ───────────────────
+  // ── Delegation (autonomous mode, opt-in) — for callers that can't run their own look-and-fix loop ──
   {
-    name: 'search_tools',
+    name: 'autonomous_edit',
     description:
-      'Search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). With a query, matching actions come back with their parameter specs (required params end in "*"). Also returns the editorialPlaybook (fastest call pattern, NLE order, pro workflow). No query = the whole surface.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        query: { type: 'string', description: 'Keyword, e.g. "karaoke", "whip_pan", "teal_orange", "chromakey".' },
-        catalog: {
-          type: 'string',
-          enum: ['all', 'actions', 'captions', 'vfx', 'transitions', 'color_presets', 'title_cards', 'fonts', 'blend_modes', 'properties', 'animatable'],
-          description: 'Catalog filter (default all).',
-        },
-        category: { type: 'string', description: 'Domain / category filter.' },
-        limit: { type: 'number', description: 'Max results (preset catalogs default to 50).' },
-        include_schemas: { type: 'boolean', description: 'Force parameter specs on / off (default on for ≤ 25 matches).' },
-        offset: { type: 'number', description: 'nextOffset from a previous page.' },
-        detail: { type: 'string', enum: ['summary', 'full'], description: 'summary (default) or full action descriptions.' },
-      },
-      required: [],
-    },
+      'DELEGATE an edit when you can\'t run your own look-and-fix loop. Agents that can should use the direct tools instead (search_tools → source_map → execute_batch → render_preview → VERIFY_EDIT → EXPORT_VIDEO). Runs a natural-language video edit end-to-end: Levea\'s editing agent plans, edits, checks the rendered frames and exports. Send the user\'s brief verbatim, from one line to a multi-paragraph creative brief. Waits up to 5 min, but a full edit can take 10-20 min: prefer queue_edit for long edits. The first progress notification names the project_id; if the wait ends first the result is status "running" — follow it with get_active_task, never re-send the edit.',
+    inputSchema: withFiles(AUTONOMOUS_EDIT_SCHEMA) as Tool['inputSchema'],
   },
   {
-    name: 'get_action_schema',
+    name: 'autonomous_edit_streaming',
     description:
-      'Full input schema and constraints of canonical actions (e.g. COLOR_GRADE, TRIM_LAYER, GENERATE_CAPTIONS, EXPORT_VIDEO) or read tools (e.g. query_transcript, inspect_layer).',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        action: { type: 'string', description: 'Action or read tool name.' },
-        actions: { type: 'array', items: { type: 'string' }, description: 'Several names at once (up to 40); large schemas are summarised (see `compacted`, schemaDetail.paramsOmitted).' },
-        params: { type: 'array', items: { type: 'string' }, description: 'Only these parameters, in full (nested schemas, every enum value).' },
-        params_by_action: {
-          type: 'object',
-          additionalProperties: { type: 'array', items: { type: 'string' } },
-          description: 'Per-action parameter lists with actions: [...], e.g. { "COLOR_GRADE": ["lut"] }.',
-        },
-        detail: { type: 'string', enum: ['summary', 'full'], description: 'summary (default, ≤ ~10k tokens) or the whole stored schema.' },
-      },
-      required: [],
-    },
+      'Delegate like autonomous_edit (when you can\'t run your own look-and-fix loop), with live progress: same parameters (documented on autonomous_edit), per-step MCP progress notifications, waits up to 30 min. Returns the final result.',
+    inputSchema: withFiles(withoutFieldDocs(AUTONOMOUS_EDIT_SCHEMA)) as Tool['inputSchema'],
   },
   {
-    name: 'source_map',
+    name: 'queue_edit',
     description:
-      'The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked ▲), pauses, speaker turns, shot changes and the emotion logged per shot. A signal that was not measured is named unavailable. With video_url / assets and no project_id it first creates a project from that media and returns its projectId. The same read as execute_action { action: "source_map" }.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        project_id: DIRECT_COMMON_PROPS.project_id!,
-        video_url: DIRECT_COMMON_PROPS.video_url!,
-        assets: DIRECT_COMMON_PROPS.assets!,
-        new_project: DIRECT_COMMON_PROPS.new_project!,
-        variant: DIRECT_COMMON_PROPS.variant!,
-        source: { type: 'string', description: 'Source id from list_sources (default: every source).' },
-      },
-      required: [],
-    },
-  },
-  {
-    name: 'timeline_view',
-    description:
-      'The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in–out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. Compact by default (a field most lines of a section share is said once); detail: "full" prints every field of every layer. The same read as execute_action { action: "timeline_view" }.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        project_id: { type: 'string', description: 'Project to read.' },
-        variant: DIRECT_COMMON_PROPS.variant!,
-        detail: { type: 'string', enum: ['compact', 'full'], description: 'compact (default) or full (every field on every line).' },
-      },
-      required: ['project_id'],
-    },
-  },
-  {
-    name: 'execute_action',
-    description:
-      'Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, …) on a project. Pass video_url or assets on the first call to seed a project. Params accept references (@last, @primary, @all:<kind>, @end-3 …). Params are checked first (INVALID_PARAMS with suggestions). Several edits: execute_batch.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        action: { type: 'string', description: 'Canonical action (e.g. TRIM_LAYER, VERTICAL_REFRAME, COLOR_GRADE, GENERATE_CAPTIONS, EXPORT_VIDEO) or read tool name.' },
-        action_params: { type: 'object', description: 'The action\'s parameters (search_tools / get_action_schema).' },
-        ...DIRECT_COMMON_PROPS,
-      },
-      required: ['action'],
-    },
-  },
-  {
-    name: 'execute_batch',
-    description:
-      'Run an ordered list of canonical actions and/or read tools (≤ 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params → INVALID_PARAMS with suggestions; only delete_variant needs confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map → PLAN_EDITORIAL_CUT → ASSEMBLE_PICTURE_EDIT → finishing → VERIFY_EDIT → EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        actions: {
-          type: 'array',
-          description: 'Ordered { action, params } steps.',
-          items: {
-            type: 'object',
-            properties: {
-              action: { type: 'string' },
-              params: { type: 'object' },
-            },
-            required: ['action'],
-          },
-        },
-        ...DIRECT_COMMON_PROPS,
-        allow_partial: {
-          anyOf: [{ type: 'boolean' }, { type: 'string', enum: ['until_failure'] }],
-          description: 'false (default): the first failed step stops the batch and nothing is saved (failureCode BATCH_STEP_FAILED, failedStepIndex). true: every step runs and the ones that succeeded are saved; the response then has success: false, partial: true and failedSteps. "until_failure": the steps before the first failure are saved and the rest are not run.',
-        },
-        confirm_destructive: { type: 'boolean', description: 'Needed (true) only by delete_variant, whose history cannot be brought back. Deletes, clears and ripple edits run without it: every call is saved as a new version (UNDO / restore_version / revert_steps).' },
-      },
-      required: ['actions'],
-    },
-  },
-  {
-    name: 'render_preview',
-    description:
-      'Render GPU-composited JPEG frames of the live timeline at given timestamps (optional 0..1 region crop): every layer, caption, title, grade and effect. Returns MCP image blocks to inspect before EXPORT_VIDEO.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        project_id: { type: 'string', description: 'Project to render.' },
-        variant: { type: 'string', description: 'Render a variant (fork_variant id or label) of project_id instead of its main scene.' },
-        timestamps: { type: 'array', items: { type: 'number' }, description: 'Timeline seconds, e.g. [1, 5, 12].' },
-        region: {
-          type: 'object',
-          description: 'Zoom region in 0..1 coordinates.',
-          properties: {
-            x: { type: 'number' },
-            y: { type: 'number' },
-            width: { type: 'number' },
-            height: { type: 'number' },
-          },
-        },
-        scene: { type: 'object', description: 'Inline scene (advanced).' },
-      },
-      required: [],
-    },
-  },
-  {
-    name: 'search_skills',
-    description:
-      'Search Levea craft playbooks (SKILL.md: editing, color, captions, audio mixing, motion graphics, VFX, documentary, podcast, social shorts). Your own saved skills come first (source "user"); mine: true lists only yours.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        query: { type: 'string', description: 'Keyword, e.g. "color", "podcast", "motion".' },
-        mine: { type: 'boolean', description: 'Only your own saved skills.' },
-        category: { type: 'string', description: 'Category filter.' },
-        limit: { type: 'number', description: 'Max skills (default 20).' },
-      },
-      required: [],
-    },
-  },
-  {
-    name: 'load_skill',
-    description: 'Load the full playbook (SKILL.md) and resource list of one or more skills from search_skills.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        skill_id: { type: 'string', description: 'Skill id, e.g. "color-grading-finishing".' },
-        skill_ids: { type: 'array', items: { type: 'string' }, description: 'Several skill ids.' },
-      },
-      required: [],
-    },
-  },
-  {
-    name: 'read_skill_resource',
-    description: 'Read a bundled reference or template file ("references/…", "templates/…") of a skill.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        skill_id: { type: 'string', description: 'Skill that owns the resource.' },
-        resource: { type: 'string', description: 'Relative path inside the skill.' },
-      },
-      required: ['resource'],
-    },
-  },
-  {
-    name: 'save_skill',
-    description:
-      'Save (or update) your own SKILL.md playbook as "user/<slug>" so the editor edits your way. search_skills lists it first, load_skill loads it, and autonomous_edit / queue_edit apply it when named in `skills` (or always, with frontmatter apply: always). Frontmatter: name, description, tags, categories, actions, apply, brand_id, caption_template, style_reference_url. Saving under a slug you already use replaces that skill; its previous playbook is not kept. Pass skill_md, or with the local npx server a path. Limits: 50 skills, 48k-character playbook, 12 resources.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        skill_md: { type: 'string', description: 'The whole SKILL.md (YAML frontmatter, then markdown).' },
-        path: { type: 'string', description: 'Local npx server only: a SKILL.md file or its folder (other text files upload as resources).' },
-        resources: { type: 'object', description: 'Bundled text files, { "references/look.md": "…" }.', additionalProperties: { type: 'string' } },
-        skill_id: { type: 'string', description: 'Slug to save under (default: frontmatter name).' },
-        apply_by_default: { type: 'boolean', description: 'Apply to every autonomous_edit (overrides frontmatter).' },
-      },
-      required: [],
-    },
-  },
-  {
-    name: 'delete_skill',
-    description: 'Delete one of your saved skills ("user/<slug>").',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        skill_id: { type: 'string', description: 'The skill to delete ("user/<slug>").' },
-      },
-      required: ['skill_id'],
-    },
+      'Delegate a long edit like autonomous_edit (when you can\'t run your own look-and-fix loop): queues an autonomous edit and returns a taskId at once, so no client timeout applies. Same fields as autonomous_edit (documented there) plus platforms / autoExport. Poll check_task_status { task_id } or get_active_task { project_id }.',
+    inputSchema: withFiles(withoutFieldDocs(QUEUE_EDIT_SCHEMA, new Set(['prompt']))) as Tool['inputSchema'],
   },
 ];
 
@@ -1642,11 +1642,11 @@ export function mcpInstructions(autonomous: boolean): string {
     ...(autonomous
       ? [
           'Levea is a cloud video editor with two modes:',
-          '- autonomous_edit (also autonomous_edit_streaming, queue_edit): Levea plans and executes an edit from a natural-language prompt. Calling it again does not report progress: an edit that answers status "running" is polled with get_active_task { project_id } (queue_edit: check_task_status { task_id }).',
-          '- Direct tools (execute_action, execute_batch, render_preview, the shader-effect tools): you plan; Levea executes each action exactly as given and reports what happened.',
+          `- Direct tools (the primary path for agents; execute_action, execute_batch, render_preview, the shader-effect tools): you plan; Levea executes each action exactly as given and reports what happened. ${DIRECT_LOOP}`,
+          '- autonomous_edit (also autonomous_edit_streaming, queue_edit): delegate when you can\'t run your own look-and-fix loop. Levea plans and executes an edit from a natural-language prompt. Calling it again does not report progress: an edit that answers status "running" is polled with get_active_task { project_id } (queue_edit: check_task_status { task_id }).',
         ]
       : [
-          'Levea is a cloud video editor. You plan the edit; the direct tools (execute_action, execute_batch, render_preview, the shader-effect tools) execute each action exactly as given and report what happened.',
+          `Levea is a cloud video editor. You plan the edit; the direct tools (execute_action, execute_batch, render_preview, the shader-effect tools) execute each action exactly as given and report what happened. ${DIRECT_LOOP}`,
         ]),
     ...SHARED_INSTRUCTIONS,
     autonomous
@@ -1654,6 +1654,9 @@ export function mcpInstructions(autonomous: boolean): string {
       : 'The user\'s own skills: save_skill stores a SKILL.md (skill_md, or path with the local server) as "user/<slug>"; search_skills lists them first; load_skill returns it; delete_skill removes it.',
   ].join('\n');
 }
+
+/** The direct tools' look-and-fix loop, named in the instructions in both modes. */
+const DIRECT_LOOP = 'The loop: search_tools → source_map → execute_batch → render_preview (look; fix with execute_batch) → VERIFY_EDIT → EXPORT_VIDEO.';
 
 const SHARED_INSTRUCTIONS: readonly string[] = [
   'search_tools lists the canonical actions and read tools; get_action_schema returns an action\'s parameter schema (actions: [..] for several).',

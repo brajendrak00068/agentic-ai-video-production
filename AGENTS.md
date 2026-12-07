@@ -9,8 +9,8 @@ Guidance for AI agents (Claude, GPT-class models, OpenClaw, Hermes, Cursor, Clin
 ## Tools
 
 The surface supports **two complementary execution harnesses** plus typed management & polling. The server lists the direct tools by default and adds four with autonomous mode:
-- **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools`, `get_action_schema`, `execute_action`, `execute_batch`, `render_preview`, `search_skills`, `load_skill`, `read_skill_resource`) — the default:** Drive any of the **190+ canonical actions**, **read/inspection tools**, and **100+ production craft skills (`SKILL.md`)** directly from your own agent loop without Levea's planner, inspect real GPU-composited JPEG screenshots via `render_preview` (like `ffmpeg` frame grabs), and export via `EXPORT_VIDEO`.
-- **Levea Harness — Goal Delegation (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`) — opt-in:** Delegate a full creative brief to Levea's autonomous editing agent (inspects footage, executes actions iteratively, checks rendered frames, repairs issues, and exports). Listed only with `LEVEA_ENABLE_AUTONOMOUS=1`.
+- **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools`, `get_action_schema`, `execute_action`, `execute_batch`, `render_preview`, `search_skills`, `load_skill`, `read_skill_resource`) — the default and the primary path for agents (listed first):** Drive any of the **190+ canonical actions**, **read/inspection tools**, and **100+ production craft skills (`SKILL.md`)** directly from your own agent loop without Levea's planner, inspect real GPU-composited JPEG screenshots via `render_preview` (like `ffmpeg` frame grabs), and export via `EXPORT_VIDEO`.
+- **Levea Harness — Goal Delegation (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`) — opt-in fallback:** Delegate when you can't run your own look-and-fix loop: Levea's autonomous editing agent takes the whole creative brief (inspects footage, executes actions iteratively, checks rendered frames, repairs issues, and exports). Listed only with `LEVEA_ENABLE_AUTONOMOUS=1`, and always after the direct tools.
 
 ### Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools`, `get_action_schema`, `execute_action`, `execute_batch`, `render_preview`, `search_skills`, `load_skill`, `read_skill_resource`) (8)
 
@@ -29,9 +29,11 @@ The surface supports **two complementary execution harnesses** plus typed manage
 
 ### Levea Harness — Goal Delegation (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`) (1 + 2 variants, opt-in)
 
+Delegate when you can't run your own look-and-fix loop; otherwise use the direct tools above.
+
 | Tool | Mutates? | Async? |
 |---|---|---|
-| `autonomous_edit` (**primary**) | Yes | Yes — may auto-fire an export job |
+| `autonomous_edit` (delegate a whole brief) | Yes | Yes — may auto-fire an export job |
 | `autonomous_edit_streaming` (SSE — emits per-step progress notifications) | Yes | Yes |
 | `queue_edit` (fire-and-forget; returns `taskId` for `check_task_status`) | Yes | Yes |
 
@@ -108,10 +110,10 @@ A generation step (music, B-roll, images) that is still running when its call en
 
 Full input schemas are returned by `tools/list` over MCP.
 
-### When to use Levea Harness (`autonomous_edit`) vs. Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`)
+### When to use Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`) vs. Levea Harness (`autonomous_edit`)
 
-- **Use Levea Harness (`autonomous_edit`, autonomous mode on)** when the user gives a broad or creative goal ("Turn this podcast into 3 viral TikTok clips with Hormozi captions, B-roll, and music"). One call runs Levea's autonomous editing agent + 100+ craft skills end-to-end.
-- **Use Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`)** when your agent wants 100% direct deterministic control, surgical tweaks that apply in about a second, custom timestamp math from local files, or an interactive `observe → edit → render_preview screenshot → adjust → export` loop without invoking our internal planner.
+- **Use Your Agent's Harness first — it is the primary path for agents.** If your agent can look at frames and fix what it sees, drive the edit yourself: `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`. You get 100% direct deterministic control, surgical tweaks that apply in about a second, custom timestamp math from local files, and an interactive `observe → edit → render_preview screenshot → adjust → export` loop without invoking our internal planner.
+- **Delegate to Levea Harness (`autonomous_edit`, autonomous mode on) only when you can't run your own look-and-fix loop** — e.g. a client that cannot view images or make many tool calls, or a user who wants to hand off a whole brief ("Turn this podcast into 3 viral TikTok clips with Hormozi captions, B-roll, and music"). One call runs Levea's autonomous editing agent + 100+ craft skills end-to-end; for long edits use `queue_edit` + `check_task_status`.
 - **5-Phase NLE Execution Order for Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`):**
   1. **Inspect:** `list_layers`, `query_transcript`, `list_sources`
   2. **Structure & Cuts:** `CLEAR`, `REGISTER_REMOTE_ASSET`, `SET_SOURCE_RANGE`, `TRIM_LAYER`, `SPLIT_LAYER`, `REMOVE_SILENCES`, `CONFIGURE_CANVAS`, `VERTICAL_REFRAME` *(always cut and resize before adding timed overlays/captions)*
@@ -134,9 +136,9 @@ Full input schemas are returned by `tools/list` over MCP.
 
 ## How to call it well
 
-1. **Autonomous mode: send the user's intent verbatim.** Don't pre-decompose on the calling side. "Make 3 vertical TikTok clips with captions, sync to beat, export" is one `autonomous_edit` call — not four.
-2. **Autonomous mode: treat every call as expensive and long-running.** A single `autonomous_edit` can plan + execute many steps and trigger an auto-export. Minutes, not seconds: a full edit with motion graphics, music, and export can take 10–20 minutes. If the client's wait runs out first (5 min for `autonomous_edit`, 30 for `autonomous_edit_streaming`), the result is `status: "running"` with the `project_id`; the edit keeps running, so follow it with `get_active_task` instead of calling again. For full edits, prefer `queue_edit` + `check_task_status`. **Do not retry on transient errors without backoff**; never re-invoke as a substitute for polling.
-3. **Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`) long calls wait for themselves.** `execute_action` / `execute_batch` / `render_preview` on slow steps (FACE_RETOUCH, LIPSYNC_VIDEO, generation, DETECT_* on a long source) keep the call open until the result is ready, up to `LEVEA_REQUEST_TIMEOUT_MS`. If one still answers ⏳ `running`, resend the **identical** call to keep waiting (it is never run twice) or call `check_task_status`. Do not change its params or start other edits on the project meanwhile. For a recipe for a common task (source window, exact length, captions, music + ducking, reframe, export with loudness), use `search_tools({ query })`: it returns the matching `editorialPlaybook.workflows`.
+1. **Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`) — the primary path — long calls wait for themselves.** `execute_action` / `execute_batch` / `render_preview` on slow steps (FACE_RETOUCH, LIPSYNC_VIDEO, generation, DETECT_* on a long source) keep the call open until the result is ready, up to `LEVEA_REQUEST_TIMEOUT_MS`. If one still answers ⏳ `running`, resend the **identical** call to keep waiting (it is never run twice) or call `check_task_status`. Do not change its params or start other edits on the project meanwhile. For a recipe for a common task (source window, exact length, captions, music + ducking, reframe, export with loudness), use `search_tools({ query })`: it returns the matching `editorialPlaybook.workflows`.
+2. **Autonomous mode (delegation): send the user's intent verbatim.** Don't pre-decompose on the calling side. "Make 3 vertical TikTok clips with captions, sync to beat, export" is one `autonomous_edit` call — not four.
+3. **Autonomous mode (delegation): treat every call as expensive and long-running.** A single `autonomous_edit` can plan + execute many steps and trigger an auto-export. Minutes, not seconds: a full edit with motion graphics, music, and export can take 10–20 minutes. If the client's wait runs out first (5 min for `autonomous_edit`, 30 for `autonomous_edit_streaming`), the result is `status: "running"` with the `project_id`; the edit keeps running, so follow it with `get_active_task` instead of calling again. For full edits, prefer `queue_edit` + `check_task_status`. **Do not retry on transient errors without backoff**; never re-invoke as a substitute for polling.
 4. **Async / job pattern.** Mutating calls may return a `jobId`. Poll with `check_job_status` (or call with `wait: true` to block until terminal). Never re-invoke an edit to "check progress."
 5. **Hard-to-undo work: check first, then run.** Every call is saved as a new project version, so `UNDO` / `restore_version` / `revert_steps` bring an earlier state back. To check a plan before anything runs, build it yourself and send it to `execute_batch` with `dry_run: true` (params are validated; nothing runs), show it to the user, then send it again without `dry_run`.
 6. **Use `editor_health` for connection diagnostics**, not auth diagnostics — it's unauthenticated. A 200 here just means the host is reachable; a bad `LEVEA_API_KEY` will surface on the first edit call.
