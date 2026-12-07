@@ -1,7 +1,7 @@
 ---
 name: auto-captions-subtitles
 description: "Generate word-by-word animated captions, Hormozi captions, karaoke subtitles, SRT/VTT transcripts, translated subtitles, and lip-synced dubbing (219 templates, 字幕). Use when adding captions, subtitles, Hormozi/MrBeast styles, keynote/editorial/podcast caption templates, karaoke text, translating video, or dubbing."
-version: 1.1.1
+version: 1.1.2
 author: brajendrak00068
 license: MIT
 ---
