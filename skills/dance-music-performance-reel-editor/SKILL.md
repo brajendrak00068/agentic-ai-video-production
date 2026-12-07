@@ -1,7 +1,7 @@
 ---
 name: dance-music-performance-reel-editor
 description: "Edit dance reels, choreography videos, music performances, and fitness action clips (舞蹈 / 音乐表演短视频) with full-body performer reframing (ActionFraming performer & play modes), musical bar/phrase cut snapping (MusicPerformance), LyricTranscriber sung-line captions, and beat-synced transitions."
-version: 1.0.1
+version: 1.0.2
 author: brajendrak00068
 license: MIT
 ---

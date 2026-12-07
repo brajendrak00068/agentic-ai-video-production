@@ -1,7 +1,7 @@
 ---
 name: editorial-title-cards-graphics
 description: "Add broadcast & creator-grade editorial title cards, lower thirds, chapter titles, split titles, quote/stat/step/product callouts, location/map tags, news headlines, and 3D shader titles (TITLE_CARD, 21 editorial templates + 3-Layer Title Intelligence System across 8 genre registers)."
-version: 1.0.1
+version: 1.0.2
 author: brajendrak00068
 license: MIT
 ---
