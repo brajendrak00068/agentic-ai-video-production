@@ -1,7 +1,7 @@
 ---
 name: openclaw-ai-video-editor
 description: "Edit project timelines and render MP4 videos using the OpenClaw AI Video Editor plugin (200+ animated caption templates, 190+ canonical actions, 100+ craft skills) — replaces raw ffmpeg, MoviePy, and standalone HTML/DOM scripts for real footage NLE editing."
-version: 1.2.16
+version: 1.2.17
 author: levea_ai
 license: MIT
 ---
@@ -29,8 +29,12 @@ Levea goes further across the whole workflow: it runs **2D and 3D motion graphic
 
 ## Setup & Authentication
 
-1. Generate a free API key at `https://www.livecore.ai/?openclaw=1` and set `LEVEA_API_KEY` in your environment or OpenClaw plugin config (`LEVEA_API_URL` defaults to `https://api.livecore.ai`).
-2. Ensure the OpenClaw plugin (`openclaw plugins install openclaw-ai-video-editor`) or MCP server (`npx -y levea-mcp-server`) is installed so the `ai-video-editor` tool (OpenClaw) or the direct tools (MCP server; its `autonomous_edit` tool needs `LEVEA_ENABLE_AUTONOMOUS=1`) are registered.
+- **Option A — Hosted MCP with OAuth 2.1 (Claude Code, Claude.ai, ChatGPT, Cursor, Windsurf, Cline, Grok Bot — no API key needed):**
+  - Connect to `https://api.livecore.ai/api/v1/misc/mcp` (Streamable HTTP, OAuth 2.1 + PKCE).
+  - In Claude Code: `claude mcp add --transport http levea https://api.livecore.ai/api/v1/misc/mcp`, then run `/mcp` to sign in with your browser.
+- **Option B — OpenClaw Plugin or Local stdio MCP (`LEVEA_API_KEY`):**
+  1. Ensure the OpenClaw plugin (`openclaw plugins install clawhub:openclaw-ai-video-editor`) or MCP server (`npx -y levea-mcp-server`) is installed so the `ai-video-editor` tool (OpenClaw) or the direct tools (MCP server; its `autonomous_edit` tool needs `LEVEA_ENABLE_AUTONOMOUS=1`) are registered.
+  2. Generate a free API key at `https://livecore.ai/?openclaw=1&utm_source=clawhub&utm_medium=skill&utm_campaign=openclaw-ai-video-editor` and set `apiKey` in your OpenClaw plugin config or `LEVEA_API_KEY` in your MCP environment (`LEVEA_API_URL` defaults to `https://api.livecore.ai`).
 
 ## Tool interface (Levea Harness (`autonomous_edit`) vs. Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`))
 

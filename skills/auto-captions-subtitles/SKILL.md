@@ -1,7 +1,7 @@
 ---
 name: auto-captions-subtitles
 description: "Generate word-by-word animated captions, Hormozi captions, karaoke subtitles, SRT/VTT transcripts, translated subtitles, and lip-synced dubbing (219 templates, 字幕). Use when adding captions, subtitles, Hormozi/MrBeast styles, keynote/editorial/podcast caption templates, karaoke text, translating video, or dubbing."
-version: 1.1.3
+version: 1.1.4
 author: levea_ai
 license: MIT
 ---
@@ -12,13 +12,16 @@ Generate synchronized word-by-word animated captions and translated subtitles fo
 
 ## Setup
 
-This skill calls the Levea (livecore.ai) editing service, which requires a Levea account and API key.
+This skill calls the Levea (`livecore.ai`) cloud GPU video editing service. Pick the connection that matches your host:
 
-1. Sign up and generate an API key at https://livecore.ai/?openclaw=1&utm_source=clawhub&utm_medium=skill&utm_campaign=auto-captions-subtitles
-2. Provide the key to the tool you use:
-   - OpenClaw plugin `openclaw-ai-video-editor` (ClawHub): set `apiKey` in the plugin config.
-   - MCP server `levea-mcp-server` (npm): set `LEVEA_API_KEY` in the MCP server config. `LEVEA_API_URL` is optional and defaults to `https://api.livecore.ai`.
-3. Describe the edit you want in plain language; the tool returns a project ID and, after export, an MP4 URL.
+- **Option A — Hosted MCP with OAuth 2.1 (Claude Code, Claude.ai, ChatGPT, Cursor, Windsurf, Cline, Grok Bot — no API key needed):**
+  - Connect to `https://api.livecore.ai/api/v1/misc/mcp` (Streamable HTTP, OAuth 2.1 + PKCE).
+  - In Claude Code: `claude mcp add --transport http levea https://api.livecore.ai/api/v1/misc/mcp`, then run `/mcp` to sign in with your browser.
+- **Option B — OpenClaw Plugin or Local stdio MCP (`LEVEA_API_KEY`):**
+  1. Install the tool plugin if not already installed: `openclaw plugins install clawhub:openclaw-ai-video-editor` (OpenClaw) or `npx -y levea-mcp-server` (local stdio MCP).
+  2. Sign up and generate a free API key at https://livecore.ai/?openclaw=1&utm_source=clawhub&utm_medium=skill&utm_campaign=auto-captions-subtitles
+  3. Provide the key: set `apiKey` in the OpenClaw plugin config, or set `LEVEA_API_KEY` in the MCP server config (`LEVEA_API_URL` is optional and defaults to `https://api.livecore.ai`; set `LEVEA_ENABLE_AUTONOMOUS=1` on the local stdio server to also list `autonomous_edit`).
+  4. Describe the edit you want in plain language; the tool returns a project ID and, after export, an MP4 URL.
 
 ## When to use
 
