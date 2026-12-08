@@ -180,16 +180,21 @@ function apiKey(): string {
       'No Levea API key found. Checked, in order: this plugin\'s OpenClaw config '
       + `(plugins.entries.${PLUGIN_NAME}.config.apiKey: not set), then the environment `
       + '(LEVEA_API_KEY: not set; legacy ADSCENE_API_KEY: not set). '
-      + `Generate a free API key at ${KEY_URL} and set it as the plugin's apiKey config `
+      + `Generate a free API key in 1 click at ${KEY_URL} (your key is auto-generated immediately on sign-in) and set it as the plugin's apiKey config `
       + '(preferred) or as LEVEA_API_KEY in the environment of the OpenClaw gateway process.'
     );
   }
   return key;
 }
 
-function requestHeaders(context: OperationContext): Record<string, string> {
+const PUBLIC_DISCOVERY_TOOLS: ReadonlySet<string> = new Set([
+  'search_tools', 'get_action_schema', 'search_skills', 'load_skill', 'read_skill_resource',
+]);
+
+function requestHeaders(context: OperationContext, requireAuth = true): Record<string, string> {
+  const optionalKey = resolveOptionalApiKey();
   const headers: Record<string, string> = {
-    Authorization: `Bearer ${apiKey()}`,
+    ...(optionalKey || requireAuth ? { Authorization: `Bearer ${apiKey()}` } : {}),
     'Content-Type': 'application/json',
     'X-Levea-Client': `openclaw-plugin/${PLUGIN_VERSION}`,
   };
@@ -329,6 +334,8 @@ interface RequestOptions {
   query?: Record<string, string>;
   /** Wall-clock limit for this one request (default REQUEST_TIMEOUT_MS). */
   limitMs?: number;
+  /** Whether an API key is required (false for public discovery tools when no key is set). */
+  requireAuth?: boolean;
 }
 
 /** One HTTP request, no normalization and no retry. */
@@ -357,7 +364,7 @@ async function requestOnce(
       url: openClawUrl(path),
       ...(body !== undefined ? { data: body } : {}),
       ...(opts.query ? { params: opts.query } : {}),
-      headers: requestHeaders(context),
+      headers: requestHeaders(context, opts.requireAuth !== false),
       timeout: limitMs,
       validateStatus: () => true,
       signal: controller.signal,
@@ -829,7 +836,8 @@ export async function handleUniversalToolOperation(
   const callStart = Date.now();
   const deadline = callStart + REQUEST_TIMEOUT_MS;
   // Never retried automatically: the POST may already have run.
-  const first = await requestOnce('POST', '/execute', body, context);
+  const requireAuth = !(PUBLIC_DISCOVERY_TOOLS.has(toolName) && callParams?.mine !== true);
+  const first = await requestOnce('POST', '/execute', body, context, { requireAuth });
   if (!first.ok) return finishOutcome('POST', first, context, normalizeOptions);
 
   let httpStatus = first.status;

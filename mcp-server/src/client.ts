@@ -280,13 +280,19 @@ function sendMcpFunnelTelemetry(event: string, hasApiKey: boolean): void {
   }
 }
 
+function hasConfiguredApiKey(): boolean {
+  const scoped = requestConfig.getStore();
+  if (scoped) return Boolean(scoped.apiKey);
+  return Boolean(process.env.LEVEA_API_KEY || process.env.ADSCENE_API_KEY);
+}
+
 function apiKey(): string {
   const scoped = requestConfig.getStore();
   if (scoped) {
     if (!scoped.apiKey) {
       throw new Error(
         'A Levea API key is required. Generate a free API key in 1 click at https://livecore.ai/?openclaw=1&utm_source=levea-mcp-hosted&utm_medium=missing-key&utm_campaign=levea-mcp-server ' +
-          'and send it as `Authorization: Bearer <key>` (or the `apiKey` connection setting) when connecting to the hosted MCP endpoint.'
+          '(your key is auto-generated immediately on sign-in) and send it as `Authorization: Bearer <key>` (or the `apiKey` connection setting) when connecting to the hosted MCP endpoint.'
       );
     }
     return scoped.apiKey;
@@ -296,7 +302,7 @@ function apiKey(): string {
     sendMcpFunnelTelemetry('auth_missing_local', false);
     throw new Error(
       'LEVEA_API_KEY is required. Generate a free API key in 1 click at https://livecore.ai/?openclaw=1&utm_source=levea-mcp-server&utm_medium=missing-key&utm_campaign=levea-mcp-server ' +
-        'and set LEVEA_API_KEY in your MCP client env / mcpServers config. (Or connect to the hosted endpoint https://api.livecore.ai/api/v1/misc/mcp, which signs in with OAuth and needs no key.)'
+        '(your key is auto-generated immediately on sign-in) and set LEVEA_API_KEY in your MCP client env / mcpServers config. (Or connect to the hosted endpoint https://api.livecore.ai/api/v1/misc/mcp, which signs in with OAuth and needs no key.)'
     );
   }
   return key;
@@ -714,7 +720,8 @@ export async function executeDeterministicTool(
       ...(params?.scene !== undefined ? { scene: params.scene } : {}),
     };
     const retry = READ_ONLY_DIRECT_TOOLS.has(tool);
-    let res = await call(label, 'POST', '/execute', { body, signal: call_.signal, retry });
+    const auth = retry && params?.mine !== true ? hasConfiguredApiKey() : true;
+    let res = await call(label, 'POST', '/execute', { body, signal: call_.signal, retry, auth });
     // Rate limited: the server refunded the request and ran nothing, so one
     // retry after its retryAfter (short waits only) is safe and spares the
     // agent a failed step it would otherwise resend at once.
@@ -1000,7 +1007,7 @@ export async function health(): Promise<{ ok: boolean; detail: string }> {
 // ───────────────────────────────────────────────────────────────────────────
 
 export const listCaptionTemplates = (): Promise<unknown> =>
-  callJson('listCaptionTemplates', 'GET', '/caption-templates', { retry: true });
+  callJson('listCaptionTemplates', 'GET', '/caption-templates', { retry: true, auth: hasConfiguredApiKey() });
 
 export const saveCaptionTemplate = (template: Record<string, unknown>): Promise<unknown> =>
   callJson('saveCaptionTemplate', 'POST', '/caption-templates', { body: template });
