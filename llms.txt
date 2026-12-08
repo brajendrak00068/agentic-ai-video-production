@@ -30,5 +30,5 @@
 - [GitHub Repository (`brajendrak00068/agentic-ai-video-production`)](https://github.com/brajendrak00068/agentic-ai-video-production)
 - [npm Package (`levea-mcp-server`)](https://www.npmjs.com/package/levea-mcp-server)
 - [Official Anthropic MCP Registry (`ai.livecore/levea-mcp-server`)](https://registry.modelcontextprotocol.io/v0/servers?search=levea-mcp-server)
-- [ClawHub Plugin (`openclaw-ai-video-editor`)](https://clawhub.ai/plugins/openclaw-ai-video-editor)
+- [ClawHub Plugin (`openclaw-ai-video-editor`)](https://clawhub.ai/brajendrak00068/plugins/openclaw-ai-video-editor)
 - [Official Instagram (`@levea_ai`)](https://www.instagram.com/levea_ai)

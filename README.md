@@ -17,7 +17,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/levea-mcp-server"><img src="https://img.shields.io/npm/v/levea-mcp-server?label=npm%20levea-mcp-server" alt="npm"></a>
   <a href="https://registry.modelcontextprotocol.io/v0/servers?search=levea-mcp-server"><img src="https://img.shields.io/badge/MCP%20Registry-levea--mcp--server-orange" alt="MCP Registry"></a>
-  <a href="https://clawhub.ai/plugins/openclaw-ai-video-editor"><img src="https://img.shields.io/badge/ClawHub-Plugin-blue" alt="ClawHub Plugin"></a>
+  <a href="https://clawhub.ai/brajendrak00068/plugins/openclaw-ai-video-editor"><img src="https://img.shields.io/badge/ClawHub-Plugin-blue" alt="ClawHub Plugin"></a>
   <a href="https://clawhub.ai/brajendrak00068/skills/levea-ai-video-editor"><img src="https://img.shields.io/badge/ClawHub-Skill-orange" alt="ClawHub Skill"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
 </p>
@@ -495,7 +495,7 @@ Install both: the plugin makes Levea callable, and the skill makes your agent us
 - **MCP server reference & HTTP API:** [mcp-server/README.md](./mcp-server/README.md)
 - **npm:** [`levea-mcp-server`](https://www.npmjs.com/package/levea-mcp-server)
 - **MCP Registry:** [`io.github.brajendrak00068/levea-mcp-server`](https://registry.modelcontextprotocol.io/v0/servers?search=levea-mcp-server)
-- **ClawHub:** [plugin](https://clawhub.ai/plugins/openclaw-ai-video-editor) · [skill](https://clawhub.ai/brajendrak00068/skills/levea-ai-video-editor)
+- **ClawHub:** [plugin](https://clawhub.ai/brajendrak00068/plugins/openclaw-ai-video-editor) · [skill](https://clawhub.ai/brajendrak00068/skills/levea-ai-video-editor)
 - **Other packages in this repo:** [`claude-plugin/`](./claude-plugin) · [`chatgpt-plugin/`](./chatgpt-plugin) · [`chatgpt/`](./chatgpt) (Custom GPT OpenAPI) · [`.cursor-plugin/`](./.cursor-plugin) · [`gemini-extension.json`](./gemini-extension.json) · [`hermes-plugin/`](./hermes-plugin) · [`hermes-levea/`](./hermes-levea)
 
 **Privacy:** edits send your prompt, source links and project ids to the Levea API ([privacy](https://www.livecore.ai/privacy) · [terms](https://www.livecore.ai/terms)). The local stdio MCP server also sends a tiny anonymous usage ping (event name, client version, whether a key is set). Turn it off with `LEVEA_TELEMETRY=off`.
