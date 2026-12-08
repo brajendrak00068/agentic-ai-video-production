@@ -1,6 +1,6 @@
 # Composio & Arcade AI Toolkit Broker Submission Kit — Levea AI Video Editor
 
-Everything needed to register **Levea AI Video Editor** in **Composio** (`https://dashboard.composio.dev`) and **Arcade AI** (`https://arcade.dev`), which power the dynamic **Browse Apps** catalog inside CopilotKit OpenBot, OpenDuet, OpenDots, OpenFuse, Suparagent, and OpenMausBot.
+Everything needed to register **Levea AI Video Editor** in **Composio** (`https://dashboard.composio.dev`) and **Arcade AI** (`https://cloud.arcade.dev`, which also acquired **Smithery** `smithery.ai` and powers deployed remote MCP servers there), powering the dynamic **Browse Apps** catalog inside CopilotKit OpenBot, OpenDuet, OpenDots, OpenFuse, Suparagent, OpenMausBot, and Smithery.
 
 ---
 

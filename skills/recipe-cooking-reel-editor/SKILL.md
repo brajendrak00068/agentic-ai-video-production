@@ -1,7 +1,7 @@
 ---
 name: recipe-cooking-reel-editor
 description: "Edit cooking, recipe, food, and restaurant reels (美食 / 菜谱短视频) with overhead working-hands & dish reframing (ActionFraming demo mode), finished-dish visual hooks, step_indicator & checklist callouts, sizzle/pour audio preservation, warm food-pop grading, and word-synced captions."
-version: 1.0.3
+version: 1.0.4
 author: levea_ai
 license: MIT
 ---
@@ -12,13 +12,16 @@ Turn overhead kitchen footage, pours, sizzles, and finished-dish shots into a 30
 
 ## Setup
 
-This skill calls the Levea (livecore.ai) editing service, which requires a Levea account and API key.
+This skill calls the Levea (`livecore.ai`) cloud GPU video editing service. Pick the connection that matches your host:
 
-1. Sign up and generate an API key at https://livecore.ai/?openclaw=1&utm_source=clawhub&utm_medium=skill&utm_campaign=recipe-cooking-reel-editor
-2. Provide the key to the tool you use:
-   - OpenClaw plugin `openclaw-ai-video-editor` (ClawHub): set `apiKey` in the plugin config.
-   - MCP server `levea-mcp-server` (npm): set `LEVEA_API_KEY` in the MCP server config. `LEVEA_API_URL` is optional and defaults to `https://api.livecore.ai`.
-3. Describe the edit you want in plain language; the tool returns a project ID and, after export, an MP4 URL.
+- **Option A — Hosted MCP with OAuth 2.1 (Claude Code, Claude.ai, ChatGPT, Cursor, Windsurf, Cline, Grok Bot — no API key needed):**
+  - Connect to `https://api.livecore.ai/api/v1/misc/mcp` (Streamable HTTP, OAuth 2.1 + PKCE).
+  - In Claude Code: `claude mcp add --transport http levea https://api.livecore.ai/api/v1/misc/mcp`, then run `/mcp` to sign in with your browser.
+- **Option B — OpenClaw Plugin or Local stdio MCP (`LEVEA_API_KEY`):**
+  1. Install the tool plugin if not already installed: `openclaw plugins install clawhub:openclaw-ai-video-editor` (OpenClaw) or `npx -y levea-mcp-server` (local stdio MCP).
+  2. Sign up and generate a free API key at https://livecore.ai/?openclaw=1&utm_source=clawhub&utm_medium=skill&utm_campaign=recipe-cooking-reel-editor
+  3. Provide the key: set `apiKey` in the OpenClaw plugin config, or set `LEVEA_API_KEY` in the MCP server config (`LEVEA_API_URL` is optional and defaults to `https://api.livecore.ai`; set `LEVEA_ENABLE_AUTONOMOUS=1` on the local stdio server to also list `autonomous_edit`).
+  4. Describe the edit you want in plain language; the tool returns a project ID and, after export, an MP4 URL.
 
 ## When to use
 
