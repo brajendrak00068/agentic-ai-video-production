@@ -1,17 +1,28 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "levea-ai-video-editor",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Prompt-first AI video editor: describe the edit and get a finished MP4.",
   "author": {
-    "name": "Levea",
+    "name": "levea_ai",
     "email": "brajendra@livecore.ai",
     "url": "https://www.livecore.ai"
   },
   "homepage": "https://www.livecore.ai",
   "repository": "https://github.com/brajendrak00068/agentic-ai-video-production",
   "license": "MIT",
-  "keywords": ["video", "video-editor", "ai-video-editor", "video-editing", "captions", "subtitles", "shorts", "reels", "tiktok", "podcast"],
+  "keywords": [
+    "video",
+    "video-editor",
+    "ai-video-editor",
+    "video-editing",
+    "captions",
+    "subtitles",
+    "shorts",
+    "reels",
+    "tiktok",
+    "podcast"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
@@ -20,7 +31,12 @@
         "longDescription": "Levea turns a plain-language brief into a finished video. Ask for viral clips from a long video, word-by-word animated captions, a 9:16 vertical reframe that follows the speaker, silence removal, B-roll, AI voiceover or music, and an export for TikTok, Reels or YouTube Shorts. ChatGPT plans the edit with Levea's editing tools; Levea runs each step exactly as asked, renders frames to check it, and exports the MP4. You sign in with your Levea account; Levea only accesses the projects, assets, brand kits and caption templates in that account, and edits use your plan's render credits.",
         "developerName": "Levea",
         "category": "Productivity",
-        "capabilities": ["Edit videos", "Generate captions", "Export MP4", "Manage projects and assets"],
+        "capabilities": [
+          "Edit videos",
+          "Generate captions",
+          "Export MP4",
+          "Manage projects and assets"
+        ],
         "websiteURL": "https://www.livecore.ai",
         "supportURL": "https://github.com/brajendrak00068/agentic-ai-video-production/issues",
         "privacyPolicyURL": "https://www.livecore.ai/privacy",

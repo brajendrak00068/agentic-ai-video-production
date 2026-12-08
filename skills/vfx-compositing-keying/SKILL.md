@@ -1,8 +1,8 @@
 ---
 name: vfx-compositing-keying
 description: "Composite video layers with green screen chroma key (Keylight spill suppression, Matte Choker & Light Wrap), AI background removal without green screen, rotoscoping, optical-flow pixel_motion slow-mo, AE distort & fractal noise, color grading, .cube 3D LUTs, depth bokeh camera lens blur, glow, Bezier masks, 368 GPU VFX, and 10-bit HEVC / ProRes 4444 alpha export."
-version: 1.0.6
-author: brajendrak00068
+version: 1.0.7
+author: levea_ai
 license: MIT
 ---
 

@@ -1,8 +1,8 @@
 ---
 name: after-effects-motion-graphics
 description: "Create After Effects-style motion graphics: title cards, lower thirds, kinetic typography, 3D extruded bevelled titles, 3D null parenting rigs, 3D scene lights & camera DOF, shape layers with Trim Paths, Repeaters & Merge Paths, C1/roving/hold/loop Bezier motion paths, stacked text animators, and 180° shutter motion blur."
-version: 1.0.5
-author: brajendrak00068
+version: 1.0.6
+author: levea_ai
 license: MIT
 ---
 

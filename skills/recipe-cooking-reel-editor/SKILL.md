@@ -1,8 +1,8 @@
 ---
 name: recipe-cooking-reel-editor
 description: "Edit cooking, recipe, food, and restaurant reels (美食 / 菜谱短视频) with overhead working-hands & dish reframing (ActionFraming demo mode), finished-dish visual hooks, step_indicator & checklist callouts, sizzle/pour audio preservation, warm food-pop grading, and word-synced captions."
-version: 1.0.2
-author: brajendrak00068
+version: 1.0.3
+author: levea_ai
 license: MIT
 ---
 

@@ -1,8 +1,8 @@
 ---
 name: motion-tracking-stabilization
 description: "Stabilize shaky video (non-destructive stabilizer (smoothed camera path, border-hiding zoom, rolling-shutter correction)), solve 3D camera tracker anchors, track 2D regions/points with rotation and scale, and attach graphics or props to moving hands and objects."
-version: 1.0.5
-author: brajendrak00068
+version: 1.0.6
+author: levea_ai
 license: MIT
 ---
 

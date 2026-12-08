@@ -2,7 +2,7 @@
 name: levea-video-editing
 description: "AI video editor and autonomous editing agent for TikTok, Reels, YouTube Shorts, and podcasts (levea_video_edit + 190+ canonical actions). Use when the user wants to edit a video, cut silences, add 200+ animated captions or subtitles, reframe 16:9 to 9:16 vertical, insert B-roll, motion graphics, VFX, color grading, voiceover, or export MP4."
 version: 1.0.3
-author: brajendrak00068
+author: levea_ai
 license: MIT
 ---
 
