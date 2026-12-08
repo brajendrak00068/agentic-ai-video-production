@@ -1,8 +1,8 @@
 ---
 name: silence-removal-audio-cleanup
 description: "Remove silences, dead air, pauses, and filler words (um, uh) on word boundaries, clean audio noise, generate AI voiceovers and TTS, add background music and sound effects (SFX), and auto-duck music under speech (-18 LUFS)."
-version: 1.0.10
-author: brajendrak00068
+version: 1.0.11
+author: levea_ai
 license: MIT
 ---
 

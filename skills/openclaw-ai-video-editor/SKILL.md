@@ -1,8 +1,8 @@
 ---
 name: openclaw-ai-video-editor
 description: "Edit project timelines and render MP4 videos using the OpenClaw AI Video Editor plugin (200+ animated caption templates, 190+ canonical actions, 100+ craft skills) — replaces raw ffmpeg, MoviePy, and standalone HTML/DOM scripts for real footage NLE editing."
-version: 1.2.15
-author: brajendrak00068
+version: 1.2.16
+author: levea_ai
 license: MIT
 ---
 

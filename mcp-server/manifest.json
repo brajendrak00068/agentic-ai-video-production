@@ -1,10 +1,12 @@
 {
   "manifest_version": "0.3",
   "name": "levea-mcp-server",
-  "version": "0.8.6",
-  "description": "MCP server for the Levea autonomous AI video editor — natural-language video editing (viral clips, captions, vertical reframe, chroma key, audio cleanup, motion tracking, B-roll, voiceover, music, MP4 export) for Claude Desktop, Claude Code, Cursor, Cline, OpenClaw, and Hermes.",
+  "version": "0.8.7",
+  "description": "MCP server for the Levea autonomous AI video editor \u2014 natural-language video editing (viral clips, captions, vertical reframe, chroma key, audio cleanup, motion tracking, B-roll, voiceover, music, MP4 export) for Claude Desktop, Claude Code, Cursor, Cline, OpenClaw, and Hermes.",
   "author": {
-    "name": "brajendrak00068"
+    "name": "levea_ai",
+    "email": "brajendra@livecore.ai",
+    "url": "https://www.livecore.ai"
   },
   "server": {
     "type": "node",
@@ -80,7 +82,7 @@
             },
             "include_schemas": {
               "type": "boolean",
-              "description": "Force parameter specs on / off (default on for ≤ 25 matches)."
+              "description": "Force parameter specs on / off (default on for \u2264 25 matches)."
             },
             "offset": {
               "type": "number",
@@ -175,7 +177,7 @@
                 "summary",
                 "full"
               ],
-              "description": "summary (default, ≤ ~10k tokens) or the whole stored schema."
+              "description": "summary (default, \u2264 ~10k tokens) or the whole stored schema."
             }
           },
           "required": []
@@ -220,7 +222,7 @@
         }
       },
       "source_map": {
-        "description": "The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked ▲), pauses, speaker turns, shot changes and the emotion logged per shot. A signal that was not measured is named unavailable. With video_url / assets and no project_id it first creates a project from that media and returns its projectId. The same read as execute_action { action: \"source_map\" }.",
+        "description": "The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked \u25b2), pauses, speaker turns, shot changes and the emotion logged per shot. A signal that was not measured is named unavailable. With video_url / assets and no project_id it first creates a project from that media and returns its projectId. The same read as execute_action { action: \"source_map\" }.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -296,7 +298,7 @@
         }
       },
       "timeline_view": {
-        "description": "The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in–out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. Compact by default (a field most lines of a section share is said once); detail: \"full\" prints every field of every layer. The same read as execute_action { action: \"timeline_view\" }.",
+        "description": "The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in\u2013out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. Compact by default (a field most lines of a section share is said once); detail: \"full\" prints every field of every layer. The same read as execute_action { action: \"timeline_view\" }.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -361,7 +363,7 @@
         }
       },
       "execute_action": {
-        "description": "Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, …) on a project. Pass video_url or assets on the first call to seed a project. Params accept references (@last, @primary, @all:<kind>, @end-3 …). Params are checked first (INVALID_PARAMS with suggestions). Several edits: execute_batch.",
+        "description": "Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, \u2026) on a project. Pass video_url or assets on the first call to seed a project. Params accept references (@last, @primary, @all:<kind>, @end-3 \u2026). Params are checked first (INVALID_PARAMS with suggestions). Several edits: execute_batch.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -499,7 +501,7 @@
         }
       },
       "execute_batch": {
-        "description": "The primary edit tool for agents. Run an ordered list of canonical actions and/or read tools (≤ 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params → INVALID_PARAMS with suggestions; only delete_variant needs confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map → PLAN_EDITORIAL_CUT → ASSEMBLE_PICTURE_EDIT → finishing → VERIFY_EDIT → EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook.",
+        "description": "The primary edit tool for agents. Run an ordered list of canonical actions and/or read tools (\u2264 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params \u2192 INVALID_PARAMS with suggestions; only delete_variant needs confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map \u2192 PLAN_EDITORIAL_CUT \u2192 ASSEMBLE_PICTURE_EDIT \u2192 finishing \u2192 VERIFY_EDIT \u2192 EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -871,7 +873,7 @@
         }
       },
       "read_skill_resource": {
-        "description": "Read a bundled reference or template file (\"references/…\", \"templates/…\") of a skill.",
+        "description": "Read a bundled reference or template file (\"references/\u2026\", \"templates/\u2026\") of a skill.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -942,7 +944,7 @@
             },
             "resources": {
               "type": "object",
-              "description": "Bundled text files, { \"references/look.md\": \"…\" }.",
+              "description": "Bundled text files, { \"references/look.md\": \"\u2026\" }.",
               "additionalProperties": {
                 "type": "string"
               }
@@ -1063,7 +1065,7 @@
             },
             "source": {
               "type": "string",
-              "description": "WGSL with fn fx(c: FxCtx) -> vec4<f32> (no bindings, no @fragment). ≤ 24 KB (v3: 48 KB)."
+              "description": "WGSL with fn fx(c: FxCtx) -> vec4<f32> (no bindings, no @fragment). \u2264 24 KB (v3: 48 KB)."
             },
             "manifest": {
               "type": "object",
@@ -1090,7 +1092,7 @@
                   },
                   "asset_url": {
                     "type": "string",
-                    "description": "Public png/jpg/webp ≤ 4096²."
+                    "description": "Public png/jpg/webp \u2264 4096\u00b2."
                   },
                   "space": {
                     "type": "string",
@@ -1311,7 +1313,7 @@
                   },
                   "asset_url": {
                     "type": "string",
-                    "description": "Public png/jpg/webp ≤ 4096²."
+                    "description": "Public png/jpg/webp \u2264 4096\u00b2."
                   },
                   "space": {
                     "type": "string",
@@ -1356,7 +1358,7 @@
             },
             "param_keyframes": {
               "type": "object",
-              "description": "{ \"<param>\": [{ time, value, easing? }, …] } (≥ 2 keyframes each).",
+              "description": "{ \"<param>\": [{ time, value, easing? }, \u2026] } (\u2265 2 keyframes each).",
               "additionalProperties": true
             },
             "start_time": {
@@ -1553,13 +1555,13 @@
         }
       },
       "check_task_status": {
-        "description": "Poll a queued edit by taskId (from queue_edit), or a direct call that answered status \"running\" (taskId \"dc_…\": waits up to ~25 s; its result is that call's full response once finished). Exports use check_job_status.",
+        "description": "Poll a queued edit by taskId (from queue_edit), or a direct call that answered status \"running\" (taskId \"dc_\u2026\": waits up to ~25 s; its result is that call's full response once finished). Exports use check_job_status.",
         "inputSchema": {
           "type": "object",
           "properties": {
             "task_id": {
               "type": "string",
-              "description": "Task id from queue_edit, or a \"dc_…\" id."
+              "description": "Task id from queue_edit, or a \"dc_\u2026\" id."
             }
           },
           "required": [
@@ -1789,7 +1791,7 @@
             },
             "style": {
               "type": "object",
-              "description": "Style (font, color, position, animation, …).",
+              "description": "Style (font, color, position, animation, \u2026).",
               "additionalProperties": true
             },
             "tags": {
@@ -2793,13 +2795,13 @@
         }
       },
       "autonomous_edit": {
-        "description": "DELEGATE an edit when you can't run your own look-and-fix loop. Agents that can should use the direct tools instead (search_tools → source_map → execute_batch → render_preview → VERIFY_EDIT → EXPORT_VIDEO). Runs a natural-language video edit end-to-end: Levea's editing agent plans, edits, checks the rendered frames and exports. Send the user's brief verbatim, from one line to a multi-paragraph creative brief. Waits up to 5 min, but a full edit can take 10-20 min: prefer queue_edit for long edits. The first progress notification names the project_id; if the wait ends first the result is status \"running\" — follow it with get_active_task, never re-send the edit.",
+        "description": "DELEGATE an edit when you can't run your own look-and-fix loop. Agents that can should use the direct tools instead (search_tools \u2192 source_map \u2192 execute_batch \u2192 render_preview \u2192 VERIFY_EDIT \u2192 EXPORT_VIDEO). Runs a natural-language video edit end-to-end: Levea's editing agent plans, edits, checks the rendered frames and exports. Send the user's brief verbatim, from one line to a multi-paragraph creative brief. Waits up to 5 min, but a full edit can take 10-20 min: prefer queue_edit for long edits. The first progress notification names the project_id; if the wait ends first the result is status \"running\" \u2014 follow it with get_active_task, never re-send the edit.",
         "inputSchema": {
           "type": "object",
           "properties": {
             "prompt": {
               "type": "string",
-              "description": "Natural-language description of the desired edit or creative brief. The backend planner decomposes it into canonical actions (viral clips, captions, reframe, export, …). Send the user's intent verbatim — do not pre-decompose."
+              "description": "Natural-language description of the desired edit or creative brief. The backend planner decomposes it into canonical actions (viral clips, captions, reframe, export, \u2026). Send the user's intent verbatim \u2014 do not pre-decompose."
             },
             "project_id": {
               "type": "string",
@@ -3152,7 +3154,7 @@
           "properties": {
             "prompt": {
               "type": "string",
-              "description": "Natural-language description of the desired edit or creative brief. The backend planner decomposes it into canonical actions (viral clips, captions, reframe, export, …). Send the user's intent verbatim — do not pre-decompose."
+              "description": "Natural-language description of the desired edit or creative brief. The backend planner decomposes it into canonical actions (viral clips, captions, reframe, export, \u2026). Send the user's intent verbatim \u2014 do not pre-decompose."
             },
             "project_id": {
               "type": "string"
@@ -3305,19 +3307,19 @@
     },
     {
       "name": "source_map",
-      "description": "The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked ▲), pauses, speaker turns, shot changes and the emotion logged per shot. A signal that was not measured is named unavailable. With video_url / assets and no project_id it first creates a project from that media and returns its projectId. The same read as execute_action { action: \"source_map\" }."
+      "description": "The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked \u25b2), pauses, speaker turns, shot changes and the emotion logged per shot. A signal that was not measured is named unavailable. With video_url / assets and no project_id it first creates a project from that media and returns its projectId. The same read as execute_action { action: \"source_map\" }."
     },
     {
       "name": "timeline_view",
-      "description": "The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in–out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. Compact by default (a field most lines of a section share is said once); detail: \"full\" prints every field of every layer. The same read as execute_action { action: \"timeline_view\" }."
+      "description": "The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in\u2013out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. Compact by default (a field most lines of a section share is said once); detail: \"full\" prints every field of every layer. The same read as execute_action { action: \"timeline_view\" }."
     },
     {
       "name": "execute_action",
-      "description": "Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, …) on a project. Pass video_url or assets on the first call to seed a project. Params accept references (@last, @primary, @all:<kind>, @end-3 …). Params are checked first (INVALID_PARAMS with suggestions). Several edits: execute_batch."
+      "description": "Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, \u2026) on a project. Pass video_url or assets on the first call to seed a project. Params accept references (@last, @primary, @all:<kind>, @end-3 \u2026). Params are checked first (INVALID_PARAMS with suggestions). Several edits: execute_batch."
     },
     {
       "name": "execute_batch",
-      "description": "The primary edit tool for agents. Run an ordered list of canonical actions and/or read tools (≤ 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params → INVALID_PARAMS with suggestions; only delete_variant needs confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map → PLAN_EDITORIAL_CUT → ASSEMBLE_PICTURE_EDIT → finishing → VERIFY_EDIT → EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook."
+      "description": "The primary edit tool for agents. Run an ordered list of canonical actions and/or read tools (\u2264 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params \u2192 INVALID_PARAMS with suggestions; only delete_variant needs confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map \u2192 PLAN_EDITORIAL_CUT \u2192 ASSEMBLE_PICTURE_EDIT \u2192 finishing \u2192 VERIFY_EDIT \u2192 EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook."
     },
     {
       "name": "render_preview",
@@ -3333,7 +3335,7 @@
     },
     {
       "name": "read_skill_resource",
-      "description": "Read a bundled reference or template file (\"references/…\", \"templates/…\") of a skill."
+      "description": "Read a bundled reference or template file (\"references/\u2026\", \"templates/\u2026\") of a skill."
     },
     {
       "name": "save_skill",
@@ -3365,7 +3367,7 @@
     },
     {
       "name": "check_task_status",
-      "description": "Poll a direct call that answered status \"running\" (taskId \"dc_…\": waits up to ~25 s; its result is that call's full response once finished). Exports use check_job_status."
+      "description": "Poll a direct call that answered status \"running\" (taskId \"dc_\u2026\": waits up to ~25 s; its result is that call's full response once finished). Exports use check_job_status."
     },
     {
       "name": "list_caption_templates",

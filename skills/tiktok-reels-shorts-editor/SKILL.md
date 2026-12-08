@@ -1,8 +1,8 @@
 ---
 name: tiktok-reels-shorts-editor
 description: "Edit and reframe 16:9 videos into 9:16 vertical short-form videos for TikTok, Instagram Reels, and YouTube Shorts (短视频 / 视频剪辑) across all reel genres (talking head, cooking/overhead hands, dancing/full-body performance, wedding ceremonies, sports play, pets/animals, screen/product demos) with 6-mode computer-vision subject reframing, 21 editorial title templates, and 219 animated captions."
-version: 1.1.2
-author: brajendrak00068
+version: 1.1.3
+author: levea_ai
 license: MIT
 ---
 

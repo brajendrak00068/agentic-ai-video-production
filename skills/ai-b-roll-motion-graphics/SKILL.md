@@ -1,8 +1,8 @@
 ---
 name: ai-b-roll-motion-graphics
 description: "Insert AI B-roll cutaways, explainer video visuals, product demo callouts, documentary archive montages, data charts, lower thirds, and title cards onto video timelines."
-version: 1.0.10
-author: brajendrak00068
+version: 1.0.11
+author: levea_ai
 license: MIT
 ---
 

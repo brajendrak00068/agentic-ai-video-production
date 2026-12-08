@@ -1,8 +1,8 @@
 ---
 name: wedding-highlight-reel-editor
 description: "Edit wedding highlights, ceremony vows, and 9:16 vertical wedding teasers (婚礼视频剪辑) with couple two-shot & single-speaker lock reframing (force_single_speaker), chronological vows/kiss continuity, reaction-first intercutting, frameless luxury wedding typography, Kodak 2383 golden-hour grading, and restrained dissolve grammar."
-version: 1.0.2
-author: brajendrak00068
+version: 1.0.3
+author: levea_ai
 license: MIT
 ---
 
