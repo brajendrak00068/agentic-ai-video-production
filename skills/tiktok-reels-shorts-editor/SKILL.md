@@ -1,6 +1,6 @@
 ---
 name: tiktok-reels-shorts-editor
-description: "Edit and reframe 16:9 videos into 9:16 vertical short-form videos for TikTok, Instagram Reels, and YouTube Shorts (短视频 / 视频剪辑) across all reel genres (talking head, cooking/overhead hands, dancing/full-body performance, wedding ceremonies, sports play, pets/animals, screen/product demos) with 6-mode computer-vision subject reframing, 21 editorial title templates, and 219 animated captions."
+description: "Edit and reframe 16:9 videos into 9:16 vertical short-form videos for TikTok, Instagram Reels, and YouTube Shorts (短视频 / 视频剪辑) across all reel genres (talking head, cooking/overhead hands, dancing/full-body performance, wedding ceremonies, sports play, pets/animals, screen/product demos) with 6-mode computer-vision subject reframing, 21 editorial title templates, and animated captions."
 version: 1.1.4
 author: levea_ai
 license: MIT
@@ -8,7 +8,7 @@ license: MIT
 
 # Vertical Short-Form Video Editor (All Reel Genres & 6-Mode Subject Reframing)
 
-Reframe horizontal 16:9 footage into 9:16 vertical short-form videos with per-shot computer-vision subject classification (`talking_person`, `demo`, `performer`, `wedding`, `play`, `animal`), burned-in text protection, 21 editorial title templates, and 219 word-synced captions.
+Reframe horizontal 16:9 footage into 9:16 vertical short-form videos with per-shot computer-vision subject classification (`talking_person`, `demo`, `performer`, `wedding`, `play`, `animal`), burned-in text protection, 21 editorial title templates, and word-synced captions.
 
 ## Setup
 
@@ -44,6 +44,11 @@ Every sub-shot (split at cut boundaries) is analyzed in its own played source wi
 | **Burned-In Source Text / Slides / UI** | `text_safe` | Detects burned-in subtitles, scoreboards, or slides on every shot and shifts the 9:16 crop so text lines are either 100% inside the 9:16 frame or cleanly outside — never sliced mid-word. | Automatic on all `VERTICAL_REFRAME` crop modes. |
 
 ## Tool interface
+
+<!-- surface:start name=skill-surface -->
+**On the Levea MCP server** (`https://api.livecore.ai/api/v1/misc/mcp`, or `npx -y levea-mcp-server`): your agent plans the edit and the direct tools run it — `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`, with `get_action_schema` for exact params and `search_skills` / `load_skill` for craft playbooks.
+`levea-mcp-server` 0.8.8 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`) and is not offered on the hosted endpoint.
+<!-- surface:end -->
 
 Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_skills` / `load_skill` + `execute_action` / `execute_batch` for direct canonical control (the MCP server's default). On the MCP server, `autonomous_edit` is listed only when its environment sets `LEVEA_ENABLE_AUTONOMOUS=1`.
 

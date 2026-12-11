@@ -1,0 +1,121 @@
+{
+  "name": "queue_edit",
+  "title": "Queue video edit",
+  "description": "Delegate a long edit like autonomous_edit (when you can't run your own look-and-fix loop): queues an autonomous edit and returns a taskId at once, so no client timeout applies. Same fields as autonomous_edit (documented there) plus platforms / autoExport. Poll check_task_status { task_id } or get_active_task { project_id }.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "Natural-language description of the desired edit or creative brief. The backend planner decomposes it into canonical actions (viral clips, captions, reframe, export, …). Send the user's intent verbatim — do not pre-decompose."
+      },
+      "project_id": {
+        "type": "string"
+      },
+      "video_url": {
+        "type": "string"
+      },
+      "assets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Publicly accessible HTTP/HTTPS URL to the video, image, or audio asset."
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "video",
+                "audio",
+                "image"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "mimeType": {
+              "type": "string"
+            },
+            "duration": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "scene": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "captionTemplatePreset": {
+        "type": "string"
+      },
+      "captionTemplateMode": {
+        "type": "string",
+        "enum": [
+          "add",
+          "recreate",
+          "style",
+          "translate",
+          "clear",
+          "remove_fillers"
+        ]
+      },
+      "platforms": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Optional export platforms for the queued edit."
+      },
+      "autoExport": {
+        "type": "boolean",
+        "description": "Automatically export after the queued edit."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "download_url": {
+              "type": "string"
+            },
+            "file_id": {
+              "type": "string"
+            },
+            "mime_type": {
+              "type": "string"
+            },
+            "file_name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "download_url",
+            "file_id"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Video / audio / image files the user attached in this chat (ChatGPT fills this in). They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. Use this instead of asset_upload_url when the user uploaded the file to the chat."
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "annotations": {
+    "title": "Queue video edit",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "openai/fileParams": [
+      "files"
+    ]
+  }
+}

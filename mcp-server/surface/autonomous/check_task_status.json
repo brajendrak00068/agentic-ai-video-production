@@ -1,0 +1,22 @@
+{
+  "name": "check_task_status",
+  "title": "Check task status",
+  "description": "Poll a queued edit by taskId (from queue_edit), or a direct call that answered status \"running\" (taskId \"dc_…\": waits up to ~25 s; its result is that call's full response once finished). Exports use check_job_status.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "type": "string",
+        "description": "Task id from queue_edit, or a \"dc_…\" id."
+      }
+    },
+    "required": [
+      "task_id"
+    ]
+  },
+  "annotations": {
+    "title": "Check task status",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

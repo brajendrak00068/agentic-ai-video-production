@@ -1,0 +1,143 @@
+{
+  "name": "autonomous_edit_streaming",
+  "title": "Edit video (live progress)",
+  "description": "Delegate like autonomous_edit (when you can't run your own look-and-fix loop), with live progress: same parameters (documented on autonomous_edit), per-step MCP progress notifications, waits up to 30 min. Returns the final result.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string"
+      },
+      "project_id": {
+        "type": "string"
+      },
+      "video_url": {
+        "type": "string"
+      },
+      "assets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Publicly accessible HTTP/HTTPS URL to the video, image, or audio asset."
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "video",
+                "audio",
+                "image"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "mimeType": {
+              "type": "string"
+            },
+            "duration": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "scene": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "captionTemplatePreset": {
+        "type": "string"
+      },
+      "captionTemplateMode": {
+        "type": "string",
+        "enum": [
+          "add",
+          "recreate",
+          "style",
+          "translate",
+          "clear",
+          "remove_fillers"
+        ]
+      },
+      "workingMemory": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "attachedImages": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "style_reference_url": {
+        "type": "string"
+      },
+      "skills": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "flaggedIssues": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "brandId": {
+        "type": "string"
+      },
+      "projectBrandId": {
+        "type": "string"
+      },
+      "core_only": {
+        "type": "boolean"
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "download_url": {
+              "type": "string"
+            },
+            "file_id": {
+              "type": "string"
+            },
+            "mime_type": {
+              "type": "string"
+            },
+            "file_name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "download_url",
+            "file_id"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Video / audio / image files the user attached in this chat (ChatGPT fills this in). They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. Use this instead of asset_upload_url when the user uploaded the file to the chat."
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "annotations": {
+    "title": "Edit video (live progress)",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "openai/fileParams": [
+      "files"
+    ]
+  }
+}

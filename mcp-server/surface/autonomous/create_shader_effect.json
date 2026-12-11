@@ -1,0 +1,102 @@
+{
+  "name": "create_shader_effect",
+  "title": "Create shader effect",
+  "description": "Save a reusable ShaderFX effect: WGSL defining fn fx(c: FxCtx) -> vec4<f32> (straight rgba). Validated before saving; errors come back as [{ line, column, message }] in your source lines. Returns effect_id and the param table. FxCtx, helpers, manifest and v3 (textures, feedback, passes, data, particles) with examples: load_skill shaderfx-effects.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Effect name."
+      },
+      "source": {
+        "type": "string",
+        "description": "WGSL with fn fx(c: FxCtx) -> vec4<f32> (no bindings, no @fragment). ≤ 24 KB (v3: 48 KB)."
+      },
+      "manifest": {
+        "type": "object",
+        "description": "{ kind: \"filter\"|\"transition\"|\"generator\", output: \"add\"|\"normal\"|\"replace\", params: [{ name, type: float|vec2|vec3|color|bool, min?, max?, default }] }; v3 adds passes / textures / feedback / geometry. Leave abi out.",
+        "additionalProperties": true
+      },
+      "description": {
+        "type": "string",
+        "description": "One-line description."
+      },
+      "textures": {
+        "type": "array",
+        "description": "[v3] Up to 4 named textures; read with tex_<name>(uv).",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "[a-z][a-z0-9_]{0,23}"
+            },
+            "layer_id": {
+              "type": "string",
+              "description": "Layer rendered alone as the texture."
+            },
+            "asset_url": {
+              "type": "string",
+              "description": "Public png/jpg/webp ≤ 4096²."
+            },
+            "space": {
+              "type": "string",
+              "enum": [
+                "canvas",
+                "image"
+              ]
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      },
+      "feedback": {
+        "type": "object",
+        "description": "[v3] { enabled, warmup_sec?, clear? }: prev(uv) reads the previous output frame.",
+        "additionalProperties": true
+      },
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "[v3] Up to 16384 floats for data(i)."
+      },
+      "data_url": {
+        "type": "string",
+        "description": "[v3] URL of a JSON array or CSV, resolved to floats at apply time."
+      },
+      "geometry": {
+        "type": "object",
+        "description": "[v3] { mode: \"quads\"|\"points\", count }: instanced particles drawn by fn instance(i, c).",
+        "additionalProperties": true
+      },
+      "is_public": {
+        "type": "boolean",
+        "description": "Share publicly (default false)."
+      },
+      "overwrite": {
+        "type": "boolean",
+        "description": "Replace your effect with the same name."
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Optional project context."
+      }
+    },
+    "required": [
+      "name",
+      "source",
+      "manifest"
+    ]
+  },
+  "annotations": {
+    "title": "Create shader effect",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  }
+}

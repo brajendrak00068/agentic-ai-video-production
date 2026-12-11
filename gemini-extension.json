@@ -1,7 +1,7 @@
 {
   "name": "levea-ai-video-editor",
-  "version": "0.7.1",
-  "description": "Prompt-first autonomous AI video editor: viral clips, captions, 9:16 reframe, chroma key, B-roll, voiceover, music and MP4 export.",
+  "version": "0.8.8",
+  "description": "AI video editor your agent drives over MCP: it plans the edit, Levea runs each action (viral clips, captions, 9:16 reframe, chroma key, B-roll, voiceover, music), shows preview frames and exports MP4.",
   "mcpServers": {
     "levea": {
       "httpUrl": "https://api.livecore.ai/api/v1/misc/mcp",

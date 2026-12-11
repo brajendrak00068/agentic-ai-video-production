@@ -1,0 +1,140 @@
+{
+  "name": "execute_batch",
+  "title": "Execute canonical action batch",
+  "description": "The primary edit tool for agents. Run an ordered list of canonical actions and/or read tools (≤ 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params → INVALID_PARAMS with suggestions; only delete_variant needs confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map → PLAN_EDITORIAL_CUT → ASSEMBLE_PICTURE_EDIT → finishing → VERIFY_EDIT → EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "actions": {
+        "type": "array",
+        "description": "Ordered { action, params } steps.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "action"
+          ]
+        }
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Project to edit; reuse the id the first call returned."
+      },
+      "video_url": {
+        "type": "string",
+        "description": "Source video URL to seed a new project (first call only)."
+      },
+      "assets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "description": "Media assets to seed a new project (first call only)."
+      },
+      "new_project": {
+        "type": "boolean",
+        "description": "With video_url / assets and no project_id: always create a new project, even if this source is already being edited in one (otherwise refused with SEED_DUPLICATE_PROJECT)."
+      },
+      "variant": {
+        "type": "string",
+        "description": "Edit / read a variant (fork_variant id or label) of project_id instead of its main scene."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "download_url": {
+              "type": "string"
+            },
+            "file_id": {
+              "type": "string"
+            },
+            "mime_type": {
+              "type": "string"
+            },
+            "file_name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "download_url",
+            "file_id"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Video / audio / image files the user attached in this chat (ChatGPT fills this in). They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. Use this instead of asset_upload_url when the user uploaded the file to the chat."
+      },
+      "scene": {
+        "type": "object",
+        "description": "Inline scene (advanced; the server keeps the project scene).",
+        "additionalProperties": true
+      },
+      "include_scene": {
+        "type": "boolean",
+        "description": "Return the full scene JSON (large)."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Your id for this logical call: a resend returns the first answer instead of applying twice."
+      },
+      "rerun": {
+        "type": "boolean",
+        "description": "Run an identical call again on purpose."
+      },
+      "dry_run": {
+        "type": "boolean",
+        "description": "Only check params (fast); nothing runs."
+      },
+      "allow_unknown_params": {
+        "type": "boolean",
+        "description": "Run despite params an action does not take (they are ignored and listed)."
+      },
+      "reconcile": {
+        "type": "boolean",
+        "description": "Default true: after a change, a structural finishing pass (safe-zone repair, timeline reconcile, layout de-stacking) runs; the response lists each run in finishingApplied and what it changed in structuralChanges. false: the pass does not run (finishingSkipped)."
+      },
+      "allow_partial": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "string",
+            "enum": [
+              "until_failure"
+            ]
+          }
+        ],
+        "description": "false (default): the first failed step stops the batch and nothing is saved (failureCode BATCH_STEP_FAILED, failedStepIndex). true: every step runs and the ones that succeeded are saved; the response then has success: false, partial: true and failedSteps. \"until_failure\": the steps before the first failure are saved and the rest are not run."
+      },
+      "confirm_destructive": {
+        "type": "boolean",
+        "description": "Needed (true) only by delete_variant, whose history cannot be brought back. Deletes, clears and ripple edits run without it: every call is saved as a new version (UNDO / restore_version / revert_steps)."
+      }
+    },
+    "required": [
+      "actions"
+    ]
+  },
+  "annotations": {
+    "title": "Execute canonical action batch",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "openai/fileParams": [
+      "files"
+    ]
+  }
+}

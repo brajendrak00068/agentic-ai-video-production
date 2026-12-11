@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "levea-ai-video-editor",
-  "version": "0.7.3",
-  "description": "Prompt-first AI video editor: describe the edit and get a finished MP4.",
+  "version": "0.8.8",
+  "description": "AI video editor ChatGPT drives: it plans the edit, Levea runs each step, checks rendered frames and exports the MP4.",
   "author": {
     "name": "levea_ai",
     "email": "brajendra@livecore.ai",
@@ -27,7 +27,7 @@
     "com.openai": {
       "interface": {
         "displayName": "Levea AI Video Editor",
-        "shortDescription": "Edit videos from a prompt",
+        "shortDescription": "Edit videos with ChatGPT",
         "longDescription": "Levea turns a plain-language brief into a finished video. Ask for viral clips from a long video, word-by-word animated captions, a 9:16 vertical reframe that follows the speaker, silence removal, B-roll, AI voiceover or music, and an export for TikTok, Reels or YouTube Shorts. ChatGPT plans the edit with Levea's editing tools; Levea runs each step exactly as asked, renders frames to check it, and exports the MP4. You sign in with your Levea account; Levea only accesses the projects, assets, brand kits and caption templates in that account, and edits use your plan's render credits.",
         "developerName": "Levea",
         "category": "Productivity",
@@ -106,7 +106,7 @@
         "commerce_description": "This plugin does not sell products or process payments; edits use the credits of the user's existing Levea plan."
       },
       "publication": {
-        "release_notes": "Initial release: prompt-based video editing, captions, reframing and MP4 export over a hosted MCP server with OAuth sign-in."
+        "release_notes": "Video editing over a hosted MCP server with OAuth sign-in: ChatGPT plans the edit with Levea's direct editing tools (captions, reframing, cuts, music, MP4 export) and checks rendered frames."
       }
     }
   }

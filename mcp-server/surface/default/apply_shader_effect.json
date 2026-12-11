@@ -1,0 +1,158 @@
+{
+  "name": "apply_shader_effect",
+  "title": "Apply shader effect",
+  "description": "Put a ShaderFX effect on a project (committed at once): a saved effect_id, or inline source + manifest. \"filter\": target_layer_id (omit = everything below), window start_time / end_time. \"transition\": from_layer_id + to_layer_id, overlap duration_sec (default 0.8) on media handles. \"generator\": paints on its own. params by manifest name; param_keyframes animates them. Check with render_preview. Details: load_skill shaderfx-effects.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "type": "string",
+        "description": "Project whose committed scene is edited."
+      },
+      "effect_id": {
+        "type": "string",
+        "description": "Saved effect id."
+      },
+      "source": {
+        "type": "string",
+        "description": "Inline WGSL (with manifest), instead of effect_id."
+      },
+      "manifest": {
+        "type": "object",
+        "description": "Inline manifest (with source).",
+        "additionalProperties": true
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "filter",
+          "transition",
+          "generator"
+        ]
+      },
+      "target_layer_id": {
+        "type": "string",
+        "description": "[filter] Layer whose picture src() reads."
+      },
+      "from_layer_id": {
+        "type": "string",
+        "description": "[transition] Outgoing clip."
+      },
+      "to_layer_id": {
+        "type": "string",
+        "description": "[transition] Incoming clip."
+      },
+      "params": {
+        "type": "object",
+        "description": "Param values by manifest name, e.g. { \"strength\": 0.8 }.",
+        "additionalProperties": true
+      },
+      "textures": {
+        "type": "array",
+        "description": "[v3] Up to 4 named textures; read with tex_<name>(uv).",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "[a-z][a-z0-9_]{0,23}"
+            },
+            "layer_id": {
+              "type": "string",
+              "description": "Layer rendered alone as the texture."
+            },
+            "asset_url": {
+              "type": "string",
+              "description": "Public png/jpg/webp ≤ 4096²."
+            },
+            "space": {
+              "type": "string",
+              "enum": [
+                "canvas",
+                "image"
+              ]
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      },
+      "feedback": {
+        "type": "object",
+        "description": "[v3] { enabled, warmup_sec?, clear? }: prev(uv) reads the previous output frame.",
+        "additionalProperties": true
+      },
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "[v3] Up to 16384 floats for data(i)."
+      },
+      "data_url": {
+        "type": "string",
+        "description": "[v3] URL of a JSON array or CSV, resolved to floats at apply time."
+      },
+      "geometry": {
+        "type": "object",
+        "description": "[v3] { mode: \"quads\"|\"points\", count }: instanced particles drawn by fn instance(i, c).",
+        "additionalProperties": true
+      },
+      "data_columns": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "[v3] CSV data_url columns (names or 0-based indexes)."
+      },
+      "param_keyframes": {
+        "type": "object",
+        "description": "{ \"<param>\": [{ time, value, easing? }, …] } (≥ 2 keyframes each).",
+        "additionalProperties": true
+      },
+      "start_time": {
+        "type": "number",
+        "description": "[filter/generator] Timeline start (s)."
+      },
+      "end_time": {
+        "type": "number",
+        "description": "[filter/generator] Timeline end (s)."
+      },
+      "duration_sec": {
+        "type": "number",
+        "description": "[transition] Overlap length (default 0.8)."
+      },
+      "easing": {
+        "type": "string",
+        "description": "[transition] Easing of progress, e.g. ease_in_out."
+      },
+      "output": {
+        "type": "string",
+        "enum": [
+          "add",
+          "normal",
+          "replace"
+        ],
+        "description": "Override the manifest output mode."
+      },
+      "intensity": {
+        "type": "number",
+        "description": "c.intensity (default 1)."
+      },
+      "opacity": {
+        "type": "number",
+        "description": "Layer opacity 0..1."
+      }
+    },
+    "required": [
+      "project_id"
+    ]
+  },
+  "annotations": {
+    "title": "Apply shader effect",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  }
+}

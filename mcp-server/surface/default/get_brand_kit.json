@@ -1,0 +1,21 @@
+{
+  "name": "get_brand_kit",
+  "title": "Get brand kit",
+  "description": "Fetch one brand profile by id.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "brand_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "brand_id"
+    ]
+  },
+  "annotations": {
+    "title": "Get brand kit",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

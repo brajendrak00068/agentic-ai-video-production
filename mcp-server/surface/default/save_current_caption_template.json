@@ -1,0 +1,32 @@
+{
+  "name": "save_current_caption_template",
+  "title": "Save current captions as template",
+  "description": "Save the caption styling currently on a project as a reusable template. Saving under the name of a template you already have replaces it.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "type": "string",
+        "description": "Project to snapshot from."
+      },
+      "name": {
+        "type": "string",
+        "description": "Template display name."
+      },
+      "scene": {
+        "type": "object",
+        "description": "Inline scene (alternative to project_id).",
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "annotations": {
+    "title": "Save current captions as template",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+  }
+}

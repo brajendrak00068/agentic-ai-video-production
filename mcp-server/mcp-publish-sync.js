@@ -37,7 +37,10 @@ async function main() {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
 
   try {
-    const { TOOLS } = require('./dist/server.js');
+    // The default list (what the hosted endpoint and a fresh .mcpb list), the
+    // same list `npm run docs:generate` writes from surface/ and the tests require.
+    const { listedTools } = require('./dist/server.js');
+    const TOOLS = listedTools(false);
     if (!TOOLS || !Array.isArray(TOOLS)) {
       throw new Error('TOOLS array is missing or invalid in compiled dist/server.js');
     }

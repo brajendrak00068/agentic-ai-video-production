@@ -1,0 +1,22 @@
+{
+  "name": "check_task_status",
+  "title": "Check task status",
+  "description": "Poll a direct call that answered status \"running\" (taskId \"dc_…\": waits up to ~25 s; its result is that call's full response once finished). Exports use check_job_status.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "type": "string",
+        "description": "The \"dc_…\" taskId of a direct call that answered status \"running\"."
+      }
+    },
+    "required": [
+      "task_id"
+    ]
+  },
+  "annotations": {
+    "title": "Check task status",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

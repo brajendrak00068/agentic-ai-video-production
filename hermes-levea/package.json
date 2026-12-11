@@ -4,7 +4,7 @@
   "private": true,
   "description": "Thin Hermes wrapper that registers the Levea AI video editor MCP server (hosted Streamable HTTP by default; levea-mcp-server over stdio as the fallback). The MCP server is the integration; this is just distribution.",
   "dependencies": {
-    "levea-mcp-server": "^0.8.2"
+    "levea-mcp-server": "^0.8.8"
   },
   "license": "MIT"
 }

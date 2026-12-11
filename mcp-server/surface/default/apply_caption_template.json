@@ -1,0 +1,43 @@
+{
+  "name": "apply_caption_template",
+  "title": "Apply caption template",
+  "description": "Apply a caption template to a project directly.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "template_id": {
+        "type": "string",
+        "description": "Template slug / id from list_caption_templates."
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Project to apply to."
+      },
+      "scene": {
+        "type": "object",
+        "description": "Inline scene (alternative to project_id).",
+        "additionalProperties": true
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "add",
+          "recreate",
+          "style",
+          "translate",
+          "clear",
+          "remove_fillers"
+        ]
+      }
+    },
+    "required": [
+      "template_id"
+    ]
+  },
+  "annotations": {
+    "title": "Apply caption template",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "search_skills",
+  "title": "Search production craft skills",
+  "description": "Search Levea craft playbooks (SKILL.md: editing, color, captions, audio mixing, motion graphics, VFX, documentary, podcast, social shorts). Your own saved skills come first (source \"user\"); mine: true lists only yours.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Keyword, e.g. \"color\", \"podcast\", \"motion\"."
+      },
+      "mine": {
+        "type": "boolean",
+        "description": "Only your own saved skills."
+      },
+      "category": {
+        "type": "string",
+        "description": "Category filter."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Max skills (default 20)."
+      }
+    },
+    "required": []
+  },
+  "annotations": {
+    "title": "Search production craft skills",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}
