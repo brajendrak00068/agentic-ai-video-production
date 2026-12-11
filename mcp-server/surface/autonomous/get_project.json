@@ -1,0 +1,25 @@
+{
+  "name": "get_project",
+  "title": "Get project",
+  "description": "One project's record (name, revision, dates) with a short layer index. include_scene: true returns the full scene JSON (several MB); timeline_view is the compact view of the edit.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "type": "string"
+      },
+      "include_scene": {
+        "type": "boolean",
+        "description": "Return the full scene JSON instead of the layer index."
+      }
+    },
+    "required": [
+      "project_id"
+    ]
+  },
+  "annotations": {
+    "title": "Get project",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

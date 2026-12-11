@@ -1,0 +1,26 @@
+{
+  "name": "read_skill_resource",
+  "title": "Read skill reference resource",
+  "description": "Read a bundled reference or template file (\"references/…\", \"templates/…\") of a skill.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "skill_id": {
+        "type": "string",
+        "description": "Skill that owns the resource."
+      },
+      "resource": {
+        "type": "string",
+        "description": "Relative path inside the skill."
+      }
+    },
+    "required": [
+      "resource"
+    ]
+  },
+  "annotations": {
+    "title": "Read skill reference resource",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "delete_project",
+  "title": "Delete project",
+  "description": "Delete a project.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "project_id"
+    ]
+  },
+  "annotations": {
+    "title": "Delete project",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+  }
+}

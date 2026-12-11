@@ -1,8 +1,8 @@
 {
   "manifest_version": "0.3",
   "name": "levea-mcp-server",
-  "version": "0.8.7",
-  "description": "MCP server for the Levea autonomous AI video editor \u2014 natural-language video editing (viral clips, captions, vertical reframe, chroma key, audio cleanup, motion tracking, B-roll, voiceover, music, MP4 export) for Claude Desktop, Claude Code, Cursor, Cline, OpenClaw, and Hermes.",
+  "version": "0.8.8",
+  "description": "MCP server for the Levea cloud video editor: your agent plans the edit and Levea's direct tools run each canonical action (viral clips, captions, vertical reframe, chroma key, audio cleanup, motion tracking, B-roll, voiceover, music, MP4 export), render preview frames and export. Autonomous prompt-to-video mode is opt-in. For Claude Desktop, Claude Code, Cursor, Cline, OpenClaw, and Hermes.",
   "author": {
     "name": "levea_ai",
     "email": "brajendra@livecore.ai",
@@ -82,7 +82,7 @@
             },
             "include_schemas": {
               "type": "boolean",
-              "description": "Force parameter specs on / off (default on for \u2264 25 matches)."
+              "description": "Force parameter specs on / off (default on for ≤ 25 matches)."
             },
             "offset": {
               "type": "number",
@@ -177,7 +177,7 @@
                 "summary",
                 "full"
               ],
-              "description": "summary (default, \u2264 ~10k tokens) or the whole stored schema."
+              "description": "summary (default, ≤ ~10k tokens) or the whole stored schema."
             }
           },
           "required": []
@@ -222,7 +222,7 @@
         }
       },
       "source_map": {
-        "description": "The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked \u25b2), pauses, speaker turns, shot changes and the emotion logged per shot. A signal that was not measured is named unavailable. With video_url / assets and no project_id it first creates a project from that media and returns its projectId. The same read as execute_action { action: \"source_map\" }.",
+        "description": "The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked ▲), pauses, speaker turns, shot changes and the emotion logged per shot. A signal that was not measured is named unavailable. With video_url / assets and no project_id it first creates a project from that media and returns its projectId. The same read as execute_action { action: \"source_map\" }.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -298,7 +298,7 @@
         }
       },
       "timeline_view": {
-        "description": "The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in\u2013out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. Compact by default (a field most lines of a section share is said once); detail: \"full\" prints every field of every layer. The same read as execute_action { action: \"timeline_view\" }.",
+        "description": "The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in–out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. Compact by default (a field most lines of a section share is said once); detail: \"full\" prints every field of every layer. The same read as execute_action { action: \"timeline_view\" }.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -363,7 +363,7 @@
         }
       },
       "execute_action": {
-        "description": "Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, \u2026) on a project. Pass video_url or assets on the first call to seed a project. Params accept references (@last, @primary, @all:<kind>, @end-3 \u2026). Params are checked first (INVALID_PARAMS with suggestions). Several edits: execute_batch.",
+        "description": "Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, …) on a project. Pass video_url or assets on the first call to seed a project. Params accept references (@last, @primary, @all:<kind>, @end-3 …). Params are checked first (INVALID_PARAMS with suggestions). Several edits: execute_batch.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -501,7 +501,7 @@
         }
       },
       "execute_batch": {
-        "description": "The primary edit tool for agents. Run an ordered list of canonical actions and/or read tools (\u2264 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params \u2192 INVALID_PARAMS with suggestions; only delete_variant needs confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map \u2192 PLAN_EDITORIAL_CUT \u2192 ASSEMBLE_PICTURE_EDIT \u2192 finishing \u2192 VERIFY_EDIT \u2192 EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook.",
+        "description": "The primary edit tool for agents. Run an ordered list of canonical actions and/or read tools (≤ 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params → INVALID_PARAMS with suggestions; only delete_variant needs confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map → PLAN_EDITORIAL_CUT → ASSEMBLE_PICTURE_EDIT → finishing → VERIFY_EDIT → EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -873,7 +873,7 @@
         }
       },
       "read_skill_resource": {
-        "description": "Read a bundled reference or template file (\"references/\u2026\", \"templates/\u2026\") of a skill.",
+        "description": "Read a bundled reference or template file (\"references/…\", \"templates/…\") of a skill.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -930,7 +930,7 @@
         }
       },
       "save_skill": {
-        "description": "Save (or update) your own SKILL.md playbook as \"user/<slug>\" so the editor edits your way. search_skills lists it first, load_skill loads it, and autonomous_edit / queue_edit apply it when named in `skills` (or always, with frontmatter apply: always). Frontmatter: name, description, tags, categories, actions, apply, brand_id, caption_template, style_reference_url. Saving under a slug you already use replaces that skill; its previous playbook is not kept. Pass skill_md, or with the local npx server a path. Limits: 50 skills, 48k-character playbook, 12 resources.",
+        "description": "Save (or update) your own SKILL.md playbook as \"user/<slug>\". search_skills lists it first and load_skill loads it. Frontmatter: name, description, tags, categories, actions, apply, brand_id, caption_template, style_reference_url. Saving under a slug you already use replaces that skill; its previous playbook is not kept. Pass skill_md, or with the local npx server a path. Limits: 50 skills, 48k-character playbook, 12 resources.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -944,7 +944,7 @@
             },
             "resources": {
               "type": "object",
-              "description": "Bundled text files, { \"references/look.md\": \"\u2026\" }.",
+              "description": "Bundled text files, { \"references/look.md\": \"…\" }.",
               "additionalProperties": {
                 "type": "string"
               }
@@ -955,7 +955,7 @@
             },
             "apply_by_default": {
               "type": "boolean",
-              "description": "Apply to every autonomous_edit (overrides frontmatter)."
+              "description": "Save it with apply: always (overrides frontmatter)."
             }
           },
           "required": []
@@ -1065,7 +1065,7 @@
             },
             "source": {
               "type": "string",
-              "description": "WGSL with fn fx(c: FxCtx) -> vec4<f32> (no bindings, no @fragment). \u2264 24 KB (v3: 48 KB)."
+              "description": "WGSL with fn fx(c: FxCtx) -> vec4<f32> (no bindings, no @fragment). ≤ 24 KB (v3: 48 KB)."
             },
             "manifest": {
               "type": "object",
@@ -1092,7 +1092,7 @@
                   },
                   "asset_url": {
                     "type": "string",
-                    "description": "Public png/jpg/webp \u2264 4096\u00b2."
+                    "description": "Public png/jpg/webp ≤ 4096²."
                   },
                   "space": {
                     "type": "string",
@@ -1313,7 +1313,7 @@
                   },
                   "asset_url": {
                     "type": "string",
-                    "description": "Public png/jpg/webp \u2264 4096\u00b2."
+                    "description": "Public png/jpg/webp ≤ 4096²."
                   },
                   "space": {
                     "type": "string",
@@ -1358,7 +1358,7 @@
             },
             "param_keyframes": {
               "type": "object",
-              "description": "{ \"<param>\": [{ time, value, easing? }, \u2026] } (\u2265 2 keyframes each).",
+              "description": "{ \"<param>\": [{ time, value, easing? }, …] } (≥ 2 keyframes each).",
               "additionalProperties": true
             },
             "start_time": {
@@ -1498,7 +1498,7 @@
         }
       },
       "check_job_status": {
-        "description": "Poll an export / async job by job_id (the numeric jobId an export returns). wait: true blocks until it finishes (progress notifications while it renders).",
+        "description": "Poll an export / async job by job_id (the numeric jobId an export returns). wait: true waits up to 25 s for it to finish (progress notifications while it renders); a job still running then answers with its status and percent and a \"still running\" line: call again (it keeps running).",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1508,7 +1508,7 @@
             },
             "wait": {
               "type": "boolean",
-              "description": "Block until terminal state."
+              "description": "Wait up to 25 s for a terminal state; past that, the current status and a \"still running\" line (call again)."
             }
           },
           "required": [
@@ -1555,13 +1555,21 @@
         }
       },
       "check_task_status": {
-        "description": "Poll a queued edit by taskId (from queue_edit), or a direct call that answered status \"running\" (taskId \"dc_\u2026\": waits up to ~25 s; its result is that call's full response once finished). Exports use check_job_status.",
+        "description": "Poll a direct call that answered status \"running\" or that finished (taskId \"dc_…\" = an edit reply's callId: waits up to ~25 s; once finished its result is that call's compact reply, detail: \"full\" returns its full reply — every step receipt — without running it again). Exports use check_job_status.",
         "inputSchema": {
           "type": "object",
           "properties": {
             "task_id": {
               "type": "string",
-              "description": "Task id from queue_edit, or a \"dc_\u2026\" id."
+              "description": "The \"dc_…\" taskId of a direct call that answered status \"running\"."
+            },
+            "detail": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "full"
+              ],
+              "description": "A direct call (\"dc_…\"): full returns its full reply (every step receipt, structuralChanges, step outputs, polish); default compact."
             }
           },
           "required": [
@@ -1599,59 +1607,6 @@
         },
         "annotations": {
           "title": "Check task status",
-          "readOnlyHint": true,
-          "openWorldHint": false,
-          "audience": [
-            "user",
-            "assistant"
-          ]
-        }
-      },
-      "get_active_task": {
-        "description": "The edit currently running on a project, if any. Use it to follow an edit whose call returned status \"running\" or whose client stopped waiting.",
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "project_id": {
-              "type": "string",
-              "description": "Project id."
-            }
-          },
-          "required": [
-            "project_id"
-          ]
-        },
-        "outputSchema": {
-          "type": "object",
-          "properties": {
-            "success": {
-              "type": "boolean",
-              "description": "Whether the operation succeeded"
-            },
-            "export_url": {
-              "type": "string",
-              "description": "Direct URL to finished MP4 render"
-            },
-            "jobId": {
-              "type": "string",
-              "description": "Asynchronous job ID"
-            },
-            "summary": {
-              "type": "string",
-              "description": "Summary of actions executed"
-            },
-            "result": {
-              "type": "object",
-              "description": "Execution outcome payload"
-            },
-            "error": {
-              "type": "string",
-              "description": "Error message if failed"
-            }
-          }
-        },
-        "annotations": {
-          "title": "Get active task",
           "readOnlyHint": true,
           "openWorldHint": false,
           "audience": [
@@ -1707,7 +1662,7 @@
         }
       },
       "apply_caption_template": {
-        "description": "Apply a caption template to a project directly (without autonomous_edit).",
+        "description": "Apply a caption template to a project directly.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1791,7 +1746,7 @@
             },
             "style": {
               "type": "object",
-              "description": "Style (font, color, position, animation, \u2026).",
+              "description": "Style (font, color, position, animation, …).",
               "additionalProperties": true
             },
             "tags": {
@@ -1964,7 +1919,7 @@
         }
       },
       "list_brand_kits": {
-        "description": "List your brand profiles (palette, fonts, logo, voice, gradeBias); pass an id as autonomous_edit brandId / projectBrandId.",
+        "description": "List your brand profiles (palette, fonts, logo, voice, gradeBias); get_brand_kit returns one.",
         "inputSchema": {
           "type": "object",
           "properties": {},
@@ -2501,7 +2456,7 @@
         }
       },
       "asset_upload_url": {
-        "description": "Signed upload URL for a file on the caller's own disk. Returns { uploadUrl, fileUrl }: PUT the bytes to uploadUrl, then pass fileUrl as video_url / in assets[]. A file the user attached in a chat (ChatGPT) needs no upload: pass it in `files` on autonomous_edit / queue_edit / execute_batch / execute_action.",
+        "description": "Signed upload URL for a file on the caller's own disk. Returns { uploadUrl, fileUrl }: PUT the bytes to uploadUrl, then pass fileUrl as video_url / in assets[]. A file the user attached in a chat (ChatGPT) needs no upload: pass it in `files` on execute_batch / execute_action.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -2793,506 +2748,6 @@
             "assistant"
           ]
         }
-      },
-      "autonomous_edit": {
-        "description": "DELEGATE an edit when you can't run your own look-and-fix loop. Agents that can should use the direct tools instead (search_tools \u2192 source_map \u2192 execute_batch \u2192 render_preview \u2192 VERIFY_EDIT \u2192 EXPORT_VIDEO). Runs a natural-language video edit end-to-end: Levea's editing agent plans, edits, checks the rendered frames and exports. Send the user's brief verbatim, from one line to a multi-paragraph creative brief. Waits up to 5 min, but a full edit can take 10-20 min: prefer queue_edit for long edits. The first progress notification names the project_id; if the wait ends first the result is status \"running\" \u2014 follow it with get_active_task, never re-send the edit.",
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "prompt": {
-              "type": "string",
-              "description": "Natural-language description of the desired edit or creative brief. The backend planner decomposes it into canonical actions (viral clips, captions, reframe, export, \u2026). Send the user's intent verbatim \u2014 do not pre-decompose."
-            },
-            "project_id": {
-              "type": "string",
-              "description": "Optional project id for tracking and continuity. Reuse the projectId returned by the first call for every continuation."
-            },
-            "video_url": {
-              "type": "string",
-              "description": "Optional public source video URL (HTTP/HTTPS: S3, Google Drive public link, Dropbox, direct MP4) for a new project. A local file path cannot be read directly: upload the file first (with the MCP server: call asset_upload_url, PUT the bytes to uploadUrl, then pass the returned fileUrl here)."
-            },
-            "assets": {
-              "type": "array",
-              "description": "Optional input media assets. URLs must be public HTTP/HTTPS links; upload local files first (with the MCP server: asset_upload_url, then use the returned fileUrl).",
-              "items": {
-                "type": "object",
-                "required": [
-                  "url"
-                ],
-                "properties": {
-                  "url": {
-                    "type": "string",
-                    "description": "Publicly accessible HTTP/HTTPS URL to the video, image, or audio asset."
-                  },
-                  "type": {
-                    "type": "string",
-                    "enum": [
-                      "video",
-                      "audio",
-                      "image"
-                    ]
-                  },
-                  "id": {
-                    "type": "string"
-                  },
-                  "mimeType": {
-                    "type": "string"
-                  },
-                  "duration": {
-                    "type": "number"
-                  }
-                }
-              }
-            },
-            "scene": {
-              "type": "object",
-              "description": "Optional existing scene/timeline state to continue editing (advanced).",
-              "additionalProperties": true
-            },
-            "captionTemplatePreset": {
-              "type": "string",
-              "description": "Optional caption template to apply when (re)generating captions: a builtin slug (e.g. hormozi, mrbeast, viral-pop, karaoke, neon-pop, subtitle-bar) or a user-saved template id. With the MCP server, list_caption_templates lists the exact ids."
-            },
-            "captionTemplateMode": {
-              "type": "string",
-              "enum": [
-                "add",
-                "recreate",
-                "style",
-                "translate",
-                "clear",
-                "remove_fillers"
-              ],
-              "description": "How to apply captionTemplatePreset."
-            },
-            "workingMemory": {
-              "type": "object",
-              "description": "Working memory returned by an earlier edit result on this project; send it back unchanged to continue from that turn.",
-              "additionalProperties": true
-            },
-            "attachedImages": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "Optional reference image URLs used for planning."
-            },
-            "style_reference_url": {
-              "type": "string",
-              "description": "Optional link to a style-reference video (YouTube, TikTok, Instagram, Drive, or a direct file URL). The editor downloads and measures it (cuts, beats, caption look, transitions, grade) and edits the user's footage to match its style. Its footage, wording, logos and music are never reused. Use this instead of pasting the link into the prompt when the link is a reference, not footage to edit."
-            },
-            "skills": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "Optional list of your own skill ids (\"user/<slug>\", from save_skill / search_skills { mine: true }) to apply to this edit: each playbook guides the editing agent, and the style it sets (brand_id, caption_template, style_reference_url) is used where this request sets none. Skills saved with apply: always are applied automatically."
-            },
-            "flaggedIssues": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "Optional list of specific user-flagged problems for this run (e.g. [\"caption #3 misspelled\"])."
-            },
-            "brandId": {
-              "type": "string",
-              "description": "Optional per-call brand profile id (brand kits are managed in the Levea studio or with the MCP server's brand-kit tools)."
-            },
-            "projectBrandId": {
-              "type": "string",
-              "description": "Optional default brand for the project. Persists; per-call brandId overrides."
-            },
-            "core_only": {
-              "type": "boolean",
-              "description": "Return rendering-essential scene fields only (smaller payloads)."
-            },
-            "files": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "download_url": {
-                    "type": "string"
-                  },
-                  "file_id": {
-                    "type": "string"
-                  },
-                  "mime_type": {
-                    "type": "string"
-                  },
-                  "file_name": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "download_url",
-                  "file_id"
-                ],
-                "additionalProperties": false
-              },
-              "description": "Video / audio / image files the user attached in this chat (ChatGPT fills this in). They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. Use this instead of asset_upload_url when the user uploaded the file to the chat."
-            }
-          },
-          "required": [
-            "prompt"
-          ]
-        },
-        "outputSchema": {
-          "type": "object",
-          "properties": {
-            "success": {
-              "type": "boolean",
-              "description": "Whether the operation succeeded"
-            },
-            "export_url": {
-              "type": "string",
-              "description": "Direct URL to finished MP4 render"
-            },
-            "jobId": {
-              "type": "string",
-              "description": "Asynchronous job ID"
-            },
-            "summary": {
-              "type": "string",
-              "description": "Summary of actions executed"
-            },
-            "result": {
-              "type": "object",
-              "description": "Execution outcome payload"
-            },
-            "error": {
-              "type": "string",
-              "description": "Error message if failed"
-            }
-          }
-        },
-        "annotations": {
-          "title": "Edit video",
-          "readOnlyHint": false,
-          "destructiveHint": true,
-          "openWorldHint": true,
-          "audience": [
-            "user",
-            "assistant"
-          ]
-        }
-      },
-      "autonomous_edit_streaming": {
-        "description": "Delegate like autonomous_edit (when you can't run your own look-and-fix loop), with live progress: same parameters (documented on autonomous_edit), per-step MCP progress notifications, waits up to 30 min. Returns the final result.",
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "prompt": {
-              "type": "string"
-            },
-            "project_id": {
-              "type": "string"
-            },
-            "video_url": {
-              "type": "string"
-            },
-            "assets": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "required": [
-                  "url"
-                ],
-                "properties": {
-                  "url": {
-                    "type": "string",
-                    "description": "Publicly accessible HTTP/HTTPS URL to the video, image, or audio asset."
-                  },
-                  "type": {
-                    "type": "string",
-                    "enum": [
-                      "video",
-                      "audio",
-                      "image"
-                    ]
-                  },
-                  "id": {
-                    "type": "string"
-                  },
-                  "mimeType": {
-                    "type": "string"
-                  },
-                  "duration": {
-                    "type": "number"
-                  }
-                }
-              }
-            },
-            "scene": {
-              "type": "object",
-              "additionalProperties": true
-            },
-            "captionTemplatePreset": {
-              "type": "string"
-            },
-            "captionTemplateMode": {
-              "type": "string",
-              "enum": [
-                "add",
-                "recreate",
-                "style",
-                "translate",
-                "clear",
-                "remove_fillers"
-              ]
-            },
-            "workingMemory": {
-              "type": "object",
-              "additionalProperties": true
-            },
-            "attachedImages": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "style_reference_url": {
-              "type": "string"
-            },
-            "skills": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "flaggedIssues": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "brandId": {
-              "type": "string"
-            },
-            "projectBrandId": {
-              "type": "string"
-            },
-            "core_only": {
-              "type": "boolean"
-            },
-            "files": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "download_url": {
-                    "type": "string"
-                  },
-                  "file_id": {
-                    "type": "string"
-                  },
-                  "mime_type": {
-                    "type": "string"
-                  },
-                  "file_name": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "download_url",
-                  "file_id"
-                ],
-                "additionalProperties": false
-              },
-              "description": "Video / audio / image files the user attached in this chat (ChatGPT fills this in). They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. Use this instead of asset_upload_url when the user uploaded the file to the chat."
-            }
-          },
-          "required": [
-            "prompt"
-          ]
-        },
-        "outputSchema": {
-          "type": "object",
-          "properties": {
-            "success": {
-              "type": "boolean",
-              "description": "Whether the operation succeeded"
-            },
-            "export_url": {
-              "type": "string",
-              "description": "Direct URL to finished MP4 render"
-            },
-            "jobId": {
-              "type": "string",
-              "description": "Asynchronous job ID"
-            },
-            "summary": {
-              "type": "string",
-              "description": "Summary of actions executed"
-            },
-            "result": {
-              "type": "object",
-              "description": "Execution outcome payload"
-            },
-            "error": {
-              "type": "string",
-              "description": "Error message if failed"
-            }
-          }
-        },
-        "annotations": {
-          "title": "Edit video (live progress)",
-          "readOnlyHint": false,
-          "destructiveHint": true,
-          "openWorldHint": true,
-          "audience": [
-            "user",
-            "assistant"
-          ]
-        }
-      },
-      "queue_edit": {
-        "description": "Delegate a long edit like autonomous_edit (when you can't run your own look-and-fix loop): queues an autonomous edit and returns a taskId at once, so no client timeout applies. Same fields as autonomous_edit (documented there) plus platforms / autoExport. Poll check_task_status { task_id } or get_active_task { project_id }.",
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "prompt": {
-              "type": "string",
-              "description": "Natural-language description of the desired edit or creative brief. The backend planner decomposes it into canonical actions (viral clips, captions, reframe, export, \u2026). Send the user's intent verbatim \u2014 do not pre-decompose."
-            },
-            "project_id": {
-              "type": "string"
-            },
-            "video_url": {
-              "type": "string"
-            },
-            "assets": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "required": [
-                  "url"
-                ],
-                "properties": {
-                  "url": {
-                    "type": "string",
-                    "description": "Publicly accessible HTTP/HTTPS URL to the video, image, or audio asset."
-                  },
-                  "type": {
-                    "type": "string",
-                    "enum": [
-                      "video",
-                      "audio",
-                      "image"
-                    ]
-                  },
-                  "id": {
-                    "type": "string"
-                  },
-                  "mimeType": {
-                    "type": "string"
-                  },
-                  "duration": {
-                    "type": "number"
-                  }
-                }
-              }
-            },
-            "scene": {
-              "type": "object",
-              "additionalProperties": true
-            },
-            "captionTemplatePreset": {
-              "type": "string"
-            },
-            "captionTemplateMode": {
-              "type": "string",
-              "enum": [
-                "add",
-                "recreate",
-                "style",
-                "translate",
-                "clear",
-                "remove_fillers"
-              ]
-            },
-            "platforms": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "Optional export platforms for the queued edit."
-            },
-            "autoExport": {
-              "type": "boolean",
-              "description": "Automatically export after the queued edit."
-            },
-            "files": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "download_url": {
-                    "type": "string"
-                  },
-                  "file_id": {
-                    "type": "string"
-                  },
-                  "mime_type": {
-                    "type": "string"
-                  },
-                  "file_name": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "download_url",
-                  "file_id"
-                ],
-                "additionalProperties": false
-              },
-              "description": "Video / audio / image files the user attached in this chat (ChatGPT fills this in). They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. Use this instead of asset_upload_url when the user uploaded the file to the chat."
-            }
-          },
-          "required": [
-            "prompt"
-          ]
-        },
-        "outputSchema": {
-          "type": "object",
-          "properties": {
-            "success": {
-              "type": "boolean",
-              "description": "Whether the operation succeeded"
-            },
-            "export_url": {
-              "type": "string",
-              "description": "Direct URL to finished MP4 render"
-            },
-            "jobId": {
-              "type": "string",
-              "description": "Asynchronous job ID"
-            },
-            "summary": {
-              "type": "string",
-              "description": "Summary of actions executed"
-            },
-            "result": {
-              "type": "object",
-              "description": "Execution outcome payload"
-            },
-            "error": {
-              "type": "string",
-              "description": "Error message if failed"
-            }
-          }
-        },
-        "annotations": {
-          "title": "Queue video edit",
-          "readOnlyHint": false,
-          "destructiveHint": true,
-          "openWorldHint": true,
-          "audience": [
-            "user",
-            "assistant"
-          ]
-        }
       }
     }
   },
@@ -3307,19 +2762,19 @@
     },
     {
       "name": "source_map",
-      "description": "The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked \u25b2), pauses, speaker turns, shot changes and the emotion logged per shot. A signal that was not measured is named unavailable. With video_url / assets and no project_id it first creates a project from that media and returns its projectId. The same read as execute_action { action: \"source_map\" }."
+      "description": "The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked ▲), pauses, speaker turns, shot changes and the emotion logged per shot. A signal that was not measured is named unavailable. With video_url / assets and no project_id it first creates a project from that media and returns its projectId. The same read as execute_action { action: \"source_map\" }."
     },
     {
       "name": "timeline_view",
-      "description": "The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in\u2013out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. Compact by default (a field most lines of a section share is said once); detail: \"full\" prints every field of every layer. The same read as execute_action { action: \"timeline_view\" }."
+      "description": "The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in–out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. Compact by default (a field most lines of a section share is said once); detail: \"full\" prints every field of every layer. The same read as execute_action { action: \"timeline_view\" }."
     },
     {
       "name": "execute_action",
-      "description": "Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, \u2026) on a project. Pass video_url or assets on the first call to seed a project. Params accept references (@last, @primary, @all:<kind>, @end-3 \u2026). Params are checked first (INVALID_PARAMS with suggestions). Several edits: execute_batch."
+      "description": "Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, …) on a project. Pass video_url or assets on the first call to seed a project. Params accept references (@last, @primary, @all:<kind>, @end-3 …). Params are checked first (INVALID_PARAMS with suggestions). Several edits: execute_batch."
     },
     {
       "name": "execute_batch",
-      "description": "The primary edit tool for agents. Run an ordered list of canonical actions and/or read tools (\u2264 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params \u2192 INVALID_PARAMS with suggestions; only delete_variant needs confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map \u2192 PLAN_EDITORIAL_CUT \u2192 ASSEMBLE_PICTURE_EDIT \u2192 finishing \u2192 VERIFY_EDIT \u2192 EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook."
+      "description": "The primary edit tool for agents. Run an ordered list of canonical actions and/or read tools (≤ 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params → INVALID_PARAMS with suggestions; only delete_variant needs confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map → PLAN_EDITORIAL_CUT → ASSEMBLE_PICTURE_EDIT → finishing → VERIFY_EDIT → EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook."
     },
     {
       "name": "render_preview",
@@ -3335,7 +2790,7 @@
     },
     {
       "name": "read_skill_resource",
-      "description": "Read a bundled reference or template file (\"references/\u2026\", \"templates/\u2026\") of a skill."
+      "description": "Read a bundled reference or template file (\"references/…\", \"templates/…\") of a skill."
     },
     {
       "name": "save_skill",
@@ -3367,7 +2822,7 @@
     },
     {
       "name": "check_task_status",
-      "description": "Poll a direct call that answered status \"running\" or that finished (taskId \"dc_\u2026\" = an edit reply's callId: waits up to ~25 s; once finished its result is that call's compact reply, detail: \"full\" returns its full reply \u2014 every step receipt \u2014 without running it again). Exports use check_job_status."
+      "description": "Poll a direct call that answered status \"running\" or that finished (taskId \"dc_…\" = an edit reply's callId: waits up to ~25 s; once finished its result is that call's compact reply, detail: \"full\" returns its full reply — every step receipt — without running it again). Exports use check_job_status."
     },
     {
       "name": "list_caption_templates",

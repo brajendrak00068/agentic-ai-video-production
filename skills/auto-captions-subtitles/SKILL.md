@@ -1,6 +1,6 @@
 ---
 name: auto-captions-subtitles
-description: "Generate word-by-word animated captions, Hormozi captions, karaoke subtitles, SRT/VTT transcripts, translated subtitles, and lip-synced dubbing (219 templates, 字幕). Use when adding captions, subtitles, Hormozi/MrBeast styles, keynote/editorial/podcast caption templates, karaoke text, translating video, or dubbing."
+description: "Generate word-by-word animated captions, Hormozi captions, karaoke subtitles, SRT/VTT transcripts, translated subtitles, and lip-synced dubbing (built-in templates, 字幕). Use when adding captions, subtitles, Hormozi/MrBeast styles, keynote/editorial/podcast caption templates, karaoke text, translating video, or dubbing."
 version: 1.1.4
 author: levea_ai
 license: MIT
@@ -30,6 +30,11 @@ This skill calls the Levea (`livecore.ai`) cloud GPU video editing service. Pick
 - Translating timeline captions into another language.
 
 ## Tool interface
+
+<!-- surface:start name=skill-surface -->
+**On the Levea MCP server** (`https://api.livecore.ai/api/v1/misc/mcp`, or `npx -y levea-mcp-server`): your agent plans the edit and the direct tools run it — `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`, with `get_action_schema` for exact params and `search_skills` / `load_skill` for craft playbooks.
+`levea-mcp-server` 0.8.8 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`) and is not offered on the hosted endpoint.
+<!-- surface:end -->
 
 Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_skills` / `load_skill` + `execute_action` / `execute_batch` for direct canonical control (the MCP server's default). On the MCP server, `autonomous_edit` is listed only when its environment sets `LEVEA_ENABLE_AUTONOMOUS=1`.
 
@@ -65,7 +70,7 @@ Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_ski
 ## Capabilities
 
 - Speech-to-text word timing alignment on the active timeline, plus `LyricTranscriber` word-timed line alignment on musical/sung performances.
-- **219 built-in GPU caption templates** including Hormozi (`hormozi`), Spotlight (`spotlight`), karaoke (`karaoke`), in-place cumulative word reveals (`prism-pro`, `keyword-serif-swap`, `form`, `marigold-fill-caps`, `editorial-left-reveal`), two-tier keynote stacks (`keynote-italic-stack`, `amber-headline-stack`, `red-headline-stack`), condensed B-roll bars (`broll-yellow-bar`), editorial side notes (`left-notes`), and soft cinema subtitles (`analog`, `film-subtitle`).
+- **Built-in GPU caption templates** including Hormozi (`hormozi`), Spotlight (`spotlight`), karaoke (`karaoke`), in-place cumulative word reveals (`prism-pro`, `keyword-serif-swap`, `form`, `marigold-fill-caps`, `editorial-left-reveal`), two-tier keynote stacks (`keynote-italic-stack`, `amber-headline-stack`, `red-headline-stack`), condensed B-roll bars (`broll-yellow-bar`), editorial side notes (`left-notes`), and soft cinema subtitles (`analog`, `film-subtitle`).
 - Template-locked vertical anchor preservation (`position_y_locked`) and anchor-aware left/right safe-zone math (`anchor_x`) so left-aligned and mid-screen templates keep their authored placement while auto-placed captions dodge faces and lower-third graphics.
 - Animated word entrances, smooth Gaussian glow halos, directional bevel rims, and burn-aways; Latin, Devanagari/Hindi, Arabic, Hebrew, CJK, Cyrillic, and Greek text.
 - Multi-language subtitle translation and lip-synced dubbing.

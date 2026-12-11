@@ -1,0 +1,52 @@
+{
+  "name": "get_action_schema",
+  "title": "Get canonical action schema",
+  "description": "Full input schema and constraints of canonical actions (e.g. COLOR_GRADE, TRIM_LAYER, GENERATE_CAPTIONS, EXPORT_VIDEO) or read tools (e.g. query_transcript, inspect_layer).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "Action or read tool name."
+      },
+      "actions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Several names at once (up to 40); large schemas are summarised (see `compacted`, schemaDetail.paramsOmitted)."
+      },
+      "params": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Only these parameters, in full (nested schemas, every enum value)."
+      },
+      "params_by_action": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": "Per-action parameter lists with actions: [...], e.g. { \"COLOR_GRADE\": [\"lut\"] }."
+      },
+      "detail": {
+        "type": "string",
+        "enum": [
+          "summary",
+          "full"
+        ],
+        "description": "summary (default, ≤ ~10k tokens) or the whole stored schema."
+      }
+    },
+    "required": []
+  },
+  "annotations": {
+    "title": "Get canonical action schema",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

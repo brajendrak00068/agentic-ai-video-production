@@ -1,6 +1,6 @@
 ---
 name: levea-video-editing
-description: "AI video editor and autonomous editing agent for TikTok, Reels, YouTube Shorts, and podcasts (levea_video_edit + 190+ canonical actions). Use when the user wants to edit a video, cut silences, add 200+ animated captions or subtitles, reframe 16:9 to 9:16 vertical, insert B-roll, motion graphics, VFX, color grading, voiceover, or export MP4."
+description: "AI video editor and autonomous editing agent for TikTok, Reels, YouTube Shorts, and podcasts (levea_video_edit + 190+ canonical actions). Use when the user wants to edit a video, cut silences, add animated captions or subtitles, reframe 16:9 to 9:16 vertical, insert B-roll, motion graphics, VFX, color grading, voiceover, or export MP4."
 version: 1.0.3
 author: levea_ai
 license: MIT
@@ -16,7 +16,7 @@ Levea supports two editing harnesses plus on-demand craft skills:
 ## When to use
 
 - Trimming, cutting, optical-flow `pixel_motion` slow-mo, 6-mode 9:16 vertical reframing, viral clips from long videos.
-- Captions (219+ caption templates such as `hormozi`, `viral-pop`, `karaoke`, `subtitle-bar`; name the look in the prompt or pass `captionTemplatePreset`), stacked 3D text animators, titles, overlays, After Effects shape layers (Trim Paths, Repeaters, Merge Paths), 3D Null parenting rigs, 3D lights & camera DOF, and 180° shutter motion blur.
+- Captions (caption templates such as `hormozi`, `viral-pop`, `karaoke`, `subtitle-bar`; name the look in the prompt or pass `captionTemplatePreset`), stacked 3D text animators, titles, overlays, After Effects shape layers (Trim Paths, Repeaters, Merge Paths), 3D Null parenting rigs, 3D lights & camera DOF, and 180° shutter motion blur.
 - Keylight chroma key, Matte Choker, Light Wrap, AE distort & fractal noise, B-roll, multicam podcast sync, audio cleanup, music, voiceover, color grading.
 - Exporting the verified timeline to 8-bit/10-bit HEVC MP4 or ProRes 4444 alpha `.mov`.
 

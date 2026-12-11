@@ -1,0 +1,22 @@
+{
+  "name": "delete_caption_template",
+  "title": "Delete caption template",
+  "description": "Delete one of your saved caption templates by id.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "template_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "template_id"
+    ]
+  },
+  "annotations": {
+    "title": "Delete caption template",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+  }
+}

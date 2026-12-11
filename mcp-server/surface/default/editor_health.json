@@ -1,0 +1,15 @@
+{
+  "name": "editor_health",
+  "title": "Check editor health",
+  "description": "Connectivity check against the Levea API (unauthenticated).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": []
+  },
+  "annotations": {
+    "title": "Check editor health",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "save_skill",
+  "title": "Save your own skill",
+  "description": "Save (or update) your own SKILL.md playbook as \"user/<slug>\". search_skills lists it first and load_skill loads it. Frontmatter: name, description, tags, categories, actions, apply, brand_id, caption_template, style_reference_url. Saving under a slug you already use replaces that skill; its previous playbook is not kept. Pass skill_md, or with the local npx server a path. Limits: 50 skills, 48k-character playbook, 12 resources.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "skill_md": {
+        "type": "string",
+        "description": "The whole SKILL.md (YAML frontmatter, then markdown)."
+      },
+      "path": {
+        "type": "string",
+        "description": "Local npx server only: a SKILL.md file or its folder (other text files upload as resources)."
+      },
+      "resources": {
+        "type": "object",
+        "description": "Bundled text files, { \"references/look.md\": \"…\" }.",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "skill_id": {
+        "type": "string",
+        "description": "Slug to save under (default: frontmatter name)."
+      },
+      "apply_by_default": {
+        "type": "boolean",
+        "description": "Save it with apply: always (overrides frontmatter)."
+      }
+    },
+    "required": []
+  },
+  "annotations": {
+    "title": "Save your own skill",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+  }
+}

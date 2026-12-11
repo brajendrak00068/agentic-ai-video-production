@@ -1,0 +1,63 @@
+name: Tool surface & generated docs
+
+# The MCP tool surface is snapshotted from the built server (mcp-server/surface/)
+# and every tool table, list, count and manifest field is generated from it.
+# This fails when a change to the server, a doc or a manifest was not
+# regenerated, and runs the mcp-server tests (incl. the docs tool-name check).
+# It never publishes anything.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  surface:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp-server
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mcp-server/package-lock.json
+
+      - run: npm ci
+
+      - name: Snapshot the tool surface (build + tools/list in process)
+        run: npm run surface:snapshot
+
+      - name: Regenerate docs and manifests
+        run: npm run docs:generate
+
+      - name: Regenerate edit-contract copies
+        run: npm run sync-contract
+
+      - name: Fail if anything was not regenerated
+        run: |
+          if ! git diff --exit-code --stat; then
+            echo "::error::Generated files are stale. In mcp-server/ run: npm run surface:snapshot && npm run docs:generate && npm run sync-contract, then commit."
+            git diff | head -200
+            exit 1
+          fi
+          untracked=$(git ls-files --others --exclude-standard -- ..)
+          if [ -n "$untracked" ]; then
+            echo "::error::Generated files are not committed:"; echo "$untracked"; exit 1
+          fi
+
+      - run: npm test
+
+      - name: Tool-surface changelog vs. main
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main >/dev/null 2>&1 || true
+          npm run --silent surface:changelog >> "$GITHUB_STEP_SUMMARY"

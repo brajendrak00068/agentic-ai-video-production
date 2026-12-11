@@ -1,0 +1,15 @@
+{
+  "name": "list_brand_kits",
+  "title": "List brand kits",
+  "description": "List your brand profiles (palette, fonts, logo, voice, gradeBias); get_brand_kit returns one.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": []
+  },
+  "annotations": {
+    "title": "List brand kits",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

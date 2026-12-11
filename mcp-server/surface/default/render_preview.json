@@ -1,0 +1,54 @@
+{
+  "name": "render_preview",
+  "title": "Render GPU preview screenshots",
+  "description": "Render GPU-composited JPEG frames of the live timeline at given timestamps (optional 0..1 region crop): every layer, caption, title, grade and effect. Returns MCP image blocks to inspect before EXPORT_VIDEO.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "type": "string",
+        "description": "Project to render."
+      },
+      "variant": {
+        "type": "string",
+        "description": "Render a variant (fork_variant id or label) of project_id instead of its main scene."
+      },
+      "timestamps": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Timeline seconds, e.g. [1, 5, 12]."
+      },
+      "region": {
+        "type": "object",
+        "description": "Zoom region in 0..1 coordinates.",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          }
+        }
+      },
+      "scene": {
+        "type": "object",
+        "description": "Inline scene (advanced).",
+        "additionalProperties": true
+      }
+    },
+    "required": []
+  },
+  "annotations": {
+    "title": "Render GPU preview screenshots",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

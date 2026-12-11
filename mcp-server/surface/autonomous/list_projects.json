@@ -1,0 +1,15 @@
+{
+  "name": "list_projects",
+  "title": "List projects",
+  "description": "List your projects.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": []
+  },
+  "annotations": {
+    "title": "List projects",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

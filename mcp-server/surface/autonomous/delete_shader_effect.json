@@ -1,0 +1,27 @@
+{
+  "name": "delete_shader_effect",
+  "title": "Delete shader effect",
+  "description": "Delete a saved ShaderFX effect. Layers already using it keep their own copy.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "effect_id": {
+        "type": "string",
+        "description": "Effect id to delete."
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Optional project context."
+      }
+    },
+    "required": [
+      "effect_id"
+    ]
+  },
+  "annotations": {
+    "title": "Delete shader effect",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+  }
+}

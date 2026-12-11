@@ -1,0 +1,36 @@
+{
+  "name": "save_caption_template",
+  "title": "Save caption template",
+  "description": "Save a caption template you can re-apply later. Saving under the name of a template you already have replaces it.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Display name."
+      },
+      "style": {
+        "type": "object",
+        "description": "Style (font, color, position, animation, …).",
+        "additionalProperties": true
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Optional tags."
+      }
+    },
+    "required": [
+      "name",
+      "style"
+    ]
+  },
+  "annotations": {
+    "title": "Save caption template",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+  }
+}

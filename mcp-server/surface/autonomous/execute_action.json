@@ -1,0 +1,112 @@
+{
+  "name": "execute_action",
+  "title": "Execute canonical editor action",
+  "description": "Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, …) on a project. Pass video_url or assets on the first call to seed a project. Params accept references (@last, @primary, @all:<kind>, @end-3 …). Params are checked first (INVALID_PARAMS with suggestions). Several edits: execute_batch.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "Canonical action (e.g. TRIM_LAYER, VERTICAL_REFRAME, COLOR_GRADE, GENERATE_CAPTIONS, EXPORT_VIDEO) or read tool name."
+      },
+      "action_params": {
+        "type": "object",
+        "description": "The action's parameters (search_tools / get_action_schema).",
+        "additionalProperties": true
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Project to edit; reuse the id the first call returned."
+      },
+      "video_url": {
+        "type": "string",
+        "description": "Source video URL to seed a new project (first call only)."
+      },
+      "assets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "description": "Media assets to seed a new project (first call only)."
+      },
+      "new_project": {
+        "type": "boolean",
+        "description": "With video_url / assets and no project_id: always create a new project, even if this source is already being edited in one (otherwise refused with SEED_DUPLICATE_PROJECT)."
+      },
+      "variant": {
+        "type": "string",
+        "description": "Edit / read a variant (fork_variant id or label) of project_id instead of its main scene."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "download_url": {
+              "type": "string"
+            },
+            "file_id": {
+              "type": "string"
+            },
+            "mime_type": {
+              "type": "string"
+            },
+            "file_name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "download_url",
+            "file_id"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Video / audio / image files the user attached in this chat (ChatGPT fills this in). They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. Use this instead of asset_upload_url when the user uploaded the file to the chat."
+      },
+      "scene": {
+        "type": "object",
+        "description": "Inline scene (advanced; the server keeps the project scene).",
+        "additionalProperties": true
+      },
+      "include_scene": {
+        "type": "boolean",
+        "description": "Return the full scene JSON (large)."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Your id for this logical call: a resend returns the first answer instead of applying twice."
+      },
+      "rerun": {
+        "type": "boolean",
+        "description": "Run an identical call again on purpose."
+      },
+      "dry_run": {
+        "type": "boolean",
+        "description": "Only check params (fast); nothing runs."
+      },
+      "allow_unknown_params": {
+        "type": "boolean",
+        "description": "Run despite params an action does not take (they are ignored and listed)."
+      },
+      "reconcile": {
+        "type": "boolean",
+        "description": "Default true: after a change, a structural finishing pass (safe-zone repair, timeline reconcile, layout de-stacking) runs; the response lists each run in finishingApplied and what it changed in structuralChanges. false: the pass does not run (finishingSkipped)."
+      }
+    },
+    "required": [
+      "action"
+    ]
+  },
+  "annotations": {
+    "title": "Execute canonical editor action",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "openai/fileParams": [
+      "files"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "create_project",
+  "title": "Create project",
+  "description": "Create a new project, optionally with a brandId.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "brandId": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "annotations": {
+    "title": "Create project",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  }
+}

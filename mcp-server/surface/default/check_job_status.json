@@ -1,0 +1,26 @@
+{
+  "name": "check_job_status",
+  "title": "Check job status",
+  "description": "Poll an export / async job by job_id (the numeric jobId an export returns). wait: true waits up to 25 s for it to finish (progress notifications while it renders); a job still running then answers with its status and percent and a \"still running\" line: call again (it keeps running).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "job_id": {
+        "type": "string",
+        "description": "Job id to poll (numeric)."
+      },
+      "wait": {
+        "type": "boolean",
+        "description": "Wait up to 25 s for a terminal state; past that, the current status and a \"still running\" line (call again)."
+      }
+    },
+    "required": [
+      "job_id"
+    ]
+  },
+  "annotations": {
+    "title": "Check job status",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

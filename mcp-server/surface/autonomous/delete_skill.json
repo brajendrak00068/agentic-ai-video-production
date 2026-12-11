@@ -1,0 +1,23 @@
+{
+  "name": "delete_skill",
+  "title": "Delete your own skill",
+  "description": "Delete one of your saved skills (\"user/<slug>\").",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "skill_id": {
+        "type": "string",
+        "description": "The skill to delete (\"user/<slug>\")."
+      }
+    },
+    "required": [
+      "skill_id"
+    ]
+  },
+  "annotations": {
+    "title": "Delete your own skill",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+  }
+}

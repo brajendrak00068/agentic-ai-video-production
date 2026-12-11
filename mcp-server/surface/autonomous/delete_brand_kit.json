@@ -1,0 +1,22 @@
+{
+  "name": "delete_brand_kit",
+  "title": "Delete brand kit",
+  "description": "Delete a brand profile.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "brand_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "brand_id"
+    ]
+  },
+  "annotations": {
+    "title": "Delete brand kit",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+  }
+}

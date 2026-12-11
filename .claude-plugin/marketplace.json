@@ -9,7 +9,7 @@
     {
       "name": "levea-video-editor",
       "source": "./claude-plugin",
-      "description": "Autonomous natural-language video editing (viral clips, captions, vertical reframe, motion graphics, music, multicam, MP4 export) via the hosted Levea MCP server with OAuth sign-in.",
+      "description": "AI video editing your agent drives (viral clips, captions, vertical reframe, motion graphics, music, multicam, MP4 export) with rendered preview frames, via the hosted Levea MCP server with OAuth sign-in.",
       "category": "productivity"
     }
   ]
