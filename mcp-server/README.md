@@ -510,6 +510,7 @@ This isn't an editor with AI features bolted on — it's an autonomous agent tha
 - Concurrent identical requests are deduplicated server-side.
 - Rate-limited per account. Read-only questions take seconds; a simple edit with export takes a few minutes; a full edit with motion graphics, music, and export can take 10–20 minutes.
 - Long calls outlive a single MCP request: a direct call (`execute_action` / `execute_batch` / `render_preview`) waits up to 5 minutes (`LEVEA_REQUEST_TIMEOUT_MS`); one still running then answers status `running` with a `dc_…` taskId that `check_task_status` reads, and an identical resend waits for it (it is never run twice).
+- A waiting status check (`check_job_status` / `check_task_status` with `wait: true`) waits up to 25 s (`LEVEA_STATUS_WAIT_MS`); a job still running then answers with its status and percent and a "still running" line, so one check never outlasts an MCP host's tool timeout. `check_task_status { task_id: "dc_…", detail: "full" }` returns a finished direct call's full reply (every step receipt).
 - In autonomous mode, `autonomous_edit` waits up to 5 minutes (`LEVEA_REQUEST_TIMEOUT_MS`) and `autonomous_edit_streaming` up to 30 (`LEVEA_STREAM_TIMEOUT_MS`), then return `status: "running"` with the `project_id`; the edit keeps running, and `get_active_task` follows it. For full edits, `queue_edit` + `check_task_status` is the most robust path.
 
 ---

@@ -57,6 +57,8 @@ export interface JobStatus {
   exportCallSteps?: unknown[];
   verificationReport?: unknown;
   deliverySampledDecode?: unknown;
+  /** waitForJob only: the wait ended while the job was still running (it keeps running server-side; check again). */
+  stillRunning?: boolean;
 }
 
 /** Called while a long call waits: one short human-readable line per poll / heartbeat. */
@@ -940,8 +942,13 @@ function parseSSEMessage(raw: string): SSEEvent | null {
 }
 
 /** Poll one async job. */
-export async function getJobStatus(jobId: string, signal?: AbortSignal): Promise<JobStatus> {
-  const res = await call(`getJobStatus(${jobId})`, 'GET', `/jobs/${encodeURIComponent(jobId)}`, { signal, retry: true });
+/** requestTimeoutMs: how long this one request may sit idle (default: the client's request timeout). */
+export async function getJobStatus(jobId: string, signal?: AbortSignal, requestTimeoutMs?: number): Promise<JobStatus> {
+  const res = await call(`getJobStatus(${jobId})`, 'GET', `/jobs/${encodeURIComponent(jobId)}`, {
+    signal,
+    retry: true,
+    ...(requestTimeoutMs !== undefined ? { timeoutMs: requestTimeoutMs } : {}),
+  });
   const d = res.data;
   if (res.status === 404) {
     return { success: false, jobId, status: 'not_found', progress: 0, message: 'Job not found' };
@@ -965,28 +972,45 @@ export async function getJobStatus(jobId: string, signal?: AbortSignal): Promise
   };
 }
 
-/** Block until a job reaches a terminal state, the deadline passes, or the signal aborts. */
+/**
+ * How long a waiting status check (check_job_status / check_task_status with `wait: true`) waits before it answers
+ * with the job's current status: LEVEA_STATUS_WAIT_MS, default 25 s, the backend's own cap on a waiting status check
+ * (/v1/execute check_task_status, a direct call's poll). MCP hosts end a tool call at their own limit (often 60–120 s);
+ * a job still running at the end of the wait is returned as it stands, marked stillRunning, and the caller checks
+ * again. It used to wait up to 600 s: a 59 s export's check_job_status blocked 162 s, past a 120 s tool timeout
+ * (2026-12-11).
+ */
+export const STATUS_WAIT_MAX_MS = envMs('LEVEA_STATUS_WAIT_MS', 25_000);
+/** One status request inside a wait may sit idle at least this long (a slow answer is still read). */
+const STATUS_POLL_MIN_REQUEST_MS = 5_000;
+
+const TERMINAL_JOB_STATUSES = new Set([
+  'completed', 'complete', 'succeeded', 'success',
+  'failed', 'error', 'cancelled', 'canceled', 'not_found',
+]);
+
+/**
+ * Poll a job until it reaches a terminal state, the wait ends (`timeoutMs`, default STATUS_WAIT_MAX_MS) or the signal
+ * aborts. A job still running when the wait ends is returned with `stillRunning: true`; it keeps running.
+ */
 export async function waitForJob(
   jobId: string,
   opts: { timeoutMs?: number; pollMs?: number; signal?: AbortSignal; onProgress?: ProgressFn } = {}
 ): Promise<JobStatus> {
-  const timeoutMs = opts.timeoutMs ?? 600_000;
+  const timeoutMs = opts.timeoutMs ?? STATUS_WAIT_MAX_MS;
   const pollMs = opts.pollMs ?? 4_000;
   const deadline = Date.now() + timeoutMs;
-  const terminal = new Set([
-    'completed', 'complete', 'succeeded', 'success',
-    'failed', 'error', 'cancelled', 'canceled', 'not_found',
-  ]);
-  let last = await getJobStatus(jobId, opts.signal);
-  while (!terminal.has(last.status.toLowerCase())) {
+  // Each request is bounded by what is left of the wait, so a slow status answer cannot stretch it.
+  const requestMs = () => Math.max(STATUS_POLL_MIN_REQUEST_MS, deadline - Date.now());
+  let last = await getJobStatus(jobId, opts.signal, requestMs());
+  while (!TERMINAL_JOB_STATUSES.has(last.status.toLowerCase())) {
     emit(opts.onProgress, `job ${last.jobId}: ${last.status} (${last.progress}%)${last.message ? ` ${last.message}` : ''}`);
     if (opts.signal?.aborted) return { ...last, message: `${last.message} (stopped waiting: cancelled)` };
-    if (Date.now() > deadline) {
-      return { ...last, message: `${last.message} (poll timed out)` };
-    }
-    await sleep(pollMs, opts.signal);
+    const left = deadline - Date.now();
+    if (left <= 0) return { ...last, stillRunning: true };
+    await sleep(Math.min(pollMs, left), opts.signal);
     if (opts.signal?.aborted) return { ...last, message: `${last.message} (stopped waiting: cancelled)` };
-    last = await getJobStatus(jobId, opts.signal);
+    last = await getJobStatus(jobId, opts.signal, requestMs());
   }
   return last;
 }
@@ -1028,12 +1052,17 @@ export const deleteCaptionTemplate = (templateId: string): Promise<unknown> =>
 export const queueEdit = (edit: EditRequestBody): Promise<unknown> =>
   callJson('queueEdit', 'POST', '/queue-edit', { body: withProjectId(edit) });
 
-export const getTaskStatus = (taskId: string, wait = false, signal?: AbortSignal): Promise<unknown> =>
-  callJson(`getTaskStatus(${taskId})`, 'GET', `/task-status/${encodeURIComponent(taskId)}`, {
-    ...(wait ? { params: { wait: 'true' } } : {}),
+/** detail: "full" returns a finished direct call's full reply (every receipt); the backend's default is its compact reply. */
+export const getTaskStatus = (taskId: string, wait = false, signal?: AbortSignal, detail?: string): Promise<unknown> => {
+  const params: Record<string, string> = {};
+  if (wait) params.wait = 'true';
+  if (detail === 'full' || detail === 'compact') params.detail = detail;
+  return callJson(`getTaskStatus(${taskId})`, 'GET', `/task-status/${encodeURIComponent(taskId)}`, {
+    ...(Object.keys(params).length > 0 ? { params } : {}),
     signal,
     retry: true,
   });
+};
 
 export const getActiveTask = (projectId: string): Promise<unknown> =>
   callJson(`getActiveTask(${projectId})`, 'GET', `/projects/${encodeURIComponent(projectId)}/active-task`, { retry: true });
