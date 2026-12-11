@@ -1,0 +1,34 @@
+{
+  "name": "asset_upload_url",
+  "title": "Get asset upload URL",
+  "description": "Signed upload URL for a file on the caller's own disk. Returns { uploadUrl, fileUrl }: PUT the bytes to uploadUrl, then pass fileUrl as video_url / in assets[]. A file the user attached in a chat (ChatGPT) needs no upload: pass it in `files` on execute_batch / execute_action.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "fileName": {
+        "type": "string"
+      },
+      "fileType": {
+        "type": "string",
+        "description": "video | image | audio (from the extension if omitted)."
+      },
+      "contentType": {
+        "type": "string",
+        "description": "MIME type, e.g. video/mp4."
+      },
+      "projectId": {
+        "type": "string",
+        "description": "Optional project to associate the asset with."
+      }
+    },
+    "required": [
+      "fileName"
+    ]
+  },
+  "annotations": {
+    "title": "Get asset upload URL",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  }
+}

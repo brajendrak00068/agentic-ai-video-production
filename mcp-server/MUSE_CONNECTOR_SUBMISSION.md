@@ -11,7 +11,7 @@ else is paste-ready.
 
 | Requirement | Status |
 |---|---|
-| MCP server (37 tools by default, 41 with autonomous mode) | ✅ Published: npm `levea-mcp-server`, registry `io.github.brajendrak00068/levea-mcp-server` |
+| MCP server (<!-- surface:start name=tool-counts -->37 tools by default, 41 with autonomous mode<!-- surface:end -->) | ✅ Published: npm `levea-mcp-server`, registry `io.github.brajendrak00068/levea-mcp-server` |
 | Hosted Streamable HTTP transport (multi-tenant, per-request auth) | ✅ In production via misc-service `src/routes/mcp.routes.ts` (serves this package's 37 default tools); `levea-mcp-http-server` binary added for self-host parity |
 | **Public hosted endpoint** | ✅ **LIVE** — `https://api.livecore.ai/api/v1/misc/mcp` (Streamable HTTP; OAuth 2.1 + API-key Bearer; RFC 9728 challenge verified 2026-11-05) |
 | OAuth 2.1 | ✅ Built-in authorization server (`McpOAuthService.ts`), scope `levea`; read-only-scope note in §5 |
@@ -66,7 +66,7 @@ without editing skills — from short-form social clips to full YouTube-ready pr
 and exports end-to-end:
 
 - Turn long recordings (podcasts, webinars, interviews) into vertical clips and reels
-- Captions with 219+ animated caption templates, B-roll, music, sound effects, beat sync
+- Captions with animated caption templates, B-roll, music, sound effects, beat sync
 - 6-mode CV vertical reframe (talking speaker, cooking/overhead hands, full-body dance, wedding, sports, pets), multi-cam edits, silence/filler cleanup
 - After Effects 6-Pillar Suite: shape layers (Trim Paths, Repeaters, Merge Paths, gradients), roving/hold/C1/easy-ease/loop keyframes, 180° shutter motion blur at 60 fps, 3D Null parenting rigs, 3D scene lights & camera DOF, stacked 3D text animators, optical-flow `pixel_motion` slow-mo, Keylight keying, Matte Choker, Light Wrap, and AE distort/fractal-noise shaders
 - AI voiceover and dubbing, color grading, face/object blur

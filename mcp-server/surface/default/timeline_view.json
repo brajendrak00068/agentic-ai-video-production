@@ -1,0 +1,34 @@
+{
+  "name": "timeline_view",
+  "title": "View timeline",
+  "description": "The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in–out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. Compact by default (a field most lines of a section share is said once); detail: \"full\" prints every field of every layer. The same read as execute_action { action: \"timeline_view\" }.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "type": "string",
+        "description": "Project to read."
+      },
+      "variant": {
+        "type": "string",
+        "description": "Edit / read a variant (fork_variant id or label) of project_id instead of its main scene."
+      },
+      "detail": {
+        "type": "string",
+        "enum": [
+          "compact",
+          "full"
+        ],
+        "description": "compact (default) or full (every field on every line)."
+      }
+    },
+    "required": [
+      "project_id"
+    ]
+  },
+  "annotations": {
+    "title": "View timeline",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

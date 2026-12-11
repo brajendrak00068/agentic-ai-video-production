@@ -1,0 +1,32 @@
+{
+  "name": "list_shader_effects",
+  "title": "List shader effects",
+  "description": "List the ShaderFX effects in your library (id, name, kind, output, params). Pass an id to apply_shader_effect.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Name / description filter."
+      },
+      "include_public": {
+        "type": "boolean",
+        "description": "Also list public effects."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Max effects to return."
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Optional project context."
+      }
+    },
+    "required": []
+  },
+  "annotations": {
+    "title": "List shader effects",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

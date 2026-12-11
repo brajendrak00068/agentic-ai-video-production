@@ -1,0 +1,158 @@
+{
+  "name": "autonomous_edit",
+  "title": "Edit video",
+  "description": "DELEGATE an edit when you can't run your own look-and-fix loop. Agents that can should use the direct tools instead (search_tools → source_map → execute_batch → render_preview → VERIFY_EDIT → EXPORT_VIDEO). Runs a natural-language video edit end-to-end: Levea's editing agent plans, edits, checks the rendered frames and exports. Send the user's brief verbatim, from one line to a multi-paragraph creative brief. Waits up to 5 min, but a full edit can take 10-20 min: prefer queue_edit for long edits. The first progress notification names the project_id; if the wait ends first the result is status \"running\" — follow it with get_active_task, never re-send the edit.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "Natural-language description of the desired edit or creative brief. The backend planner decomposes it into canonical actions (viral clips, captions, reframe, export, …). Send the user's intent verbatim — do not pre-decompose."
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Optional project id for tracking and continuity. Reuse the projectId returned by the first call for every continuation."
+      },
+      "video_url": {
+        "type": "string",
+        "description": "Optional public source video URL (HTTP/HTTPS: S3, Google Drive public link, Dropbox, direct MP4) for a new project. A local file path cannot be read directly: upload the file first (with the MCP server: call asset_upload_url, PUT the bytes to uploadUrl, then pass the returned fileUrl here)."
+      },
+      "assets": {
+        "type": "array",
+        "description": "Optional input media assets. URLs must be public HTTP/HTTPS links; upload local files first (with the MCP server: asset_upload_url, then use the returned fileUrl).",
+        "items": {
+          "type": "object",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Publicly accessible HTTP/HTTPS URL to the video, image, or audio asset."
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "video",
+                "audio",
+                "image"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "mimeType": {
+              "type": "string"
+            },
+            "duration": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "scene": {
+        "type": "object",
+        "description": "Optional existing scene/timeline state to continue editing (advanced).",
+        "additionalProperties": true
+      },
+      "captionTemplatePreset": {
+        "type": "string",
+        "description": "Optional caption template to apply when (re)generating captions: a builtin slug (e.g. hormozi, mrbeast, viral-pop, karaoke, neon-pop, subtitle-bar) or a user-saved template id. With the MCP server, list_caption_templates lists the exact ids."
+      },
+      "captionTemplateMode": {
+        "type": "string",
+        "enum": [
+          "add",
+          "recreate",
+          "style",
+          "translate",
+          "clear",
+          "remove_fillers"
+        ],
+        "description": "How to apply captionTemplatePreset."
+      },
+      "workingMemory": {
+        "type": "object",
+        "description": "Working memory returned by an earlier edit result on this project; send it back unchanged to continue from that turn.",
+        "additionalProperties": true
+      },
+      "attachedImages": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Optional reference image URLs used for planning."
+      },
+      "style_reference_url": {
+        "type": "string",
+        "description": "Optional link to a style-reference video (YouTube, TikTok, Instagram, Drive, or a direct file URL). The editor downloads and measures it (cuts, beats, caption look, transitions, grade) and edits the user's footage to match its style. Its footage, wording, logos and music are never reused. Use this instead of pasting the link into the prompt when the link is a reference, not footage to edit."
+      },
+      "skills": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Optional list of your own skill ids (\"user/<slug>\", from save_skill / search_skills { mine: true }) to apply to this edit: each playbook guides the editing agent, and the style it sets (brand_id, caption_template, style_reference_url) is used where this request sets none. Skills saved with apply: always are applied automatically."
+      },
+      "flaggedIssues": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Optional list of specific user-flagged problems for this run (e.g. [\"caption #3 misspelled\"])."
+      },
+      "brandId": {
+        "type": "string",
+        "description": "Optional per-call brand profile id (brand kits are managed in the Levea studio or with the MCP server's brand-kit tools)."
+      },
+      "projectBrandId": {
+        "type": "string",
+        "description": "Optional default brand for the project. Persists; per-call brandId overrides."
+      },
+      "core_only": {
+        "type": "boolean",
+        "description": "Return rendering-essential scene fields only (smaller payloads)."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "download_url": {
+              "type": "string"
+            },
+            "file_id": {
+              "type": "string"
+            },
+            "mime_type": {
+              "type": "string"
+            },
+            "file_name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "download_url",
+            "file_id"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Video / audio / image files the user attached in this chat (ChatGPT fills this in). They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. Use this instead of asset_upload_url when the user uploaded the file to the chat."
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "annotations": {
+    "title": "Edit video",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "openai/fileParams": [
+      "files"
+    ]
+  }
+}

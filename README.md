@@ -65,7 +65,7 @@
 | --- | --- |
 | *"Turn this podcast into 5 viral clips"* | Finds the strongest moments, cuts each with a hook first, reframes to 9:16, captions, exports |
 | *"Make this TikTok-ready"* | 9:16 active-speaker reframe + captions + silence and filler removal |
-| *"Caption this Hormozi-style, highlight 'launch'"* | Word-timed captions from 200+ templates, keyword emphasis, kept off faces |
+| *"Caption this Hormozi-style, highlight 'launch'"* | Word-timed captions from the built-in templates, keyword emphasis, kept off faces |
 | *"Remove silences and the ums, add music"* | Word-boundary cuts, a licensed music bed, ducked under speech |
 | *"Sync these 3 camera angles and cut on whoever's talking"* | Audio-based multicam sync + active-speaker switching |
 | *"Swap my background for a city skyline — no green screen"* | AI matte of the speaker composited over the new background |
@@ -144,20 +144,34 @@ Useful things to know:
 
 ## 🧰 The tool surface
 
-By default the MCP server lists the direct tools; autonomous mode adds four more. Through them your agent reaches **190+ editing actions**, **read and inspection tools**, and **100+ craft skills**.
+Through the direct tools your agent reaches **190+ editing actions**, **read and inspection tools**, and **100+ craft skills**.
 
+<!-- surface:start name=surface-summary -->
+`levea-mcp-server` 0.8.8 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
+<!-- surface:end -->
+
+<!-- surface:start name=tool-groups -->
 | Group | Tools |
 | --- | --- |
-| **Edit & inspect** | `search_tools`, `get_action_schema`, `source_map`, `timeline_view`, `execute_action`, `execute_batch`, `render_preview` |
-| **Autonomous** (opt-in) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
-| **Craft skills** | `search_skills`, `load_skill`, `read_skill_resource`, `save_skill`, `delete_skill` |
-| **Jobs** | `check_job_status`, `check_task_status` |
+| **Plan & inspect** | `search_tools`, `get_action_schema`, `source_map`, `timeline_view` |
+| **Edit & look** | `execute_action`, `execute_batch`, `render_preview` |
+| **Craft skills** | `search_skills`, `load_skill`, `read_skill_resource` |
+| **Your own skills** | `save_skill`, `delete_skill` |
+| **ShaderFX (your own WGSL GPU effects)** | `create_shader_effect`, `list_shader_effects`, `apply_shader_effect`, `delete_shader_effect` |
+| **Jobs & tasks** | `check_job_status`, `check_task_status` |
 | **Caption templates** | `list_caption_templates`, `apply_caption_template`, `save_caption_template`, `save_current_caption_template`, `delete_caption_template` |
 | **Brand kits** | `list_brand_kits`, `get_brand_kit`, `create_brand_kit`, `update_brand_kit`, `delete_brand_kit` |
 | **Projects** | `list_projects`, `get_project`, `create_project`, `delete_project` |
 | **Assets** | `asset_upload_url`, `list_assets`, `delete_asset`, `transcribe_asset` |
-| **ShaderFX** (your own GPU effects in WGSL) | `create_shader_effect`, `list_shader_effects`, `apply_shader_effect`, `delete_shader_effect` |
 | **Diagnostics** | `editor_health` |
+| **Autonomous mode** (opt-in: `LEVEA_ENABLE_AUTONOMOUS=1` on the local package; not on the hosted endpoint) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
+
+37 tools by default, 41 with autonomous mode. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
+
+<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.8); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
+<!-- surface:end -->
+
+How to call them well (the loop, long calls, history, errors, autonomous mode): the [Agent guide](./mcp-server/README.md#agent-guide), also in [`llms.txt`](./llms.txt).
 
 **Read tools** (run inside `execute_batch` / `execute_action`):
 - **Timeline:** `timeline_view`, `list_layers`, `inspect_layer`
@@ -167,11 +181,10 @@ By default the MCP server lists the direct tools; autonomous mode adds four more
 - **Watch and listen:** `watch_source_video`, `listen_source_audio`, `watch_timeline`, `hear_mix`, `hear_audio`
 - **History and variants:** `list_versions`, `scene_diff`, `scene_changes`, `list_variants`, `compare_variants`
 
-**Preset catalogs** (browse with `search_tools { catalog }`):
-- 219 caption templates
-- 368 GPU VFX
-- 168 transitions
-- 76 title-card & editorial graphic templates (21 editorial templates + 3-Layer Title Intelligence across 8 genre registers)
+**Preset catalogs** (browse with `search_tools { catalog }`; the libraries live on the server and grow, so read the current lists there rather than relying on a count):
+- word-timed caption templates (`list_caption_templates` lists the exact ids)
+- GPU VFX presets and transitions
+- title-card & editorial graphic templates (editorial templates + 3-Layer Title Intelligence across 8 genre registers)
 - color presets and LUTs, fonts, and all 29 After Effects blend modes
 
 ---
@@ -197,12 +210,12 @@ clawhub install levea-ai-video-editor                         # OpenClaw
 | [`wedding-highlight-reel-editor`](./skills/wedding-highlight-reel-editor/SKILL.md) | Wedding highlights & 9:16 teasers: `force_single_speaker` vows reframing, couple two-shots, reaction intercutting & luxury typography |
 | [`dance-music-performance-reel-editor`](./skills/dance-music-performance-reel-editor/SKILL.md) | Dance & music performance reels: full-body `performer` reframing (never crops limbs), bar/phrase cut snapping & `LyricTranscriber` sung lyrics |
 | [`editorial-title-cards-graphics`](./skills/editorial-title-cards-graphics/SKILL.md) | 21 editorial title templates (`speaker_lower_third`, `chapter_title`, `split_title`, `step_indicator`, `product_callout`, `location_tag`, `news_headline`, …) + 3-Layer Title Intelligence |
-| [`auto-captions-subtitles`](./skills/auto-captions-subtitles/SKILL.md) | 219 word-synced caption templates (`hormozi`, `prism-pro`, `keynote-italic-stack`, `editorial-left-reveal`, `broll-yellow-bar`), translation, dubbing |
+| [`auto-captions-subtitles`](./skills/auto-captions-subtitles/SKILL.md) | Word-synced caption templates (`hormozi`, `prism-pro`, `keynote-italic-stack`, `editorial-left-reveal`, `broll-yellow-bar`), translation, dubbing |
 | [`multicam-podcast-video-editor`](./skills/multicam-podcast-video-editor/SKILL.md) | Multicam sync and speaker switching |
 | [`silence-removal-audio-cleanup`](./skills/silence-removal-audio-cleanup/SKILL.md) | Silence/filler cuts, voiceover, ducking, loudness |
 | [`ai-b-roll-motion-graphics`](./skills/ai-b-roll-motion-graphics/SKILL.md) | B-roll cutaways, charts, lower thirds, callouts |
 | [`after-effects-motion-graphics`](./skills/after-effects-motion-graphics/SKILL.md) | Shape layers (Trim Paths, Repeaters, Merge Paths, gradients), 3D Null rigs, 3D lights, camera DOF, text animators, C1/roving/hold/loop motion paths & 180° shutter motion blur |
-| [`vfx-compositing-keying`](./skills/vfx-compositing-keying/SKILL.md) | Keylight keying, Matte Choker, Light Wrap, AI mattes, depth bokeh, AE distort & fractal noise, optical-flow `pixel_motion` slow-mo, LUTs, 368 VFX & 10-bit/ProRes 4444 export |
+| [`vfx-compositing-keying`](./skills/vfx-compositing-keying/SKILL.md) | Keylight keying, Matte Choker, Light Wrap, AI mattes, depth bokeh, AE distort & fractal noise, optical-flow `pixel_motion` slow-mo, LUTs, GPU VFX & 10-bit/ProRes 4444 export |
 | [`motion-tracking-stabilization`](./skills/motion-tracking-stabilization/SKILL.md) | Tracking, hand attachment, 3D camera solve, stabilization |
 | [`shaderfx-effects`](./skills/shaderfx-effects/SKILL.md) | Write your own WGSL filters, transitions, generators |
 
@@ -239,7 +252,7 @@ It becomes `user/my-show-style`, shows up first in `search_skills`, and with `ap
   - 9:16 / 4:5 / 1:1 reframes, with automatic split-screen when two people converse and burned-in text crop protection
   - Shot detection, on-screen text detection and OCR
   - 2D tracking, hand tracking, 3D camera solve, stabilization
-- **Captions:** 219 kinetic templates (`hormozi`, `mrbeast`, `prism-pro`, `keyword-serif-swap`, `form`, `marigold-fill-caps`, `keynote-italic-stack`, `editorial-left-reveal`, `broll-yellow-bar`, `analog`, `left-notes`), template-locked vertical anchors (`position_y_locked`), anchor-aware left/right safe zones (`anchor_x`), and sung-lyric alignment in Latin, Indic, Arabic, Cyrillic and Greek scripts.
+- **Captions:** kinetic templates (`hormozi`, `mrbeast`, `prism-pro`, `keyword-serif-swap`, `form`, `marigold-fill-caps`, `keynote-italic-stack`, `editorial-left-reveal`, `broll-yellow-bar`, `analog`, `left-notes`), template-locked vertical anchors (`position_y_locked`), anchor-aware left/right safe zones (`anchor_x`), and sung-lyric alignment in Latin, Indic, Arabic, Cyrillic and Greek scripts.
 - **Motion graphics & 3-Layer Title Intelligence:**
   - 76 title-card & editorial graphic templates (including 21 editorial templates: `speaker_lower_third`, `chapter_title`, `split_title`, `quote_callout`, `stat_callout`, `step_indicator`, `product_callout`, `location_tag`, `comparison_title`, `key_takeaway`, `source_citation`, `timeline_marker`, `warning_callout`, `news_headline`, `map_label`, `ticker_bar`, `voice_badge`, `bracket_word_swap`, `polaroid_frame`, `memory_card`, `knockout_text`)
   - Frame pixel contrast & eyedropper palette probing across 8 emotional genre registers
@@ -249,7 +262,7 @@ It becomes `user/my-show-style`, shows up first in `search_skills`, and with `ap
   - Keylight-grade keying with ultra despill, two-stage Matte Choker, foreground Light Wrap, AI mattes and background replacement
   - Masks, track mattes, 29 blend modes, LUTs (including your own `.cube`)
   - Curves, color matching, depth-based lens blur, optical-flow `pixel_motion` retime, linear-sRGB mipmapped scaling, and AE distort & fractal noise/match-grain shaders (`turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map`, `fractal_noise`, `match_grain`)
-  - 368 GPU VFX and 168 transitions, plus your own WGSL shaders
+  - GPU VFX and 168 transitions, plus your own WGSL shaders
 - **Audio:**
   - A licensed music and sound-effects library, music fitted to length
   - Silence/filler cleanup, EQ, denoise, speech-aware ducking
@@ -329,10 +342,10 @@ Yes. Create a brand kit (`create_brand_kit`) and pass its id. Off-palette colors
 | **Best for** | Remuxing, fixed-coordinate trims | Code-driven motion design, HTML decks, website promos | **Editing real footage**: talking heads, podcasts, interviews, shorts, with graphics on top |
 | **Sees the footage** | ❌ Blind to faces, speakers, words, shots | ❌ No vision models on video | ✅ Faces and active speakers, identity, shots, on-screen text (OCR), hands, depth, word-level transcripts |
 | **9:16 reframe** | ❌ A fixed crop you compute by hand, so a moving speaker drifts out | ❌ No face tracking | ✅ Follows the active speaker; automatic split-screen when two people share the frame |
-| **Captions** | ⚠️ Flat `drawtext` / `.srt` that can sit on a face | ⚠️ Hand-coded CSS per video | ✅ 200+ kinetic templates, word-timed, kept off faces and platform UI |
+| **Captions** | ⚠️ Flat `drawtext` / `.srt` that can sit on a face | ⚠️ Hand-coded CSS per video | ✅ Kinetic caption templates, word-timed, kept off faces and platform UI |
 | **Cuts** | ⚠️ `silencedetect` clips word tails | ❌ Not an NLE | ✅ Word-boundary cuts, filler removal, multicam sync, J/L and match cuts, speed ramps |
 | **Audio** | ⚠️ Manual filter chains | ❌ `<video>` tags drift on long multi-track edits | ✅ Speech-aware ducking, EBU R128 loudness per platform, stems, voiceover, dubbing |
-| **Compositing & color** | ⚠️ Basic `chromakey`, no 3D or depth | ⚠️ Limited by headless Chrome | ✅ Despilled keying, AI mattes, depth bokeh, LUTs, 368 GPU VFX, 168 transitions, real 3D camera moves |
+| **Compositing & color** | ⚠️ Basic `chromakey`, no 3D or depth | ⚠️ Limited by headless Chrome | ✅ Despilled keying, AI mattes, depth bokeh, LUTs, GPU VFX, 168 transitions, real 3D camera moves |
 | **Motion graphics** | ❌ None | ✅ Full HTML/CSS/GSAP/Three.js | ✅ Titles, charts, After Effects-style shape layers and 2D/3D motion-graphic films, composited over tracked footage |
 | **Rendering** | CPU on your laptop; 4K is slow | Frame capture on your laptop | Cloud GPUs, up to 4K at 60 fps |
 | **Afterwards** | Edit the command and re-encode | Edit the code and re-render | An editable project: fix it by prompt, or drag a caption in the web studio |
@@ -387,7 +400,7 @@ For pure code-driven motion design with no footage, a hand-written HTML/GSAP com
   - Shot detection, on-screen text detection, OCR and replacement
   - Point, region, planar (corner-pin) and hand tracking; 3D camera solve with world-pinned overlays
 - **Captions:**
-  - 200+ templates (Hormozi, karaoke, typewriter, podcast lower-thirds and more), word-timed with keyword emphasis
+  - Caption templates (Hormozi, karaoke, typewriter, podcast lower-thirds and more), word-timed with keyword emphasis
   - Kept off faces and out of TikTok/Reels/Shorts UI zones
   - Latin, Indic, Arabic, Cyrillic and Greek scripts
 - **Titles and motion graphics:**
@@ -400,7 +413,7 @@ For pure code-driven motion design with no footage, a hand-written HTML/GSAP com
   - Screen keying with ultra spill suppression, two-stage Matte Choker, foreground Light Wrap, and AI background replacement
   - Bezier and shape masks, track mattes, 29 blend modes, adjustment layers, stacked effects
   - Color presets, RGB curves, LUTs (including your own `.cube`), auto color and shot-to-shot matching, depth lens blur, optical-flow `pixel_motion` frame interpolation, linear-sRGB mipmapped downscaling, and AE distort & noise/grain shaders (`turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map`, `fractal_noise`, `match_grain`)
-  - 368 GPU VFX (film burn, bloom, glitch, rain, smoke, light leaks, anamorphic flares and more); your own WGSL shaders
+  - GPU VFX (film burn, bloom, glitch, rain, smoke, light leaks, anamorphic flares and more); your own WGSL shaders
   - Burned-in text and watermark removal
 - **Audio:**
   - A licensed music and sound-effects library, music fitted to length, picture-synced sound design

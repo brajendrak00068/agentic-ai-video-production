@@ -1,0 +1,15 @@
+{
+  "name": "list_caption_templates",
+  "title": "List caption templates",
+  "description": "List caption templates (builtin + your saved ones): slugs, names, style summaries.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": []
+  },
+  "annotations": {
+    "title": "List caption templates",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

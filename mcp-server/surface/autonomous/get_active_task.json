@@ -1,0 +1,22 @@
+{
+  "name": "get_active_task",
+  "title": "Get active task",
+  "description": "The edit currently running on a project, if any. Use it to follow an edit whose call returned status \"running\" or whose client stopped waiting.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "type": "string",
+        "description": "Project id."
+      }
+    },
+    "required": [
+      "project_id"
+    ]
+  },
+  "annotations": {
+    "title": "Get active task",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

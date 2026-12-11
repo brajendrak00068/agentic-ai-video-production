@@ -1,0 +1,22 @@
+{
+  "name": "delete_asset",
+  "title": "Delete asset",
+  "description": "Delete an asset by file name (the path asset_upload_url returned).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "fileName": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "fileName"
+    ]
+  },
+  "annotations": {
+    "title": "Delete asset",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+  }
+}

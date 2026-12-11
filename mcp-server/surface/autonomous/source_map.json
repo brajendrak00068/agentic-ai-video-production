@@ -1,0 +1,45 @@
+{
+  "name": "source_map",
+  "title": "Read source footage map",
+  "description": "The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked ▲), pauses, speaker turns, shot changes and the emotion logged per shot. A signal that was not measured is named unavailable. With video_url / assets and no project_id it first creates a project from that media and returns its projectId. The same read as execute_action { action: \"source_map\" }.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "type": "string",
+        "description": "Project to edit; reuse the id the first call returned."
+      },
+      "video_url": {
+        "type": "string",
+        "description": "Source video URL to seed a new project (first call only)."
+      },
+      "assets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "description": "Media assets to seed a new project (first call only)."
+      },
+      "new_project": {
+        "type": "boolean",
+        "description": "With video_url / assets and no project_id: always create a new project, even if this source is already being edited in one (otherwise refused with SEED_DUPLICATE_PROJECT)."
+      },
+      "variant": {
+        "type": "string",
+        "description": "Edit / read a variant (fork_variant id or label) of project_id instead of its main scene."
+      },
+      "source": {
+        "type": "string",
+        "description": "Source id from list_sources (default: every source)."
+      }
+    },
+    "required": []
+  },
+  "annotations": {
+    "title": "Read source footage map",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": true
+  }
+}

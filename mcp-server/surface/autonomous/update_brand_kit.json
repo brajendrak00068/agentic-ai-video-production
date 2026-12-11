@@ -1,0 +1,51 @@
+{
+  "name": "update_brand_kit",
+  "title": "Update brand kit",
+  "description": "Update a brand profile by id (same fields as create_brand_kit).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "brand_id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "palette": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "fonts": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "gradeBias": {
+        "type": "string"
+      },
+      "forbiddenColors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "logoAssetUrl": {
+        "type": "string"
+      },
+      "voiceTone": {
+        "type": "string"
+      },
+      "enforcement": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "brand_id"
+    ]
+  },
+  "annotations": {
+    "title": "Update brand kit",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+  }
+}

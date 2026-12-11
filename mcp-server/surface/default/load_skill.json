@@ -1,0 +1,27 @@
+{
+  "name": "load_skill",
+  "title": "Load production craft skill",
+  "description": "Load the full playbook (SKILL.md) and resource list of one or more skills from search_skills.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "skill_id": {
+        "type": "string",
+        "description": "Skill id, e.g. \"color-grading-finishing\"."
+      },
+      "skill_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Several skill ids."
+      }
+    },
+    "required": []
+  },
+  "annotations": {
+    "title": "Load production craft skill",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

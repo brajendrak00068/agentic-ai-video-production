@@ -1,0 +1,15 @@
+{
+  "name": "list_brand_kits",
+  "title": "List brand kits",
+  "description": "List your brand profiles (palette, fonts, logo, voice, gradeBias); pass an id as autonomous_edit brandId / projectBrandId.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": []
+  },
+  "annotations": {
+    "title": "List brand kits",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

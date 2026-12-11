@@ -1,0 +1,61 @@
+{
+  "name": "search_tools",
+  "title": "Search canonical editor tools",
+  "description": "Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). With a query, matching actions come back with their parameter specs (required params end in \"*\"). Also returns the editorialPlaybook (fastest call pattern, NLE order, pro workflow). No query = the whole surface.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Keyword, e.g. \"karaoke\", \"whip_pan\", \"teal_orange\", \"chromakey\"."
+      },
+      "catalog": {
+        "type": "string",
+        "enum": [
+          "all",
+          "actions",
+          "captions",
+          "vfx",
+          "transitions",
+          "color_presets",
+          "title_cards",
+          "fonts",
+          "blend_modes",
+          "properties",
+          "animatable"
+        ],
+        "description": "Catalog filter (default all)."
+      },
+      "category": {
+        "type": "string",
+        "description": "Domain / category filter."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Max results (preset catalogs default to 50)."
+      },
+      "include_schemas": {
+        "type": "boolean",
+        "description": "Force parameter specs on / off (default on for ≤ 25 matches)."
+      },
+      "offset": {
+        "type": "number",
+        "description": "nextOffset from a previous page."
+      },
+      "detail": {
+        "type": "string",
+        "enum": [
+          "summary",
+          "full"
+        ],
+        "description": "summary (default) or full action descriptions."
+      }
+    },
+    "required": []
+  },
+  "annotations": {
+    "title": "Search canonical editor tools",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

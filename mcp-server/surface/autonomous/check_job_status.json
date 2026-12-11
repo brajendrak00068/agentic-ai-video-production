@@ -1,0 +1,26 @@
+{
+  "name": "check_job_status",
+  "title": "Check job status",
+  "description": "Poll an export / async job by job_id (the numeric jobId an export returns). wait: true blocks until it finishes (progress notifications while it renders).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "job_id": {
+        "type": "string",
+        "description": "Job id to poll (numeric)."
+      },
+      "wait": {
+        "type": "boolean",
+        "description": "Block until terminal state."
+      }
+    },
+    "required": [
+      "job_id"
+    ]
+  },
+  "annotations": {
+    "title": "Check job status",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

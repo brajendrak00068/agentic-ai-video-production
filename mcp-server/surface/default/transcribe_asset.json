@@ -1,0 +1,45 @@
+{
+  "name": "transcribe_asset",
+  "title": "Transcribe asset",
+  "description": "Transcribe an asset (cached). Default: language, duration, speakers, transcript_id and one page of timed sentence lines. detail \"words\": paged word timings; \"full\": the raw record (very large).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "fileName": {
+        "type": "string",
+        "description": "Asset path."
+      },
+      "language": {
+        "type": "string",
+        "description": "ASR language hint."
+      },
+      "detail": {
+        "type": "string",
+        "enum": [
+          "lines",
+          "words",
+          "full"
+        ]
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "next_offset from the previous page."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Max lines / words per page (words: default 500, max 1000)."
+      }
+    },
+    "required": [
+      "fileName"
+    ]
+  },
+  "annotations": {
+    "title": "Transcribe asset",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  }
+}

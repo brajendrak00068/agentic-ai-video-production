@@ -1,0 +1,23 @@
+{
+  "name": "list_assets",
+  "title": "List assets",
+  "description": "List your uploaded assets, optionally by projectId / fileType.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "projectId": {
+        "type": "string"
+      },
+      "fileType": {
+        "type": "string",
+        "description": "video | image | audio."
+      }
+    },
+    "required": []
+  },
+  "annotations": {
+    "title": "List assets",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}
