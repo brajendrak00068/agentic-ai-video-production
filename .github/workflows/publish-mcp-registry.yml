@@ -1,0 +1,52 @@
+name: Publish to Official MCP Registry
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mcp-server/server.json'
+      - 'mcp-server/package.json'
+      - '.github/workflows/publish-mcp-registry.yml'
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish-mcp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mcp-publisher
+        run: |
+          curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
+          sudo mv mcp-publisher /usr/local/bin/mcp-publisher
+
+      - name: Prepare server.json with live npm package version
+        working-directory: mcp-server
+        run: |
+          node -e '
+            const fs = require("fs");
+            (async () => {
+              const s = JSON.parse(fs.readFileSync("server.json", "utf8"));
+              const npmLatest = await fetch("https://registry.npmjs.org/levea-mcp-server/latest").then(r => r.json());
+              if (s.packages && s.packages[0] && npmLatest && npmLatest.version) {
+                const targetVer = s.packages[0].version;
+                const check = await fetch(`https://registry.npmjs.org/levea-mcp-server/${targetVer}`);
+                if (!check.ok) {
+                  console.log(`npm v${targetVer} not yet published; pinning packages[0].version to live npm v${npmLatest.version}`);
+                  s.packages[0].version = npmLatest.version;
+                  fs.writeFileSync("server.json", JSON.stringify(s, null, 2) + "\n");
+                }
+              }
+            })();
+          '
+
+      - name: Authenticate via GitHub OIDC & Publish to MCP Registry
+        working-directory: mcp-server
+        run: |
+          mcp-publisher login github-oidc
+          mcp-publisher validate server.json
+          mcp-publisher publish server.json
