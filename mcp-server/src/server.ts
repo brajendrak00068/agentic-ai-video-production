@@ -41,6 +41,7 @@ import {
   executeStreaming,
   getJobStatus,
   waitForJob,
+  STATUS_WAIT_MAX_MS,
   health,
   listCaptionTemplates,
   saveCaptionTemplate,
@@ -472,22 +473,25 @@ const TOOL_DEFS: Tool[] = [
   // ── Job / task polling ───────────────────────────────────────────────────
   {
     name: 'check_job_status',
-    description: 'Poll an export / async job by job_id (the numeric jobId an export returns). wait: true blocks until it finishes (progress notifications while it renders).',
+    description: 'Poll an export / async job by job_id (the numeric jobId an export returns). wait: true waits up to 25 s for it to finish (progress notifications while it renders); a job still running then answers with its status and percent and a "still running" line: call again (it keeps running).',
     inputSchema: {
       type: 'object',
       properties: {
         job_id: { type: 'string', description: 'Job id to poll (numeric).' },
-        wait: { type: 'boolean', description: 'Block until terminal state.' },
+        wait: { type: 'boolean', description: 'Wait up to 25 s for a terminal state; past that, the current status and a "still running" line (call again).' },
       },
       required: ['job_id'],
     },
   },
   {
     name: 'check_task_status',
-    description: 'Poll a queued edit by taskId (from queue_edit), or a direct call that answered status "running" (taskId "dc_…": waits up to ~25 s; its result is that call\'s full response once finished). Exports use check_job_status.',
+    description: 'Poll a queued edit by taskId (from queue_edit), or a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply\'s callId: waits up to ~25 s; once finished its result is that call\'s compact reply, detail: "full" returns its full reply — every step receipt — without running it again). Exports use check_job_status.',
     inputSchema: {
       type: 'object',
-      properties: { task_id: { type: 'string', description: 'Task id from queue_edit, or a "dc_…" id.' } },
+      properties: {
+        task_id: { type: 'string', description: 'Task id from queue_edit, or a "dc_…" id.' },
+        detail: { type: 'string', enum: ['compact', 'full'], description: 'A direct call ("dc_…"): full returns its full reply (every step receipt, structuralChanges, step outputs, polish); default compact.' },
+      },
       required: ['task_id'],
     },
   },
@@ -1213,7 +1217,7 @@ async function dispatch(name: string, input: Record<string, unknown>, ctx: Dispa
         ? await waitForJob(id, { signal: ctx.signal, onProgress: ctx.progress })
         : await getJobStatus(id, ctx.signal);
       return ok(
-        `${job.success ? '🔎' : '❌'} job ${job.jobId}: ${job.status} (${job.progress}%) ${job.message}${polishLine(job as unknown as Record<string, unknown>)}`,
+        `${job.success ? '🔎' : '❌'} job ${job.jobId}: ${job.status} (${job.progress}%) ${job.message}${polishLine(job as unknown as Record<string, unknown>)}${job.stillRunning ? `\n${stillRunningLine('check_job_status', 'job_id', job.jobId)}` : ''}`,
         job
       );
     }
@@ -1221,7 +1225,8 @@ async function dispatch(name: string, input: Record<string, unknown>, ctx: Dispa
     case 'check_task_status': {
       const id = str(a.task_id);
       if (!id) return fail('❌ `task_id` is required.');
-      const r = await getTaskStatus(id, id.startsWith('dc_'), ctx.signal);
+      const detail = str(a.detail);
+      const r = await getTaskStatus(id, id.startsWith('dc_'), ctx.signal, detail || undefined);
       return ok(summarizeAny(`task ${id}`, r), r);
     }
 
@@ -1454,6 +1459,11 @@ async function dispatch(name: string, input: Record<string, unknown>, ctx: Dispa
  * left, each with the call that fixes it, are in structuredContent.polish),
  * so a client that shows only the text still sees that the gate ran.
  */
+/** What a status check that waited STATUS_WAIT_MAX_MS for a job still running says: it keeps running, check again. */
+function stillRunningLine(tool: string, idField: string, id: string): string {
+  return `⏳ Still running after a ${Math.round(STATUS_WAIT_MAX_MS / 1000)} s wait (it keeps running and is never run twice): call ${tool} { ${idField}: "${id}", wait: true } again for its result.`;
+}
+
 function polishLine(r: Record<string, unknown>): string {
   const p = r.polish as { status?: unknown; grade?: unknown; fixed?: unknown; remaining?: unknown; summary?: unknown } | undefined;
   if (!p || typeof p !== 'object') return '';

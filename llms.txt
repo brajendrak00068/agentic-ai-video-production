@@ -31,7 +31,7 @@ This file is generated from the tool snapshot of `levea-mcp-server` 0.8.8 (`mcp-
 - `apply_shader_effect`: Put a ShaderFX effect on a project (committed at once): a saved effect_id, or inline source + manifest.
 - `delete_shader_effect`: Delete a saved ShaderFX effect.
 - `check_job_status`: Poll an export / async job by job_id (the numeric jobId an export returns).
-- `check_task_status`: Poll a direct call that answered status "running" (taskId "dc_…": waits up to ~25 s; its result is that call's full response once finished).
+- `check_task_status`: Poll a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply's callId: waits up to ~25 s; once finished its result is that call's compact reply, detail: "full" returns its full reply — every step receipt — without running it again).
 - `get_active_task` (autonomous mode, opt-in): The edit currently running on a project, if any.
 - `list_caption_templates`: List caption templates (builtin + your saved ones): slugs, names, style summaries.
 - `apply_caption_template`: Apply a caption template to a project directly.

@@ -1498,7 +1498,7 @@
         }
       },
       "check_job_status": {
-        "description": "Poll an export / async job by job_id (the numeric jobId an export returns). wait: true blocks until it finishes (progress notifications while it renders).",
+        "description": "Poll an export / async job by job_id (the numeric jobId an export returns). wait: true waits up to 25 s for it to finish (progress notifications while it renders); a job still running then answers with its status and percent and a \"still running\" line: call again (it keeps running).",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1508,7 +1508,7 @@
             },
             "wait": {
               "type": "boolean",
-              "description": "Block until terminal state."
+              "description": "Wait up to 25 s for a terminal state; past that, the current status and a \"still running\" line (call again)."
             }
           },
           "required": [
@@ -1555,13 +1555,21 @@
         }
       },
       "check_task_status": {
-        "description": "Poll a direct call that answered status \"running\" (taskId \"dc_…\": waits up to ~25 s; its result is that call's full response once finished). Exports use check_job_status.",
+        "description": "Poll a direct call that answered status \"running\" or that finished (taskId \"dc_…\" = an edit reply's callId: waits up to ~25 s; once finished its result is that call's compact reply, detail: \"full\" returns its full reply — every step receipt — without running it again). Exports use check_job_status.",
         "inputSchema": {
           "type": "object",
           "properties": {
             "task_id": {
               "type": "string",
               "description": "The \"dc_…\" taskId of a direct call that answered status \"running\"."
+            },
+            "detail": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "full"
+              ],
+              "description": "A direct call (\"dc_…\"): full returns its full reply (every step receipt, structuralChanges, step outputs, polish); default compact."
             }
           },
           "required": [
@@ -2810,11 +2818,11 @@
     },
     {
       "name": "check_job_status",
-      "description": "Poll an export / async job by job_id (the numeric jobId an export returns). wait: true blocks until it finishes (progress notifications while it renders)."
+      "description": "Poll an export / async job by job_id (the numeric jobId an export returns). wait: true waits up to 25 s for it to finish (progress notifications while it renders); a job still running then answers with its status and percent and a \"still running\" line: call again (it keeps running)."
     },
     {
       "name": "check_task_status",
-      "description": "Poll a direct call that answered status \"running\" (taskId \"dc_…\": waits up to ~25 s; its result is that call's full response once finished). Exports use check_job_status."
+      "description": "Poll a direct call that answered status \"running\" or that finished (taskId \"dc_…\" = an edit reply's callId: waits up to ~25 s; once finished its result is that call's compact reply, detail: \"full\" returns its full reply — every step receipt — without running it again). Exports use check_job_status."
     },
     {
       "name": "list_caption_templates",

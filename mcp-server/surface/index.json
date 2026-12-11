@@ -208,8 +208,8 @@
             "readOnlyHint": true,
             "openWorldHint": false
           },
-          "descriptionSha256": "d8b003465ae78203de9d7493de8550208c39709635c0ac8305d8a3f1388b145b",
-          "inputSchemaSha256": "513d35c919b89c73c0d60b0b7d410102055bcc80af4fd0c6642abd3c1a75c7da"
+          "descriptionSha256": "d68f8f0e834e19f433e0f79820b310761f00fe9b2227b3fd086bb3fe62d84a40",
+          "inputSchemaSha256": "27865578a632978a8d242a7babb628db65638e725f715976299cb7753988f2df"
         },
         {
           "name": "check_task_status",
@@ -219,8 +219,8 @@
             "readOnlyHint": true,
             "openWorldHint": false
           },
-          "descriptionSha256": "28443f1e5d18039c5eefe0bad4f296c5bfbaad5113b064af6e4e6aff16d9c69f",
-          "inputSchemaSha256": "e5ac85e89d98dbc61fd1238a965721ac5d0c6ecbe6bc3ae42210b9745385972e"
+          "descriptionSha256": "1820c205f7acfc2c2f881b2e002990ba279c323fe0e088b02e167d9f5e4a7327",
+          "inputSchemaSha256": "2014e65e2a68f0a1cb13d6db8cbab61856d8729a4d1da4c7e847aa7a5ac16fb7"
         },
         {
           "name": "list_caption_templates",
@@ -643,8 +643,8 @@
             "readOnlyHint": true,
             "openWorldHint": false
           },
-          "descriptionSha256": "d8b003465ae78203de9d7493de8550208c39709635c0ac8305d8a3f1388b145b",
-          "inputSchemaSha256": "513d35c919b89c73c0d60b0b7d410102055bcc80af4fd0c6642abd3c1a75c7da"
+          "descriptionSha256": "d68f8f0e834e19f433e0f79820b310761f00fe9b2227b3fd086bb3fe62d84a40",
+          "inputSchemaSha256": "27865578a632978a8d242a7babb628db65638e725f715976299cb7753988f2df"
         },
         {
           "name": "check_task_status",
@@ -654,8 +654,8 @@
             "readOnlyHint": true,
             "openWorldHint": false
           },
-          "descriptionSha256": "70ec08d3706840615d42e7c6acb875391d6d5efa22339bd555cd6682d78fd075",
-          "inputSchemaSha256": "402903bec32d0940d0ff4eaa76fce2954a76e7b278c512da927b33dc16cf4a4e"
+          "descriptionSha256": "830c74e60db59ca022e9b8f6abaeb08f028a095d45c31a899e0eadaaa702e574",
+          "inputSchemaSha256": "6224c704e0407def5c8daaaa76e08f485a8c54baf024394b210e62db584e4096"
         },
         {
           "name": "get_active_task",

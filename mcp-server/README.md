@@ -183,7 +183,7 @@ Your agent drives the **190+ canonical actions**, **read/inspection tools** and 
 | `apply_shader_effect` | **Apply shader effect.** Put a ShaderFX effect on a project (committed at once): a saved effect_id, or inline source + manifest. | — |
 | `delete_shader_effect` | **Delete shader effect.** Delete a saved ShaderFX effect. | destructive |
 | `check_job_status` | **Check job status.** Poll an export / async job by job_id (the numeric jobId an export returns). | read-only |
-| `check_task_status` | **Check task status.** Poll a direct call that answered status "running" (taskId "dc_…": waits up to ~25 s; its result is that call's full response once finished). | read-only |
+| `check_task_status` | **Check task status.** Poll a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply's callId: waits up to ~25 s; once finished its result is that call's compact reply, detail: "full" returns its full reply — every step receipt — without running it again). | read-only |
 | `get_active_task` *(autonomous mode)* | **Get active task.** The edit currently running on a project, if any. | read-only |
 | `list_caption_templates` | **List caption templates.** List caption templates (builtin + your saved ones): slugs, names, style summaries. | read-only |
 | `apply_caption_template` | **Apply caption template.** Apply a caption template to a project directly. | — |
@@ -620,6 +620,7 @@ This isn't an editor with AI features bolted on — it's an autonomous agent tha
 - Concurrent identical requests are deduplicated server-side.
 - Rate-limited per account. Read-only questions take seconds; a simple edit with export takes a few minutes; a full edit with motion graphics, music, and export can take 10–20 minutes.
 - Long calls outlive a single MCP request: a direct call (`execute_action` / `execute_batch` / `render_preview`) waits up to 5 minutes (`LEVEA_REQUEST_TIMEOUT_MS`); one still running then answers status `running` with a `dc_…` taskId that `check_task_status` reads, and an identical resend waits for it (it is never run twice).
+- A waiting status check (`check_job_status` / `check_task_status` with `wait: true`) waits up to 25 s (`LEVEA_STATUS_WAIT_MS`); a job still running then answers with its status and percent and a "still running" line, so one check never outlasts an MCP host's tool timeout. `check_task_status { task_id: "dc_…", detail: "full" }` returns a finished direct call's full reply (every step receipt).
 - In autonomous mode, `autonomous_edit` waits up to 5 minutes (`LEVEA_REQUEST_TIMEOUT_MS`) and `autonomous_edit_streaming` up to 30 (`LEVEA_STREAM_TIMEOUT_MS`), then return `status: "running"` with the `project_id`; the edit keeps running, and `get_active_task` follows it. For full edits, `queue_edit` + `check_task_status` is the most robust path.
 
 ---
