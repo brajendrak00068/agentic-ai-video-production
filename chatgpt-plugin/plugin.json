@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "levea-ai-video-editor",
-  "version": "0.8.8",
+  "version": "0.8.9",
   "description": "AI video editor ChatGPT drives: it plans the edit, Levea runs each step, checks rendered frames and exports the MP4.",
   "author": {
     "name": "levea_ai",

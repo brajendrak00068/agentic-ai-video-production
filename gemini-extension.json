@@ -1,6 +1,6 @@
 {
   "name": "levea-ai-video-editor",
-  "version": "0.8.8",
+  "version": "0.8.9",
   "description": "AI video editor your agent drives over MCP: it plans the edit, Levea runs each action (viral clips, captions, 9:16 reframe, chroma key, B-roll, voiceover, music), shows preview frames and exports MP4.",
   "mcpServers": {
     "levea": {

@@ -7,7 +7,7 @@ For AI coding agents (and people) changing the code and docs in this repo: the o
 ## The tool surface has one source
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.8 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
+`levea-mcp-server` 0.8.9 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
 <!-- surface:end -->
 
 - **Code:** `mcp-server/src/server.ts` — `TOOL_DEFS` (name, description, inputSchema), `TOOL_ANNOTATIONS` (title and hints, exhaustive over `TOOL_DEFS`), `AUTONOMOUS_TOOL_NAMES` + `listedTools(autonomous)` (what `tools/list` offers without / with `LEVEA_ENABLE_AUTONOMOUS`), `DIRECT_ONLY_TEXT` (description edits in the default list) and `mcpInstructions` (the `initialize` instructions).
