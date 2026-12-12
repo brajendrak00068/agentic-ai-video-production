@@ -22,7 +22,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "levea-mcp-server@^0.8.8"
+        "levea-mcp-server@^0.8.9"
       ],
       "env": {
         "LEVEA_API_URL": "https://api.livecore.ai",

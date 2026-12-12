@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.3",
   "name": "levea-mcp-server",
-  "version": "0.8.8",
+  "version": "0.8.9",
   "description": "MCP server for the Levea cloud video editor: your agent plans the edit and Levea's direct tools run each canonical action (viral clips, captions, vertical reframe, chroma key, audio cleanup, motion tracking, B-roll, voiceover, music, MP4 export), render preview frames and export. Autonomous prompt-to-video mode is opt-in. For Claude Desktop, Claude Code, Cursor, Cline, OpenClaw, and Hermes.",
   "author": {
     "name": "levea_ai",

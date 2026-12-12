@@ -44,7 +44,7 @@ Levea goes further across the whole workflow: it runs **2D and 3D motion graphic
 
 <!-- surface:start name=skill-surface -->
 **On the Levea MCP server** (`https://api.livecore.ai/api/v1/misc/mcp`, or `npx -y levea-mcp-server`): your agent plans the edit and the direct tools run it — `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`, with `get_action_schema` for exact params and `search_skills` / `load_skill` for craft playbooks.
-`levea-mcp-server` 0.8.8 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`) and is not offered on the hosted endpoint.
+`levea-mcp-server` 0.8.9 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`) and is not offered on the hosted endpoint.
 <!-- surface:end -->
 
 - **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools` → `get_action_schema` → `execute_action` / `execute_batch` → `render_preview` → `EXPORT_VIDEO`):** The MCP server's default: drive any of the **190+ canonical actions** and **read/inspection tools** (`list_layers`, `query_transcript`, `inspect_layer`, `list_sources`, `search_shots`, …) directly on `project_id`. Always execute in the 5-phase NLE order: (1) Inspect → (2) Structure & Cuts → (3) Visuals & Overlays → (4) Audio Mix → (5) Call `render_preview` to inspect real GPU-composited JPEG screenshots (like `ffmpeg` frame grabs), fix any visual issue, then call `EXPORT_VIDEO`.

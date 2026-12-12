@@ -39,7 +39,7 @@ Optional: `LEVEA_API_URL` (defaults to `https://api.livecore.ai`).
 | `levea_read_skill_resource` | `read_skill_resource` | Read skill reference resource: Read a bundled reference or template file ("references/…", "templates/…") of a skill. |
 | `levea_asset_upload_url` | `asset_upload_url` | Get asset upload URL: Signed upload URL for a file on the caller's own disk. |
 
-This plugin calls the Levea REST API with your key, so both modes are on. On the MCP server (`levea-mcp-server` 0.8.8) the tools marked *autonomous mode* are opt-in and are not offered on the hosted endpoint.
+This plugin calls the Levea REST API with your key, so both modes are on. On the MCP server (`levea-mcp-server` 0.8.9) the tools marked *autonomous mode* are opt-in and are not offered on the hosted endpoint.
 <!-- surface:end -->
 
 A bundled skill, `levea-video-editor:levea-video-editing`, teaches the agent the edit → poll → follow-up workflow.

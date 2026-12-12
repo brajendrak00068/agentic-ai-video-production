@@ -2,7 +2,7 @@ name: levea-video-editor
 version: 1.1.9
 manifest_version: 2
 # surface:start name=hermes-description (generated: npm run docs:generate in mcp-server/)
-description: "AI video editor and agentic video editing agent via Levea for creators, podcasters and marketing teams: turn long videos, podcasts and interviews into Shorts, Reels and TikToks (trim, 9:16 active-speaker reframe, animated captions, B-roll, multicam, audio cleanup, voiceover, music, color grading, motion graphics, MP4 export). Two ways to drive it: direct canonical actions with rendered-frame previews (the same direct tools as levea-mcp-server 0.8.8), or one natural-language brief that Levea plans, verifies on the rendered frames and exports. Includes durable queue and status polling tools."
+description: "AI video editor and agentic video editing agent via Levea for creators, podcasters and marketing teams: turn long videos, podcasts and interviews into Shorts, Reels and TikToks (trim, 9:16 active-speaker reframe, animated captions, B-roll, multicam, audio cleanup, voiceover, music, color grading, motion graphics, MP4 export). Two ways to drive it: direct canonical actions with rendered-frame previews (the same direct tools as levea-mcp-server 0.8.9), or one natural-language brief that Levea plans, verifies on the rendered frames and exports. Includes durable queue and status polling tools."
 # surface:end
 author: levea_ai
 license: MIT

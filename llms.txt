@@ -2,7 +2,7 @@
 
 > Levea (https://livecore.ai) is a cloud GPU video editor that AI agents drive over the Model Context Protocol. Your agent plans the edit; Levea's direct tools execute each canonical action (cuts, captions, 9:16 reframe, color, motion graphics, VFX, audio, export) exactly as given, render real frames for checking, and export MP4. Every edit is a versioned project that also opens in the web studio.
 
-This file is generated from the tool snapshot of `levea-mcp-server` 0.8.8 (`mcp-server/surface/`). Do not edit it by hand; run `npm run docs:generate` in `mcp-server/`.
+This file is generated from the tool snapshot of `levea-mcp-server` 0.8.9 (`mcp-server/surface/`). Do not edit it by hand; run `npm run docs:generate` in `mcp-server/`.
 
 ## Connect
 
@@ -12,7 +12,7 @@ This file is generated from the tool snapshot of `levea-mcp-server` 0.8.8 (`mcp-
 
 ## Tools
 
-`levea-mcp-server` 0.8.8 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
+`levea-mcp-server` 0.8.9 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
 
 - `search_tools`: Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes).
 - `get_action_schema`: Full input schema and constraints of canonical actions (e.g. COLOR_GRADE, TRIM_LAYER, GENERATE_CAPTIONS, EXPORT_VIDEO) or read tools (e.g. query_transcript, inspect_layer).
@@ -58,7 +58,7 @@ This file is generated from the tool snapshot of `levea-mcp-server` 0.8.8 (`mcp-
 
 ## Agent guide
 
-How to drive the Levea MCP server (`levea-mcp-server` 0.8.8) well. This block is generated from [`scripts/templates/agent-guide.md`](https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/scripts/templates/agent-guide.md) and the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface); the same facts reach a connected client in the server's `initialize` instructions and tool descriptions.
+How to drive the Levea MCP server (`levea-mcp-server` 0.8.9) well. This block is generated from [`scripts/templates/agent-guide.md`](https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/scripts/templates/agent-guide.md) and the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface); the same facts reach a connected client in the server's `initialize` instructions and tool descriptions.
 
 **The surface.** The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) and `npx -y levea-mcp-server` list the same 37 tools by default: your agent plans the edit and the direct tools execute each action exactly as given. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in: only the local package lists it, with `LEVEA_ENABLE_AUTONOMOUS=1` (41 tools); the hosted endpoint never does, and a connected client cannot turn it on there. Through `execute_action` / `execute_batch` your agent reaches the canonical editing actions and read tools that `search_tools` lists (190+ actions).
 

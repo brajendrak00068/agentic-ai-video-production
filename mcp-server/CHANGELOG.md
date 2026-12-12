@@ -1,6 +1,8 @@
 # Changelog — levea-mcp-server
 
-## Unreleased
+## 0.8.9
+- `check_job_status { wait: true }` waits at most 25 s (`LEVEA_STATUS_WAIT_MS`), the backend's own cap on a waiting status check. A job still running then answers with its status and percent and a "still running, call again" line (`stillRunning: true`); it used to poll for up to 600 s, past an MCP host's tool timeout. The export auto-wait inside a direct call keeps its own budget.
+- `check_task_status` takes `detail` (`"compact"` | `"full"`) and sends it to the backend: `detail: "full"` returns a finished direct call's full reply (every step receipt) without running it again. The client used to drop it.
 - Docs generated from the tool surface. `npm run surface:snapshot` dumps the built server's `tools/list` (default and with `LEVEA_ENABLE_AUTONOMOUS=1`, in process) to `mcp-server/surface/` (one JSON file per tool plus `index.json` with titles, annotations, description hashes and instructions). `npm run docs:generate` renders every tool table, tool list and tool count in the README files, `AGENTS.md`, `llms-install.md`, `llms-full.txt`, the Hermes docs and every `SKILL.md` from it, writes `llms.txt`, and syncs manifest versions and the `manifest.json` tool list. `npm run surface:changelog` prints the tool-surface diff against `main`.
 - `test/surfaceDocs.test.mjs` fails when the snapshot is stale, a generated block or manifest drifts, a doc names a tool the server does not list (removed tools such as `update_layer` are in an alias map with their replacement), a tool count differs from the snapshot, or a doc puts a number on the caption template library. CI runs it on every pull request (`.github/workflows/docs-surface.yml`); `prepublishOnly` also checks the snapshot and generated docs.
 - `manifest.json`: version 0.8.7 → 0.8.8; `_meta.tools` listed all 41 tools, now the 37 default ones like `tools`. `mcp-publish-sync.js` writes the default list too.
