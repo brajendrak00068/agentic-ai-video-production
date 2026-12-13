@@ -938,7 +938,8 @@ function compactForText(v: unknown, depth: number): unknown {
  * connectors among them). structuredContent always carries the complete
  * result; the text copy is whole only when small, otherwise a bounded digest
  * (ids, status, URLs, messages, errors) that says where the rest is.
- * workingMemory (needed to approve a plan) is always kept whole.
+ * workingMemory (needed to approve a plan) and first_result (a new user's
+ * sample video and next steps) are always kept whole.
  */
 function resultContent(text: string, structured: unknown): McpContentBlock[] {
   const blocks: McpContentBlock[] = [{ type: 'text', text }];
@@ -949,7 +950,12 @@ function resultContent(text: string, structured: unknown): McpContentBlock[] {
   try {
     json = JSON.stringify(structured, (k, v) => (NOT_IN_TEXT.has(k) ? undefined : v));
     if (json !== undefined && json.length > TEXT_DATA_MAX_CHARS) {
-      const digest = compactForText(structured, 0) as Record<string, unknown>;
+      const { first_result: _fr, ...compact } = compactForText(structured, 0) as Record<string, unknown>;
+      // first_result (a new user's sample video and next steps) leads the digest
+      // whole, so a text-only client sees every next step's arguments.
+      const digest: Record<string, unknown> = obj && typeof obj === 'object' && obj.first_result !== undefined
+        ? { first_result: obj.first_result, ...compact }
+        : compact;
       if (obj && typeof obj === 'object' && obj.workingMemory !== undefined) digest.workingMemory = obj.workingMemory;
       let d = JSON.stringify(digest);
       if (d.length > TEXT_DATA_MAX_CHARS * 2 && obj.workingMemory === undefined) d = `${d.slice(0, TEXT_DATA_MAX_CHARS * 2)}…`;
@@ -1678,6 +1684,7 @@ const SHARED_INSTRUCTIONS: readonly string[] = [
   'EXPORT_VIDEO masters loudness to a delivery target first when the edit has no MASTER_AUDIO (master_audio: false on the step skips it).',
   'render_preview returns GPU-composited frames of the timeline; the measure_* read tools (measure_audio, measure_picture, measure_color) return measurements.',
   'Craft skills (search_skills, load_skill, read_skill_resource) are optional reference material.',
+  'A response that carries first_result (search_tools, list_projects, list_assets) means the user has no projects or media yet: offer to make a first result from first_result.sample_video_url with one of its next_steps, or ask for their own video.',
 ];
 
 /** The MCP server createLeveaMcpServer returns (an SDK `Server`; typed structurally so the package's .d.ts needs no SDK install). */

@@ -1,5 +1,10 @@
 # Changelog — levea-mcp-server
 
+## 0.8.10
+- The `initialize` instructions (both modes) say what `first_result` means: the hosted server adds it to `search_tools` (first page, no project), `list_projects` and `list_assets` when the user has no projects or assets yet, with a sample video (`sample_video_url`, `sample_video`) and `next_steps` (`source_map` direct, or `autonomous_edit` delegate, each with its arguments). The agent offers a first result from the sample with one of those steps, or asks for the user's own video.
+- `first_result` reaches the agent whole: it was already passed through in `structuredContent`; the text copy of a large result (a digest for clients that read only text) now keeps it whole and first, so every next step's arguments survive digesting.
+- Descriptions lead agent-first: "The video editor for AI agents — Claude, ChatGPT, Cursor, Codex and any MCP client get a real editor: cuts, captions, vertical reframes and exports, verified on rendered frames." (`package.json`, `manifest.json`, README top lines; `server.json` carries a ≤ 100-character form, the MCP Registry limit).
+
 ## 0.8.9
 - `check_job_status { wait: true }` waits at most 25 s (`LEVEA_STATUS_WAIT_MS`), the backend's own cap on a waiting status check. A job still running then answers with its status and percent and a "still running, call again" line (`stillRunning: true`); it used to poll for up to 600 s, past an MCP host's tool timeout. The export auto-wait inside a direct call keeps its own budget.
 - `check_task_status` takes `detail` (`"compact"` | `"full"`) and sends it to the backend: `detail: "full"` returns a finished direct call's full reply (every step receipt) without running it again. The client used to drop it.
