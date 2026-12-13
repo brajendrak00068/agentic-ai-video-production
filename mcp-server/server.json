@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.brajendrak00068/levea-mcp-server",
   "title": "Levea — AI Video Editor for agents (hosted OAuth or npx)",
-  "description": "The video editor for AI agents: cuts, captions, vertical reframes and exports, verified on frames.",
+  "description": "The video editor for AI agents: cuts, captions, vertical reframes and exports, with frame previews.",
   "websiteUrl": "https://livecore.ai",
   "status": "active",
   "version": "0.8.10",

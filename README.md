@@ -9,7 +9,7 @@
 <h1 align="center">Levea — AI Video Editor for Claude, ChatGPT, Cursor & any MCP agent</h1>
 
 <p align="center">
-  <b>The video editor for AI agents — Claude, ChatGPT, Cursor, Codex and any MCP client get a real editor: cuts, captions, vertical reframes and exports, verified on rendered frames.</b><br/>
+  <b>The video editor for AI agents — Claude, ChatGPT, Cursor, Codex and any MCP client get a real editor: cuts, captions, vertical reframes and exports, with rendered-frame previews.</b><br/>
   Edit real footage by talking to your AI agent.<br/>
   Cuts, captions, 9:16 reframes, music, color, motion graphics, VFX — rendered on cloud GPUs and exported as MP4.<br/>
   Nothing to install. Every edit is an editable project you can open in the web studio.
