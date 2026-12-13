@@ -84,3 +84,58 @@ test('timeline_view sends execute_action { action: "timeline_view" } on the proj
   assert.equal(body.params.project_id, 'proj_1');
   assert.equal(body.projectId, 'proj_1');
 });
+
+// The hosted backend adds first_result (a sample video and next steps) when the
+// user has no projects or assets; it reaches the agent whole, in structuredContent
+// and in the text digest of a large search_tools page.
+test('search_tools passes first_result through whole, also in the text digest of a large result', async () => {
+  const firstResult = {
+    reason: 'no_projects_or_assets',
+    sample_video_url: 'https://assets.livecore.ai/landing/gallery-v2/gallery-01-source.mp4?v=20261105a',
+    sample_video: { duration_sec: 30, description: 'sample' },
+    next_steps: [
+      { mode: 'direct', tool: 'source_map', arguments: { video_url: 'https://assets.livecore.ai/landing/gallery-v2/gallery-01-source.mp4?v=20261105a' } },
+      { mode: 'delegate', tool: 'autonomous_edit', arguments: { video_url: 'https://assets.livecore.ai/landing/gallery-v2/gallery-01-source.mp4?v=20261105a', prompt: 'Make a 15-second vertical reel' } },
+    ],
+    message: 'No media yet.',
+  };
+  const tools = Array.from({ length: 200 }, (_, i) => ({ name: `ACTION_${i}`, description: 'x'.repeat(80) }));
+  const backend = http.createServer((req, res) => {
+    req.resume();
+    req.on('end', () => {
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ success: true, status: 'completed', tools, first_result: firstResult }));
+    });
+  });
+  await new Promise((r) => backend.listen(0, '127.0.0.1', r));
+  const child = spawn(process.execPath, [new URL('../dist/index.js', import.meta.url).pathname], {
+    env: { ...process.env, LEVEA_API_URL: `http://127.0.0.1:${backend.address().port}`, LEVEA_API_KEY: 'test-key-123456', LEVEA_TELEMETRY: 'off', LEVEA_ENABLE_AUTONOMOUS: '' },
+    stdio: ['pipe', 'pipe', 'ignore'],
+  });
+  let result;
+  try {
+    result = await new Promise((resolve, reject) => {
+      let buf = '';
+      const guard = setTimeout(() => reject(new Error('server did not answer')), 15_000);
+      child.stdout.on('data', (d) => {
+        buf += d;
+        for (const line of buf.split('\n').slice(0, -1)) {
+          try { const m = JSON.parse(line); if (m.id === 2) { clearTimeout(guard); resolve(m.result ?? m.error); } } catch { /* partial */ }
+        }
+        buf = buf.split('\n').pop();
+      });
+      const send = (m) => child.stdin.write(`${JSON.stringify(m)}\n`);
+      send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } });
+      send({ jsonrpc: '2.0', method: 'notifications/initialized' });
+      send({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'search_tools', arguments: {} } });
+    });
+  } finally {
+    child.kill();
+    backend.close();
+  }
+  assert.deepEqual(result.structuredContent.first_result, firstResult);
+  const text = result.content[1].text;
+  assert.ok(text.includes('(digest of a'), 'the result is large enough to be digested');
+  const digest = JSON.parse(text.slice(0, text.indexOf('\n(digest of a')));
+  assert.deepEqual(digest.first_result, firstResult);
+});
