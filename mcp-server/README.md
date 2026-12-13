@@ -1,6 +1,6 @@
 # Levea MCP Server
 
-> **The video editor for AI agents — Claude, ChatGPT, Cursor, Codex and any MCP client get a real editor: cuts, captions, vertical reframes and exports, verified on rendered frames.** Your agent plans the edit; Levea's direct tools run each canonical action exactly as given, render real GPU frames to check it, and export the MP4. Open-source MCP server connecting AI agents (Claude, ChatGPT, Cursor, Cline, OpenClaw, Hermes) to the Levea cloud GPU editor. Prompt-to-video autonomous mode is opt-in.
+> **The video editor for AI agents — Claude, ChatGPT, Cursor, Codex and any MCP client get a real editor: cuts, captions, vertical reframes and exports, with rendered-frame previews.** Your agent plans the edit; Levea's direct tools run each canonical action exactly as given, render real GPU frames to check it, and export the MP4. Open-source MCP server connecting AI agents (Claude, ChatGPT, Cursor, Cline, OpenClaw, Hermes) to the Levea cloud GPU editor. Prompt-to-video autonomous mode is opt-in.
 
 [![npm](https://img.shields.io/npm/v/levea-mcp-server?label=npm%20levea-mcp-server)](https://www.npmjs.com/package/levea-mcp-server)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-levea--mcp--server-orange)](https://registry.modelcontextprotocol.io/v0/servers?search=levea-mcp-server)
