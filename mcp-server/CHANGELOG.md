@@ -1,5 +1,8 @@
 # Changelog — levea-mcp-server
 
+## 0.8.11
+- Descriptions say "with rendered-frame previews" (MCP Registry: "with frame previews") instead of "verified on rendered frames": Levea checks frames for its own autonomous edits; an agent driving the direct tools checks them itself with `render_preview`. 0.8.10's Registry entry went out before its npm release and pointed at 0.8.9; 0.8.11 is the first release on both.
+
 ## 0.8.10
 - The `initialize` instructions (both modes) say what `first_result` means: the hosted server adds it to `search_tools` (first page, no project), `list_projects` and `list_assets` when the user has no projects or assets yet, with a sample video (`sample_video_url`, `sample_video`) and `next_steps` (`source_map` direct, or `autonomous_edit` delegate, each with its arguments). The agent offers a first result from the sample with one of those steps, or asks for the user's own video.
 - `first_result` reaches the agent whole: it was already passed through in `structuredContent`; the text copy of a large result (a digest for clients that read only text) now keeps it whole and first, so every next step's arguments survive digesting.
