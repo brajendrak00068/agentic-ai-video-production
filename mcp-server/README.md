@@ -136,7 +136,7 @@ Every client calls the **same backend**: this MCP server, the hosted endpoint, t
 Your agent drives the **190+ canonical actions**, **read/inspection tools** and **100+ editing craft skills** directly, with GPU screenshot inspection, plus typed state-management and polling tools. The direct tools are listed first and are the primary path for agents: `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`. With [autonomous mode](#autonomous-mode-opt-in) on (local package only), an agent that can't run its own look-and-fix loop can instead delegate a whole brief; those tools are listed after the direct ones.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.11 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
+`levea-mcp-server` 0.8.12 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -157,7 +157,7 @@ Your agent drives the **190+ canonical actions**, **read/inspection tools** and 
 
 37 tools by default, 41 with autonomous mode. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
-<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.11); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
+<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.12); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
 <details>
@@ -166,12 +166,12 @@ Your agent drives the **190+ canonical actions**, **read/inspection tools** and 
 <!-- surface:start name=tool-reference -->
 | Tool | What it does | Hints |
 | --- | --- | --- |
-| `search_tools` | **Search canonical editor tools.** Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). | read-only |
+| `search_tools` | **Find editing tools and recipes.** Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). | read-only |
 | `get_action_schema` | **Get canonical action schema.** Full input schema and constraints of canonical actions (e.g. COLOR_GRADE, TRIM_LAYER, GENERATE_CAPTIONS, EXPORT_VIDEO) or read tools (e.g. query_transcript, inspect_layer). | read-only |
 | `source_map` | **Read source footage map.** The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked ▲), pauses, speaker turns, shot changes and the emotion logged per shot. | open-world |
 | `timeline_view` | **View timeline.** The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in–out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. | read-only |
-| `execute_action` | **Execute canonical editor action.** Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, …) on a project. | destructive, open-world |
-| `execute_batch` | **Execute canonical action batch.** The primary edit tool for agents. | destructive, open-world |
+| `execute_action` | **Edit video (one action).** Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, …) on a project. | destructive, open-world |
+| `execute_batch` | **Edit video (step by step).** The primary edit tool for agents. | destructive, open-world |
 | `render_preview` | **Render GPU preview screenshots.** Render GPU-composited JPEG frames of the live timeline at given timestamps (optional 0..1 region crop): every layer, caption, title, grade and effect. | read-only |
 | `search_skills` | **Search production craft skills.** Search Levea craft playbooks (SKILL.md: editing, color, captions, audio mixing, motion graphics, VFX, documentary, podcast, social shorts). | read-only |
 | `load_skill` | **Load production craft skill.** Load the full playbook (SKILL.md) and resource list of one or more skills from search_skills. | read-only |
@@ -204,13 +204,13 @@ Your agent drives the **190+ canonical actions**, **read/inspection tools** and 
 | `delete_asset` | **Delete asset.** Delete an asset by file name (the path asset_upload_url returned). | destructive |
 | `transcribe_asset` | **Transcribe asset.** Transcribe an asset (cached). | — |
 | `editor_health` | **Check editor health.** Connectivity check against the Levea API (unauthenticated). | read-only |
-| `autonomous_edit` *(autonomous mode)* | **Edit video.** DELEGATE an edit when you can't run your own look-and-fix loop. | destructive, open-world |
-| `autonomous_edit_streaming` *(autonomous mode)* | **Edit video (live progress).** Delegate like autonomous_edit (when you can't run your own look-and-fix loop), with live progress: same parameters (documented on autonomous_edit), per-step MCP progress notifications, waits up to 30 min. | destructive, open-world |
-| `queue_edit` *(autonomous mode)* | **Queue video edit.** Delegate a long edit like autonomous_edit (when you can't run your own look-and-fix loop): queues an autonomous edit and returns a taskId at once, so no client timeout applies. | destructive, open-world |
+| `autonomous_edit` *(autonomous mode)* | **Hand off a full edit to Levea's agent.** DELEGATE an edit when you can't run your own look-and-fix loop. | destructive, open-world |
+| `autonomous_edit_streaming` *(autonomous mode)* | **Hand off a full edit to Levea's agent (live progress).** Delegate like autonomous_edit (when you can't run your own look-and-fix loop), with live progress: same parameters (documented on autonomous_edit; send the user's script / notes in full as reference_text), per-step MCP progress notifications, waits up to 30 min. | destructive, open-world |
+| `queue_edit` *(autonomous mode)* | **Hand off a long edit to Levea's agent (queued).** Delegate a long edit like autonomous_edit (when you can't run your own look-and-fix loop): queues an autonomous edit and returns a taskId at once, so no client timeout applies. | destructive, open-world |
 
 Full input schemas: `tools/list` over MCP, or [`mcp-server/surface/default/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface/default) (one JSON file per tool).
 
-<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.11); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
+<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.12); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
 </details>
@@ -252,7 +252,7 @@ Since 0.8.0 the server lists the direct tools by default: your agent plans the e
 ## Agent guide
 
 <!-- surface:start name=agent-guide -->
-How to drive the Levea MCP server (`levea-mcp-server` 0.8.11) well. This block is generated from [`scripts/templates/agent-guide.md`](https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/scripts/templates/agent-guide.md) and the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface); the same facts reach a connected client in the server's `initialize` instructions and tool descriptions.
+How to drive the Levea MCP server (`levea-mcp-server` 0.8.12) well. This block is generated from [`scripts/templates/agent-guide.md`](https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/scripts/templates/agent-guide.md) and the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface); the same facts reach a connected client in the server's `initialize` instructions and tool descriptions.
 
 **The surface.** The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) and `npx -y levea-mcp-server` list the same 37 tools by default: your agent plans the edit and the direct tools execute each action exactly as given. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in: only the local package lists it, with `LEVEA_ENABLE_AUTONOMOUS=1` (41 tools); the hosted endpoint never does, and a connected client cannot turn it on there. Through `execute_action` / `execute_batch` your agent reaches the canonical editing actions and read tools that `search_tools` lists (190+ actions).
 
@@ -484,6 +484,7 @@ curl -sS -X POST "$LEVEA_API_URL/api/v1/misc/openclaw/v1/execute" \
 | `project_id` | Project identifier returned by a prior call; reuse it for every follow-up edit on the same video. |
 | `video_url` | Public source video URL when starting a new project. |
 | `assets` | Input media (video, image, audio) as public HTTP/HTTPS URLs. |
+| `reference_text` | Any script, notes, outline or document text the user gave for this video, in full (Levea cannot see your conversation). |
 | `scene` | Existing scene/timeline state to continue editing (advanced). |
 | `captionTemplatePreset` | Caption template id to apply: a builtin slug (e.g. `hormozi`, `viral-pop`, `karaoke`) or a saved template id. With the MCP server, `list_caption_templates` lists the exact ids; elsewhere, name the look in the prompt. |
 | `captionTemplateMode` | How to apply `captionTemplatePreset`: one of `add`, `recreate`, `style`, `translate`, `clear`, `remove_fillers`. |

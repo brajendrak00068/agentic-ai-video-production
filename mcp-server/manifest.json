@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.3",
   "name": "levea-mcp-server",
-  "version": "0.8.11",
+  "version": "0.8.12",
   "description": "The video editor for AI agents — Claude, ChatGPT, Cursor, Codex and any MCP client get a real editor: cuts, captions, vertical reframes and exports, with rendered-frame previews. MCP server for the Levea cloud video editor: your agent plans the edit and Levea's direct tools run each canonical action, render preview frames and export. Autonomous prompt-to-video mode is opt-in.",
   "author": {
     "name": "levea_ai",
@@ -47,7 +47,7 @@
   "_meta": {
     "tools": {
       "search_tools": {
-        "description": "Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). With a query, matching actions come back with their parameter specs (required params end in \"*\"). Also returns the editorialPlaybook (fastest call pattern, NLE order, pro workflow). No query = the whole surface.",
+        "description": "Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). No arguments = a compact overview: the action categories, how to search, the fastest call pattern and the playbook's recipes by title (e.g. \"explainer\" for an educational video from a script). With a query, the matching actions come back with their parameter specs (required params end in \"*\") and the matching recipe. full: true = everything at once (large).",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -95,6 +95,10 @@
                 "full"
               ],
               "description": "summary (default) or full action descriptions."
+            },
+            "full": {
+              "type": "boolean",
+              "description": "true: every action, read tool and the whole editorial playbook in one (large) answer, instead of the overview a call without arguments gets."
             }
           },
           "required": []
@@ -129,7 +133,7 @@
           }
         },
         "annotations": {
-          "title": "Search canonical editor tools",
+          "title": "Find editing tools and recipes",
           "readOnlyHint": true,
           "openWorldHint": false,
           "audience": [
@@ -490,7 +494,7 @@
           }
         },
         "annotations": {
-          "title": "Execute canonical editor action",
+          "title": "Edit video (one action)",
           "readOnlyHint": false,
           "destructiveHint": true,
           "openWorldHint": true,
@@ -656,7 +660,7 @@
           }
         },
         "annotations": {
-          "title": "Execute canonical action batch",
+          "title": "Edit video (step by step)",
           "readOnlyHint": false,
           "destructiveHint": true,
           "openWorldHint": true,
@@ -2754,7 +2758,7 @@
   "tools": [
     {
       "name": "search_tools",
-      "description": "Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). With a query, matching actions come back with their parameter specs (required params end in \"*\"). Also returns the editorialPlaybook (fastest call pattern, NLE order, pro workflow). No query = the whole surface."
+      "description": "Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). No arguments = a compact overview: the action categories, how to search, the fastest call pattern and the playbook's recipes by title (e.g. \"explainer\" for an educational video from a script). With a query, the matching actions come back with their parameter specs (required params end in \"*\") and the matching recipe. full: true = everything at once (large)."
     },
     {
       "name": "get_action_schema",

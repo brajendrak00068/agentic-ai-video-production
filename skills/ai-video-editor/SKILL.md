@@ -40,7 +40,7 @@ Levea goes further across the whole workflow: it runs **2D and 3D motion graphic
 
 <!-- surface:start name=skill-surface -->
 **On the Levea MCP server** (`https://api.livecore.ai/api/v1/misc/mcp`, or `npx -y levea-mcp-server`): your agent plans the edit and the direct tools run it — `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`, with `get_action_schema` for exact params and `search_skills` / `load_skill` for craft playbooks.
-`levea-mcp-server` 0.8.11 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`) and is not offered on the hosted endpoint.
+`levea-mcp-server` 0.8.12 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`) and is not offered on the hosted endpoint.
 <!-- surface:end -->
 
 - **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools` → `get_action_schema` → `execute_action` / `execute_batch` → `render_preview` → `EXPORT_VIDEO`):** The MCP server's default: drive any of the **190+ canonical actions** and **read/inspection tools** directly on `project_id`. Always execute in the 5-phase NLE order: (1) Inspect → (2) Structure & Cuts → (3) Visuals & Overlays → (4) Audio Mix → (5) Call `render_preview` to inspect real GPU-composited JPEG screenshots, fix any visual issue, then call `EXPORT_VIDEO`.
@@ -54,6 +54,7 @@ Levea goes further across the whole workflow: it runs **2D and 3D motion graphic
 - `project_id` (string, optional): Project identifier returned by a prior call; reuse it for every follow-up edit on the same video.
 - `video_url` (string, optional): Public source video URL when starting a new project.
 - `assets` (array, optional): Input media (video, image, audio) as public HTTP/HTTPS URLs.
+- `reference_text` (string, optional): Any script, notes, outline or document text the user gave for this video, in full (Levea cannot see your conversation).
 - `scene` (object, optional): Existing scene/timeline state to continue editing (advanced).
 - `captionTemplatePreset` (string, optional): Caption template id to apply: a builtin slug (e.g. `hormozi`, `viral-pop`, `karaoke`) or a saved template id. With the MCP server, `list_caption_templates` lists the exact ids; elsewhere, name the look in the prompt.
 - `captionTemplateMode` (string, optional): How to apply `captionTemplatePreset`: one of `add`, `recreate`, `style`, `translate`, `clear`, `remove_fillers`.

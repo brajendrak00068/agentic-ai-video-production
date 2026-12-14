@@ -1,6 +1,6 @@
 {
   "name": "execute_batch",
-  "title": "Execute canonical action batch",
+  "title": "Edit video (step by step)",
   "description": "The primary edit tool for agents. Run an ordered list of canonical actions and/or read tools (≤ 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params → INVALID_PARAMS with suggestions; only delete_variant needs confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map → PLAN_EDITORIAL_CUT → ASSEMBLE_PICTURE_EDIT → finishing → VERIFY_EDIT → EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook.",
   "inputSchema": {
     "type": "object",
@@ -127,7 +127,7 @@
     ]
   },
   "annotations": {
-    "title": "Execute canonical action batch",
+    "title": "Edit video (step by step)",
     "readOnlyHint": false,
     "destructiveHint": true,
     "openWorldHint": true

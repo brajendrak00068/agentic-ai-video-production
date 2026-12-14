@@ -1,13 +1,13 @@
 {
   "name": "queue_edit",
-  "title": "Queue video edit",
-  "description": "Delegate a long edit like autonomous_edit (when you can't run your own look-and-fix loop): queues an autonomous edit and returns a taskId at once, so no client timeout applies. Same fields as autonomous_edit (documented there) plus platforms / autoExport. Poll check_task_status { task_id } or get_active_task { project_id }.",
+  "title": "Hand off a long edit to Levea's agent (queued)",
+  "description": "Delegate a long edit like autonomous_edit (when you can't run your own look-and-fix loop): queues an autonomous edit and returns a taskId at once, so no client timeout applies. Same fields as autonomous_edit (documented there; send the user's script / notes in full as reference_text) plus platforms / autoExport. Poll check_task_status { task_id } or get_active_task { project_id }.",
   "inputSchema": {
     "type": "object",
     "properties": {
       "prompt": {
         "type": "string",
-        "description": "Natural-language description of the desired edit or creative brief. The backend planner decomposes it into canonical actions (viral clips, captions, reframe, export, …). Send the user's intent verbatim — do not pre-decompose."
+        "description": "Natural-language description of the desired edit or creative brief. The backend planner decomposes it into canonical actions (viral clips, captions, reframe, export, …). Send the user's intent verbatim — do not pre-decompose. Script, notes or document text the brief relies on go in reference_text, in full."
       },
       "project_id": {
         "type": "string"
@@ -46,6 +46,10 @@
             }
           }
         }
+      },
+      "reference_text": {
+        "type": "string",
+        "maxLength": 50000
       },
       "scene": {
         "type": "object",
@@ -108,7 +112,7 @@
     ]
   },
   "annotations": {
-    "title": "Queue video edit",
+    "title": "Hand off a long edit to Levea's agent (queued)",
     "readOnlyHint": false,
     "destructiveHint": true,
     "openWorldHint": true

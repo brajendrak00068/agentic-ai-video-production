@@ -1,6 +1,6 @@
 {
   "name": "levea-mcp-server",
-  "version": "0.8.11",
+  "version": "0.8.12",
   "description": "The video editor for AI agents — Claude, ChatGPT, Cursor, Codex and any MCP client get a real editor: cuts, captions, vertical reframes and exports, with rendered-frame previews. Open-source MCP server for the Levea cloud AI video editor: your agent plans the edit and the direct tools run each canonical action, with rendered-frame previews and cloud MP4 export; autonomous prompt-to-video mode is opt-in.",
   "mcpName": "io.github.brajendrak00068/levea-mcp-server",
   "main": "dist/server.js",

@@ -1,5 +1,10 @@
 # Changelog — levea-mcp-server
 
+## 0.8.12
+- New edit field `reference_text` on `autonomous_edit`, `autonomous_edit_streaming` and `queue_edit` (and the ChatGPT / Hermes / OpenClaw copies of the contract): the script, notes, outline or document text the user gave for the video, in full and as written. Levea cannot see the calling agent's conversation, so a brief such as "use the previously supplied Hindi script" used to reach it without the script. The tool descriptions and the `initialize` instructions now tell the caller to send that text here. Up to 50,000 characters; a longer text is refused (`REFERENCE_TEXT_TOO_LONG`), never cut. A brief that refers to material that did not arrive is reported in the result's `qualityNotes` (`referenced_material_missing`) and nothing is invented in its place (needs the matching Levea backend).
+- `search_tools` without arguments returns a compact overview (action categories with examples, how to search, the fastest call pattern, the playbook's recipes by title, including an educational / explainer video from a script) instead of every action and the whole playbook; new `full: true` returns everything at once (backend side). Its description says so.
+- Tool titles: `execute_batch` is "Edit video (step by step)", `execute_action` "Edit video (one action)", `search_tools` "Find editing tools and recipes"; `autonomous_edit` / `autonomous_edit_streaming` / `queue_edit` are "Hand off a full edit to Levea's agent" (live progress / queued), so a connector UI that shows titles reads the direct tools as the way to edit.
+
 ## 0.8.11
 - Descriptions say "with rendered-frame previews" (MCP Registry: "with frame previews") instead of "verified on rendered frames": Levea checks frames for its own autonomous edits; an agent driving the direct tools checks them itself with `render_preview`. 0.8.10's Registry entry went out before its npm release and pointed at 0.8.9; 0.8.11 is the first release on both.
 

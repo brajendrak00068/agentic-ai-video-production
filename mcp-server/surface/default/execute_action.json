@@ -1,6 +1,6 @@
 {
   "name": "execute_action",
-  "title": "Execute canonical editor action",
+  "title": "Edit video (one action)",
   "description": "Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, …) on a project. Pass video_url or assets on the first call to seed a project. Params accept references (@last, @primary, @all:<kind>, @end-3 …). Params are checked first (INVALID_PARAMS with suggestions). Several edits: execute_batch.",
   "inputSchema": {
     "type": "object",
@@ -99,7 +99,7 @@
     ]
   },
   "annotations": {
-    "title": "Execute canonical editor action",
+    "title": "Edit video (one action)",
     "readOnlyHint": false,
     "destructiveHint": true,
     "openWorldHint": true
