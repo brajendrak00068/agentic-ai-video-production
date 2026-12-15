@@ -1,7 +1,7 @@
 ---
 name: auto-captions-subtitles
-description: "Generate word-by-word animated captions, Hormozi captions, karaoke subtitles, SRT/VTT transcripts, translated subtitles, and lip-synced dubbing (built-in templates, 字幕). Use when adding captions, subtitles, Hormozi/MrBeast styles, keynote/editorial/podcast caption templates, karaoke text, translating video, or dubbing."
-version: 1.1.4
+description: "Generate word-by-word animated captions, Hormozi captions, karaoke subtitles, SRT/VTT/ASS/SCC/TTML subtitle files, translated subtitles, and lip-synced dubbing (built-in templates, 字幕). Use when adding captions, subtitles, Hormozi/MrBeast styles, keynote/editorial/podcast caption templates, karaoke text, translating video, or dubbing."
+version: 1.1.5
 author: levea_ai
 license: MIT
 ---
@@ -75,6 +75,10 @@ Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_ski
 - Template-locked vertical anchor preservation (`position_y_locked`) and anchor-aware left/right safe-zone math (`anchor_x`) so left-aligned and mid-screen templates keep their authored placement while auto-placed captions dodge faces and lower-third graphics.
 - Animated word entrances, smooth Gaussian glow halos, directional bevel rims, and burn-aways; Latin, Devanagari/Hindi, Arabic, Hebrew, CJK, Cyrillic, and Greek text.
 - Multi-language subtitle translation and lip-synced dubbing.
+- Subtitle files: `EXPORT_SUBTITLES { format }` writes the timeline's captions as `srt`, `vtt`, `ass` (styled, with karaoke word timing), `scc` (broadcast closed captions in CEA-608, 29.97 fps drop-frame, up to four 32-character rows) or `ttml` (IMSC1 Text Profile; `language` sets `xml:lang`), one cue per caption chunk; `remove_fillers: true` leaves out um / uh. A scene without captions fails with `SUBTITLE_EXPORT_NO_CAPTIONS`. `IMPORT_SRT` reads SRT, VTT, TTML and SCC back in.
+- The highlight box, underline and strikethrough of an active word follow the word when its letters move (per-letter motion, line or whole-caption grouping), in preview and export. A template's active-word pop can overshoot and settle (`ae-stack-blur`).
+- Caption words can be targeted by reference: `@caption_word:<caption group or cue id>#<N | word id>` resolves to the cue layer id, the word's index, its text or its time (`.start`, `.end`, `.mid`), whichever the param takes; `@word:"phrase"#N` names the N-th time a phrase is spoken.
+- Readable-speed motion: render preparation slows a keyframed move of readable text that is too fast to read within its read window, keeping its easing.
 
 ## Response fields
 

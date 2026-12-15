@@ -83,6 +83,18 @@ The loop: `search_tools` → `source_map` → `execute_batch` → `render_previe
 - Variants: `fork_variant { label }` → edit with `variant: "<id>"` beside `project_id` → `compare_variants { a, b, judge: true }` → `promote_variant` / `delete_variant`. The main scene and editor UI stay untouched until a promote.
 - Late generation jobs: `APPLY_PENDING { task_ids, wait_for_completion: true }` attaches music / B-roll / images a call left pending (your own jobs only).
 
+### Recent server-side capabilities (2026-12)
+Reached through `execute_action` / `execute_batch`; `get_action_schema` gives the exact params. Full list with editor PR numbers: [`mcp-server/CHANGELOG.md`](https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/mcp-server/CHANGELOG.md).
+- **Direct-mode contract:** placements, clip edges and keyframes a direct call sets are never silently rewritten by finishing or the export polish; conflicts are reported in `polish.kept_for_caller` / `finishingApplied[].callerSetChanged`.
+- **Sub-element references:** `@track:<id|name|V2|A1|C1>`, `@marker:<id|label>[±s]`, `@word:"phrase"#N`, `@caption_word:<group or cue>#<N|word id>[.start|.end|.mid]`, `@kf:<layer>.<property>[<index>|<seconds>s]`, `@mask:<layer>[<m>]`; typed `REFERENCE_UNRESOLVED` / `REFERENCE_AMBIGUOUS`.
+- **Interchange and subtitles:** `EXPORT_INTERCHANGE` (`fcpxml`, `premiere_xml`, `otio`, `edl`; `aaf` refused without an adapter), `IMPORT_INTERCHANGE`, `EXPORT_SUBTITLES` (`srt`, `vtt`, `ass`, `scc`, `ttml`); `IMPORT_SRT` also reads TTML and SCC. Markers and chapters reach every export.
+- **Delivery:** `EXPORT_VIDEO` ProRes `prores_proxy` … `prores_4444_xq`, `format: "gif"`, `format: "exr_sequence"`, `alpha` / `transparent_background`, `frame_rate_mode: "ultra_smooth"` (opt-in interpolated 50–60 fps), `broadcast_safe: true` (EBU R103 legal range, measured on the file). `EXPORT_LOTTIE` / `IMPORT_LOTTIE` with a typed `unconverted` list.
+- **Colour:** `COLOR_SPACE_TRANSFORM { layer_id, input_color_profile }` for Sony S-Log3, ARRI LogC3 / LogC4, Panasonic V-Log, Canon Log 3 and Apple Log footage, converted at decode before any grade.
+- **VFX:** `REMOVE_OBJECT` (tracked content-aware fill, quality-checked against the source, refused typed when the fill would not hold) and `ROTO_OBJECT` (tracked matte + `cutout` / `color_isolate` / `glow` / `outline` / `matte`); keyframed `mask_shape_path` / `masks[].path`; new GPU effect families listed by `search_tools { catalog: "vfx" }`.
+- **Motion:** keyframed `shape_path` with morph, layer-scope character animators, `motion_stretch` (velocity squash and stretch), `kinetic_physics` (`drop_stack`, `scatter_settle`), and a readable-text speed limit in render preparation.
+- **Reels and rhythm:** `SPLIT_SCREEN` `appear_times` / `tile_exits`, `GENERATE_SLIDESHOW` `style: "sticker_collage" | "nested_zoom"`, measured source music beats and energy in `source_map`, `VERIFY_EDIT` rhythm check (`genre`), and the `reel-styles` craft skill (`load_skill`).
+- **Timecode:** `BURN_IN_TIMECODE` of any length, drop-frame at 29.97 / 59.94.
+
 ---
 
 ## 4. Connection Recipes for Every AI Client

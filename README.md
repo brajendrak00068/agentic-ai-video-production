@@ -80,6 +80,23 @@
 
 ---
 
+## 🆕 What's new
+
+Server-side changes reach every client without an update. The full list, with editor PR numbers, is in the [changelog](./mcp-server/CHANGELOG.md#server-side-hosted-changes-2026-12-07-to-2026-12-15).
+
+**Live on the hosted endpoint (2026-12-15):**
+- **Direct calls keep what you set.** Placements, clip edges and keyframes your agent set are never silently rewritten by finishing or export polish; what a pass would have changed is reported (`polish.kept_for_caller`).
+- **Reference parts of the edit by name:** `@track:A2`, `@marker:"Key moment"+0.5`, `@word:"so"#3.start`, `@caption_word:<group>#12`, `@kf:title_1.opacity[1]`, `@mask:<layer>[0]`.
+- **Smaller schemas** from `get_action_schema` (`params_for_fx`, `params_for_template`, `params_for_category`), and typed time budgets per action with honest progress.
+- **Hand-off to other tools:** `EXPORT_INTERCHANGE` (FCPXML, Premiere XML, OTIO, EDL), `EXPORT_SUBTITLES` (SRT, VTT, ASS, SCC, TTML), `IMPORT_INTERCHANGE`, `EXPORT_LOTTIE` / `IMPORT_LOTTIE`.
+- **Delivery:** ProRes Proxy to 4444 XQ, animated GIF, OpenEXR sequences, alpha kept through effects, opt-in `frame_rate_mode: "ultra_smooth"` (interpolated 50–60 fps), camera-log input profiles (`COLOR_SPACE_TRANSFORM`) and `broadcast_safe` legal-range delivery.
+- **VFX and motion:** `REMOVE_OBJECT` (tracked content-aware fill), `ROTO_OBJECT` (AI roto with tracked effects), keyframed mask paths, path keyframes with morph, layer-wide character animators, new GPU effect families (`search_tools { catalog: "vfx" }`), squash-and-stretch and kinetic-type physics.
+- **Reels and rhythm:** the `reel-styles` craft skill, one-call reel layouts (beat-built grids, sticker collage, nested photo zoom), measured music beats and energy in `source_map`, and a rhythm check in `VERIFY_EDIT`.
+
+**In the next hosted release:** `reference_text` reaching the edit (0.8.12), image generation for API-key and OAuth callers, multi-GB sources analysed through stand-ins, dry runs that execute on a copy of the scene, autonomous edits that withhold an export with a face cut off, and faster exports.
+
+---
+
 ## 💡 Why Levea exists
 
 Editing software was built for a person dragging clips on a timeline. More and more work is now done by AI agents, and they need an editor they can drive directly: one that tells them what is in the footage, takes precise actions, shows them the rendered frames, and keeps every version. Levea is that editor. Your agent does the editing; you stay the director, and the project stays open in the studio for your final touch.
@@ -217,6 +234,7 @@ clawhub install levea-ai-video-editor                         # OpenClaw
 | [`ai-b-roll-motion-graphics`](./skills/ai-b-roll-motion-graphics/SKILL.md) | B-roll cutaways, charts, lower thirds, callouts |
 | [`after-effects-motion-graphics`](./skills/after-effects-motion-graphics/SKILL.md) | Shape layers (Trim Paths, Repeaters, Merge Paths, gradients), 3D Null rigs, 3D lights, camera DOF, text animators, C1/roving/hold/loop motion paths & 180° shutter motion blur |
 | [`vfx-compositing-keying`](./skills/vfx-compositing-keying/SKILL.md) | Keylight keying, Matte Choker, Light Wrap, AI mattes, depth bokeh, AE distort & fractal noise, optical-flow `pixel_motion` slow-mo, LUTs, GPU VFX & 10-bit/ProRes 4444 export |
+| [`nle-interchange-delivery`](./skills/nle-interchange-delivery/SKILL.md) | Hand-off to other editors and delivery: FCPXML, Premiere XML, OTIO, EDL, SCC / TTML / SRT subtitle files, Lottie, ProRes / EXR / alpha masters, broadcast-safe levels, timecode |
 | [`motion-tracking-stabilization`](./skills/motion-tracking-stabilization/SKILL.md) | Tracking, hand attachment, 3D camera solve, stabilization |
 | [`shaderfx-effects`](./skills/shaderfx-effects/SKILL.md) | Write your own WGSL filters, transitions, generators |
 
