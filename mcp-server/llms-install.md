@@ -71,7 +71,7 @@ dependencies; Node 18+) and needs an API key:
 
 | Var | Required | Value |
 |---|---|---|
-| `LEVEA_API_KEY` | yes (for edits) | Create one at https://livecore.ai/?openclaw=1&utm_source=cline&utm_medium=mcp-server&utm_campaign=levea-mcp-server |
+| `LEVEA_API_KEY` | yes (for edits) | Create one at https://livecore.ai/?openclaw=1&utm_source=cline&utm_medium=listing&utm_campaign=mcp |
 | `LEVEA_API_URL` | no | Defaults to `https://api.livecore.ai` (host only — no path) |
 | `LEVEA_ENABLE_AUTONOMOUS` | no | `1` (or `true`) lists the autonomous-mode tools; off by default |
 

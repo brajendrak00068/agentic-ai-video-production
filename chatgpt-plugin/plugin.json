@@ -6,9 +6,9 @@
   "author": {
     "name": "levea_ai",
     "email": "brajendra@livecore.ai",
-    "url": "https://www.livecore.ai"
+    "url": "https://www.livecore.ai/?utm_source=chatgpt-app&utm_medium=listing&utm_campaign=mcp"
   },
-  "homepage": "https://www.livecore.ai",
+  "homepage": "https://www.livecore.ai/?utm_source=chatgpt-app&utm_medium=listing&utm_campaign=mcp",
   "repository": "https://github.com/brajendrak00068/agentic-ai-video-production",
   "license": "MIT",
   "keywords": [
@@ -37,7 +37,7 @@
           "Export MP4",
           "Manage projects and assets"
         ],
-        "websiteURL": "https://www.livecore.ai",
+        "websiteURL": "https://www.livecore.ai/?utm_source=chatgpt-app&utm_medium=listing&utm_campaign=mcp",
         "supportURL": "https://github.com/brajendrak00068/agentic-ai-video-production/issues",
         "privacyPolicyURL": "https://www.livecore.ai/privacy",
         "termsOfServiceURL": "https://www.livecore.ai/terms",

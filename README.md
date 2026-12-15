@@ -48,15 +48,15 @@
 | **Grok Bot / Mistral Le Chat** | Add an MCP server by URL: `https://api.livecore.ai/api/v1/misc/mcp` |
 | **OpenClaw** | `openclaw plugins install clawhub:openclaw-ai-video-editor` and `clawhub install levea-ai-video-editor` |
 | **Hermes** | `hermes plugins install levea-video-editor && hermes plugins enable levea-video-editor` |
-| **No MCP at all** | Web studio at [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=github&utm_medium=readme&utm_campaign=agentic-ai-video-production) · Telegram [@Levea_editing_bot](https://telegram.me/Levea_editing_bot) |
+| **No MCP at all** | Web studio at [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=github&utm_medium=listing&utm_campaign=mcp) · Telegram [@Levea_editing_bot](https://telegram.me/Levea_editing_bot) |
 
-> Client can't do OAuth? Send `Authorization: Bearer <your Levea API key>` to the same URL, or use the [local stdio server](#local-stdio-server-fallback). Get a free key at [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=github&utm_medium=readme&utm_campaign=agentic-ai-video-production).
+> Client can't do OAuth? Send `Authorization: Bearer <your Levea API key>` to the same URL, or use the [local stdio server](#local-stdio-server-fallback). Get a free key at [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=github&utm_medium=listing&utm_campaign=mcp).
 
 **2. Ask.** Paste this into your agent, with your own video link:
 
 > *"Take https://example.com/talk.mp4, cut it to a 30-second vertical clip with the strongest hook first, remove silences, add word-by-word captions and soft background music, show me a preview frame, then export the MP4."*
 
-**3. Get your video.** The agent returns preview frames while it works and an MP4 link at the end. The same project opens in the [web studio](https://livecore.ai/) if you want to drag a caption or nudge a cut by hand.
+**3. Get your video.** The agent returns preview frames while it works and an MP4 link at the end. The same project opens in the [web studio](https://livecore.ai/?utm_source=github&utm_medium=listing&utm_campaign=mcp) if you want to drag a caption or nudge a cut by hand.
 
 ---
 
@@ -504,7 +504,7 @@ Install both: the plugin makes Levea callable, and the skill makes your agent us
 
 ## 🔗 Links
 
-- **Studio & API keys:** [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=github&utm_medium=readme&utm_campaign=agentic-ai-video-production)
+- **Studio & API keys:** [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=github&utm_medium=listing&utm_campaign=mcp)
 - **Guide for AI agents:** [AGENTS.md](./AGENTS.md)
 - **MCP server reference & HTTP API:** [mcp-server/README.md](./mcp-server/README.md)
 - **npm:** [`levea-mcp-server`](https://www.npmjs.com/package/levea-mcp-server)

@@ -49,7 +49,7 @@ async function main() {
 
     delete manifest.prompts;
     delete manifest.resources;
-    manifest.homepage = 'https://livecore.ai/';
+    manifest.homepage = 'https://livecore.ai/?utm_source=claude-desktop&utm_medium=listing&utm_campaign=mcp';
     manifest.repository = {
       type: 'git',
       url: 'https://github.com/brajendrak00068/agentic-ai-video-production'
@@ -115,7 +115,7 @@ with zipfile.ZipFile(mcpb_path, 'r') as zin:
     manifest = json.loads(zin.read('manifest.json').decode('utf-8'))
 with open('manifest.json') as f:
     local_manifest = json.load(f)
-manifest['homepage'] = 'https://livecore.ai/'
+manifest['homepage'] = 'https://livecore.ai/?utm_source=claude-desktop&utm_medium=listing&utm_campaign=mcp'
 manifest['repository'] = 'https://github.com/brajendrak00068/agentic-ai-video-production'
 manifest['icon'] = 'icon.png'
 manifest['prompts'] = local_manifest.get('prompts', [])

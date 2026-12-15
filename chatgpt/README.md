@@ -23,7 +23,7 @@ This folder contains the configuration and OpenAPI specification for a **Custom 
 3. **Authentication**:
    - **Type**: `API Key`
    - **Auth Type**: `Bearer`
-   - **API Key**: Enter a Levea API key (from [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=chatgpt&utm_medium=gpt-action&utm_campaign=levea)).
+   - **API Key**: Enter a Levea API key (from [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=chatgpt-gpt&utm_medium=listing&utm_campaign=mcp)).
 4. **Privacy Policy**: `https://livecore.ai/privacy`.
 
 ## 3. Share the GPT

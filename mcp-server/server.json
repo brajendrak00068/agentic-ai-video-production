@@ -3,7 +3,7 @@
   "name": "io.github.brajendrak00068/levea-mcp-server",
   "title": "Levea — AI Video Editor for agents (hosted OAuth or npx)",
   "description": "The video editor for AI agents: cuts, captions, vertical reframes and exports, with frame previews.",
-  "websiteUrl": "https://livecore.ai",
+  "websiteUrl": "https://livecore.ai/?utm_source=mcp-registry&utm_medium=listing&utm_campaign=mcp",
   "status": "active",
   "version": "0.8.11",
   "repository": {
@@ -38,7 +38,7 @@
         },
         {
           "name": "LEVEA_API_KEY",
-          "description": "Levea API key, only for this local stdio package (clients that cannot use the hosted endpoint https://api.livecore.ai/api/v1/misc/mcp, which signs in with OAuth and needs no key). Tools list without it; edits need it. Generate one at https://livecore.ai/?openclaw=1&utm_source=mcp-registry&utm_medium=mcp-server&utm_campaign=levea-mcp-server",
+          "description": "Levea API key, only for this local stdio package (clients that cannot use the hosted endpoint https://api.livecore.ai/api/v1/misc/mcp, which signs in with OAuth and needs no key). Tools list without it; edits need it. Generate one at https://livecore.ai/?openclaw=1&utm_source=mcp-registry&utm_medium=listing&utm_campaign=mcp",
           "isRequired": false,
           "format": "string",
           "isSecret": true
@@ -60,7 +60,7 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Bearer <your Levea API key> (or connect with OAuth 2.1). Generate one at https://livecore.ai/?openclaw=1&utm_source=mcp-registry&utm_medium=hosted-mcp&utm_campaign=levea-mcp-server",
+          "description": "Bearer <your Levea API key> (or connect with OAuth 2.1). Generate one at https://livecore.ai/?openclaw=1&utm_source=mcp-registry&utm_medium=listing&utm_campaign=mcp",
           "isRequired": false,
           "isSecret": true
         }

@@ -23,7 +23,7 @@ mcp_servers:
     auth: oauth            # sign in once: `hermes mcp login levea`
 ```
 
-Or with an API key instead of OAuth (key from https://livecore.ai/):
+Or with an API key instead of OAuth (key from https://livecore.ai/?utm_source=hermes-levea&utm_medium=listing&utm_campaign=mcp):
 
 ```yaml
 mcp_servers:
@@ -53,7 +53,7 @@ mcp_servers:
 ```
 
 ```bash
-export LEVEA_API_KEY="your-levea-api-key"   # from https://livecore.ai/
+export LEVEA_API_KEY="your-levea-api-key"   # from https://livecore.ai/?utm_source=hermes-levea&utm_medium=listing&utm_campaign=mcp
 ```
 
 Both paths list the same tools and call the same backend.
