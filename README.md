@@ -118,7 +118,7 @@ execute_batch { "video_url": "https://example.com/talk.mp4",
 execute_batch { "project_id": "…", "actions": [
   { "action": "REMOVE_SILENCES",   "params": { "layer_id": "@primary", "remove_filler_words": true, "crossfade_ms": 20 } },
   { "action": "VERTICAL_REFRAME",  "params": { "aspect_ratio": "9:16", "mode": "track_face" } },
-  { "action": "GENERATE_CAPTIONS", "params": { "style": "hormozi", "max_words_per_chunk": 3, "position": "bottom" } },
+  { "action": "GENERATE_CAPTIONS", "params": { "style": "impact", "max_words_per_chunk": 3, "position": "bottom" } },
   { "action": "COLOR_GRADE",       "params": { "color_preset": "teal_orange", "look_intensity": 0.6 } },
   { "action": "GENERATE_MUSIC",    "params": { "prompt": "warm lo-fi 90 BPM", "mix_role": "under_dialogue" } },
   { "action": "AUTO_DUCK",         "params": { "mode": "music_under_speech", "duck_db": -14 } }
@@ -471,7 +471,7 @@ When the user asks to edit a clip in our house style:
    - REMOVE_SILENCES   { layer_id: "@primary", min_silence_duration: 0.4, padding: 80, remove_filler_words: true }
    - VERTICAL_REFRAME  { aspect_ratio: "9:16", mode: "track_face" }
    - COLOR_GRADE       { color_preset: "warm", contrast: 1.08, saturation: 1.05 }
-   - GENERATE_CAPTIONS { style: "hormozi", max_words_per_chunk: 3, position: "bottom" }
+   - GENERATE_CAPTIONS { style: "impact", max_words_per_chunk: 3, position: "bottom" }
    - TITLE_CARD        { template: "lower_third", headline: "<guest name>", subline: "<role>", start_time: 2, duration_sec: 4 }
    - GENERATE_MUSIC    { prompt: "upbeat", mix_role: "under_dialogue" }
    - AUTO_DUCK         { mode: "music_under_speech", duck_db: -14 }
