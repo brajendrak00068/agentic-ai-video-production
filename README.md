@@ -85,7 +85,6 @@
 Server-side changes reach every client without an update. The full list, with editor PR numbers, is in the [changelog](./mcp-server/CHANGELOG.md#server-side-hosted-changes-2026-12-07-to-2026-12-15).
 
 **Live on the hosted endpoint (2026-12-15):**
-- **Autonomous mode at the hosted endpoint.** `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit` and `get_active_task` are listed after the direct tools.
 - **Direct calls keep what you set.** Placements, clip edges and keyframes your agent set are never silently rewritten by finishing or export polish; what a pass would have changed is reported (`polish.kept_for_caller`).
 - **Reference parts of the edit by name:** `@track:A2`, `@marker:"Key moment"+0.5`, `@word:"so"#3.start`, `@caption_word:<group>#12`, `@kf:title_1.opacity[1]`, `@mask:<layer>[0]`.
 - **Smaller schemas** from `get_action_schema` (`params_for_fx`, `params_for_template`, `params_for_category`), and typed time budgets per action with honest progress.
@@ -108,7 +107,7 @@ Editing software was built for a person dragging clips on a timeline. More and m
 
 Levea is a cloud non-linear editor (multi-track timeline, GPU compositor, vision and audio models) exposed as MCP tools. Your agent can drive it two ways:
 
-| | **Direct tools** (default) | **Autonomous mode** (hosted endpoint; opt-in locally) |
+| | **Direct tools** (default) | **Autonomous mode** (opt-in) |
 | --- | --- | --- |
 | **Who plans the edit** | Your agent (Claude, GPT, …) | Levea's own editing agent |
 | **Main tools** | `execute_batch` / `execute_action` (edits, plus read tools like `timeline_view` and `source_map`), `render_preview`, `search_tools` | `autonomous_edit`, `queue_edit` |
@@ -116,8 +115,8 @@ Levea is a cloud non-linear editor (multi-track timeline, GPU compositor, vision
 | **Speed** | Most edits apply in about a second; generation, judging and export take longer | Minutes (10–20 for a full edit with motion graphics, music and export) |
 | **Checking** | Your agent looks at `render_preview` frames and runs `VERIFY_EDIT` | Levea checks the rendered frames, repairs failures and returns a `verificationReport` |
 
-**Where autonomous mode is on:**
-- **Hosted endpoint:** on since 2026-12-12. It lists the direct tools first and the autonomous tools after them; nothing to turn on.
+**Turning on autonomous mode:**
+- **Hosted endpoint:** not offered; it lists the direct tools only.
 - **Local `levea-mcp-server` (0.8.0+):** set `LEVEA_ENABLE_AUTONOMOUS=1`. In the Claude Desktop `.mcpb` (0.8.0+), switch on **Enable autonomous mode**.
 - **OpenClaw plugin and Hermes plugin (`hermes-plugin/`):** both modes are always on. The Hermes MCP registration (`hermes-levea/`) gets what the server it points at lists.
 
@@ -166,7 +165,7 @@ Useful things to know:
 Through the direct tools your agent reaches **190+ editing actions**, **read and inspection tools**, and **100+ craft skills**.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.12 lists **37 tools** by default (`npx -y levea-mcp-server`). Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is on when `LEVEA_ENABLE_AUTONOMOUS=1` is set (41 tools); the hosted endpoint sets it, so it lists all 41, the direct tools first.
+`levea-mcp-server` 0.8.12 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -183,7 +182,7 @@ Through the direct tools your agent reaches **190+ editing actions**, **read and
 | **Projects** | `list_projects`, `get_project`, `create_project`, `delete_project` |
 | **Assets** | `asset_upload_url`, `list_assets`, `delete_asset`, `transcribe_asset` |
 | **Diagnostics** | `editor_health` |
-| **Autonomous mode** (`LEVEA_ENABLE_AUTONOMOUS=1`: on at the hosted endpoint, opt-in on the local package) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
+| **Autonomous mode** (opt-in: `LEVEA_ENABLE_AUTONOMOUS=1` on the local package; not on the hosted endpoint) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
 
 37 tools by default, 41 with autonomous mode. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
