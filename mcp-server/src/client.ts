@@ -106,6 +106,12 @@ export interface LeveaClientConfig {
   apiUrl?: string | undefined;
   /** Free-form label sent as X-Levea-Client, e.g. "levea-mcp-hosted". */
   clientLabel?: string | undefined;
+  /**
+   * Hosted servers only: the host's first step for an agent whose user has no
+   * video yet (the host owns its sample video URL), added to the `initialize`
+   * instructions so an agent reads it before its first tool call.
+   */
+  firstStep?: string | undefined;
 }
 
 const requestConfig = new AsyncLocalStorage<LeveaClientConfig>();

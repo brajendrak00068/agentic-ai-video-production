@@ -1654,7 +1654,8 @@ export function autonomousOffMessage(name: string, hosted: boolean): string {
  * first call. Facts only — the calling agent decides how to edit. Without
  * autonomous mode it describes only the tools the server lists.
  */
-export function mcpInstructions(autonomous: boolean): string {
+export function mcpInstructions(autonomous: boolean, firstStep?: string): string {
+  const first = typeof firstStep === 'string' ? firstStep.trim() : '';
   return [
     ...(autonomous
       ? [
@@ -1665,6 +1666,7 @@ export function mcpInstructions(autonomous: boolean): string {
       : [
           `Levea is a cloud video editor. You plan the edit; the direct tools (execute_action, execute_batch, render_preview, the shader-effect tools) execute each action exactly as given and report what happened. ${DIRECT_LOOP}`,
         ]),
+    ...(first ? [first] : []),
     ...SHARED_INSTRUCTIONS,
     autonomous
       ? 'The user\'s own skills: save_skill stores a SKILL.md (skill_md, or path with the local server) as "user/<slug>"; search_skills lists them first; autonomous_edit / queue_edit apply one via skills: ["user/<slug>"], or on every edit when its frontmatter says apply: always; load_skill returns it; delete_skill removes it.'
@@ -1698,13 +1700,15 @@ export interface LeveaMcpServer {
  * `localFiles`: the stdio binary, which may read files on the caller's machine.
  * `hosted`: served over HTTP (handleLeveaMcpHttpRequest) to clients that do not
  * run the process and cannot set its environment.
+ * `firstStep`: the hosting service's first step for a user with no video yet
+ * (LeveaClientConfig.firstStep), added to the instructions after the loop.
  */
-export function createLeveaMcpServer(opts: { localFiles?: boolean; hosted?: boolean } = {}): LeveaMcpServer {
+export function createLeveaMcpServer(opts: { localFiles?: boolean; hosted?: boolean; firstStep?: string | undefined } = {}): LeveaMcpServer {
   const autonomous = autonomousEnabled();
   const tools = listedTools(autonomous);
   const server = new Server(
     { name: 'levea-mcp-server', version: PKG_VERSION },
-    { capabilities: { tools: {} }, instructions: mcpInstructions(autonomous) }
+    { capabilities: { tools: {} }, instructions: mcpInstructions(autonomous, opts.firstStep) }
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: tools as Tool[] }));
