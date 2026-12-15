@@ -91,8 +91,8 @@ for (const [mode, { tools, instructions, serverVersion }] of Object.entries(mode
   }
   index.modes[mode] = {
     description: mode === 'default'
-      ? 'tools/list as the server starts by default: the hosted endpoint (https://api.livecore.ai/api/v1/misc/mcp) and `npx -y levea-mcp-server` without LEVEA_ENABLE_AUTONOMOUS.'
-      : 'tools/list with LEVEA_ENABLE_AUTONOMOUS=1 (local package only; the hosted endpoint does not set it).',
+      ? 'tools/list as the server starts by default: `npx -y levea-mcp-server` without LEVEA_ENABLE_AUTONOMOUS.'
+      : 'tools/list with LEVEA_ENABLE_AUTONOMOUS=1: what the hosted endpoint (https://api.livecore.ai/api/v1/misc/mcp) lists, and the local package with the flag.',
     count: tools.length,
     instructions,
     instructionsSha256: sha256(instructions),

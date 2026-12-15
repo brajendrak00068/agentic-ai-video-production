@@ -12,7 +12,7 @@ alpha `.mov` export), plus shader-effect, job status, brand kit, project, asset,
 skill and caption-template tools.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.12 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
+`levea-mcp-server` 0.8.12 lists **37 tools** by default (`npx -y levea-mcp-server`). Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is on when `LEVEA_ENABLE_AUTONOMOUS=1` is set (41 tools); the hosted endpoint sets it, so it lists all 41, the direct tools first.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -29,7 +29,7 @@ skill and caption-template tools.
 | **Projects** | `list_projects`, `get_project`, `create_project`, `delete_project` |
 | **Assets** | `asset_upload_url`, `list_assets`, `delete_asset`, `transcribe_asset` |
 | **Diagnostics** | `editor_health` |
-| **Autonomous mode** (opt-in: `LEVEA_ENABLE_AUTONOMOUS=1` on the local package; not on the hosted endpoint) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
+| **Autonomous mode** (`LEVEA_ENABLE_AUTONOMOUS=1`: on at the hosted endpoint, opt-in on the local package) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
 
 37 tools by default, 41 with autonomous mode. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
@@ -39,8 +39,8 @@ skill and caption-template tools.
 Autonomous mode: with `LEVEA_ENABLE_AUTONOMOUS=1` in the local server's
 environment (Claude Desktop `.mcpb`: the "Enable autonomous mode" setting) the
 autonomous tools are listed after the direct ones. Without the flag, calling
-one of them returns an error naming the flag. The hosted endpoint never lists
-them.
+one of them returns an error naming the flag. The hosted endpoint sets the
+flag, so it lists them after the direct tools.
 
 ## Default: hosted endpoint (OAuth, nothing to install)
 Connect to the hosted Streamable HTTP endpoint. The client signs the user in to

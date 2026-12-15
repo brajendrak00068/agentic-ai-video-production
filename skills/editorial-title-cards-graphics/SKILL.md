@@ -1,7 +1,7 @@
 ---
 name: editorial-title-cards-graphics
 description: "Add broadcast & creator-grade editorial title cards, lower thirds, chapter titles, split titles, quote/stat/step/product callouts, location/map tags, news headlines, and 3D shader titles (TITLE_CARD, 21 editorial templates + 3-Layer Title Intelligence System across 8 genre registers)."
-version: 1.0.5
+version: 1.0.6
 author: levea_ai
 license: MIT
 ---
@@ -59,10 +59,10 @@ Every `TITLE_CARD` call automatically runs through three intelligence layers whe
 
 <!-- surface:start name=skill-surface -->
 **On the Levea MCP server** (`https://api.livecore.ai/api/v1/misc/mcp`, or `npx -y levea-mcp-server`): your agent plans the edit and the direct tools run it — `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`, with `get_action_schema` for exact params and `search_skills` / `load_skill` for craft playbooks.
-`levea-mcp-server` 0.8.12 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`) and is not offered on the hosted endpoint.
+`levea-mcp-server` 0.8.12 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is listed after them at the hosted endpoint, and on the local package with `LEVEA_ENABLE_AUTONOMOUS=1`.
 <!-- surface:end -->
 
-Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_skills` / `load_skill` (`skill_id: "vulkan-title-editorial-graphics"`) + `execute_action` / `execute_batch` (`action: "TITLE_CARD"`) for direct canonical control (the MCP server's default). On the MCP server, `autonomous_edit` is listed only when its environment sets `LEVEA_ENABLE_AUTONOMOUS=1`.
+Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_skills` / `load_skill` (`skill_id: "vulkan-title-editorial-graphics"`) + `execute_action` / `execute_batch` (`action: "TITLE_CARD"`) for direct canonical control (the MCP server's default). On the MCP server, `autonomous_edit` is listed at the hosted endpoint, and on a local server whose environment sets `LEVEA_ENABLE_AUTONOMOUS=1`.
 
 ### Tool parameters
 
@@ -99,7 +99,11 @@ Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_ski
 - 21 editorial graphic templates + 40 infographic, kinetic-type, and 3D shader title templates (`TITLE_CARD`).
 - Frame-contrast & eyedropper palette probing across 8 genre registers.
 - Behind-the-subject depth titles (`behind_subject: true`) with automatic AI subject cutout foregrounding.
-- Automatic face-avoidance and caption/card Y-collision de-stacking.
+- Automatic face-avoidance and caption/card Y-collision de-stacking for cards placed automatically. A `position` and size a direct call gives explicitly are kept; a clash is reported instead of moved, and the receipt says what landed.
+- `graphic_scale` from the smallest readable size up to 2x. A scale whose lines would fall below the legibility floor, or a card that would not fit the frame, is refused with a typed reason instead of being shrunk or clipped.
+- Schemas per template: `get_action_schema { action: "TITLE_CARD" }` lists the params every card takes; `params_for_template: "<template>"` lists one template's own params.
+- Letter builds (`letter_build`, text templates with letter entrances) sweep across the whole title in reading order, keeping its line layout as letters appear.
+- A title behind a moving object: `ROTO_OBJECT { layer_id, box | point, effect: "cutout" }` puts the tracked object on its own layer above the clip; place the title between them.
 
 ## Response fields
 

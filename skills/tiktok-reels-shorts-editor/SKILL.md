@@ -1,7 +1,7 @@
 ---
 name: tiktok-reels-shorts-editor
-description: "Edit and reframe 16:9 videos into 9:16 vertical short-form videos for TikTok, Instagram Reels, and YouTube Shorts (短视频 / 视频剪辑) across all reel genres (talking head, cooking/overhead hands, dancing/full-body performance, wedding ceremonies, sports play, pets/animals, screen/product demos) with 6-mode computer-vision subject reframing, 21 editorial title templates, and animated captions."
-version: 1.1.4
+description: "Edit and reframe 16:9 videos into 9:16 vertical short-form videos for TikTok, Instagram Reels, and YouTube Shorts (短视频 / 视频剪辑) across all reel genres (talking head, cooking/overhead hands, dancing/full-body performance, wedding ceremonies, sports play, pets/animals, screen/product demos) with 6-mode computer-vision subject reframing, 21 editorial title templates, measured reel styles, one-call reel layouts, and animated captions."
+version: 1.1.5
 author: levea_ai
 license: MIT
 ---
@@ -28,6 +28,7 @@ This skill calls the Levea (`livecore.ai`) cloud GPU video editing service. Pick
 - Converting 16:9 landscape footage into a 9:16 vertical aspect ratio for TikTok, Instagram Reels, or YouTube Shorts.
 - Keeping the true subject centered within the 9:16 vertical frame across camera cuts — whether that subject is a talking speaker, overhead cooking hands/dishes, a full-body dancer/athlete, a wedding couple, a multi-player sports play, or a pet.
 - Trimming a long clip into a 15-to-60 second vertical short with hook titles, step/callout badges, and word-synced captions.
+- Recreating a known reel look (beat montage, photo zoom loop, sticker collage, grid build, colour return, countdown, timelapse, tutorial, screen-demo ad, aftermovie) from the `reel-styles` craft skill, or building a beat-timed grid, sticker collage or nested photo zoom in one call.
 
 ## How Levea Reframes Every Kind of Reel (`VERTICAL_REFRAME` / `ASSEMBLE_PICTURE_EDIT`)
 
@@ -47,10 +48,10 @@ Every sub-shot (split at cut boundaries) is analyzed in its own played source wi
 
 <!-- surface:start name=skill-surface -->
 **On the Levea MCP server** (`https://api.livecore.ai/api/v1/misc/mcp`, or `npx -y levea-mcp-server`): your agent plans the edit and the direct tools run it — `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`, with `get_action_schema` for exact params and `search_skills` / `load_skill` for craft playbooks.
-`levea-mcp-server` 0.8.12 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`) and is not offered on the hosted endpoint.
+`levea-mcp-server` 0.8.12 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is listed after them at the hosted endpoint, and on the local package with `LEVEA_ENABLE_AUTONOMOUS=1`.
 <!-- surface:end -->
 
-Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_skills` / `load_skill` + `execute_action` / `execute_batch` for direct canonical control (the MCP server's default). On the MCP server, `autonomous_edit` is listed only when its environment sets `LEVEA_ENABLE_AUTONOMOUS=1`.
+Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_skills` / `load_skill` + `execute_action` / `execute_batch` for direct canonical control (the MCP server's default). On the MCP server, `autonomous_edit` is listed at the hosted endpoint, and on a local server whose environment sets `LEVEA_ENABLE_AUTONOMOUS=1`.
 
 ### Tool parameters
 
@@ -88,6 +89,10 @@ Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_ski
 - Face-tracked crop framing with hard cut snapping at shot boundaries.
 - Hook-anchored segment trimming for short-form duration targets.
 - Captions and motion graphics that never cover a face, verified on the rendered frames.
+- Reel style library: `search_skills { query: "reel styles" }` → `load_skill { skill_id: "reel-styles" }` gives measured short-form styles, each with the shot list it needs, its measured numbers (length, cut-rate curve, shot lengths, cuts on beats, colour and text targets), an ordered direct-tool recipe, `render_preview` checkpoints and its limits. `read_skill_resource` opens one style file (`references/INDEX.md` picks by footage and rhythm).
+- Reel layouts in one call, timed on the music: run `DETECT_BEATS`, then bind its `beat_times` (never invented times) to `SPLIT_SCREEN { layout: "bento" | "mosaic" | "grid", entrance: "staggered_pop", appear_times, tile_exits }` (tiles that arrive and leave on beats), `GENERATE_SLIDESHOW { style: "sticker_collage", appear_times }` (pictures pop in at a slight tilt and build a collage over the footage), or `GENERATE_SLIDESHOW { style: "nested_zoom", land_times }` (each photo hides in a calm spot of the one before and the camera zooms through so it lands full-frame on its beat; it loops). A hiding spot that cannot be measured is refused (`NESTED_ZOOM_SPOT_UNMEASURED`); give it with `hide_at`.
+- Rhythm: `source_map` shows the measured beats of music in the source footage and its energy peaks; `VERIFY_EDIT { depth: "measured", genre }` reports the share of cuts on a beat against chance, cut density and the median shot against the genre's pacing band (`outputs.craft_report.rhythm`). A low beat share points to `PACING_BEAT_SYNC`.
+- Delivery: `EXPORT_VIDEO` keeps footage at its own frames by default; `frame_rate_mode: "ultra_smooth"` (opt-in, slower) interpolates 24 / 25 / 30 fps footage up to 50–60 fps for smooth-motion reels.
 
 ## Response fields
 

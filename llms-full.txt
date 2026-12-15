@@ -47,12 +47,12 @@ Levea solves the hardest problem in AI video production: **turning raw long-form
 
 ---
 
-## 3. MCP Tools (direct tools by default, autonomous mode opt-in)
+## 3. MCP Tools (direct tools first; autonomous mode at the hosted endpoint, opt-in locally)
 
-The calling agent plans the edit, and the direct tools execute each action exactly as given and report what happened. The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) and `npx -y levea-mcp-server` list the same default tools; autonomous mode is opt-in on the local package only.
+The calling agent plans the edit, and the direct tools execute each action exactly as given and report what happened. `npx -y levea-mcp-server` lists the direct tools by default; the hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) lists them first and the autonomous tools after them. On the local package autonomous mode is opt-in (`LEVEA_ENABLE_AUTONOMOUS=1`).
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.12 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
+`levea-mcp-server` 0.8.12 lists **37 tools** by default (`npx -y levea-mcp-server`). Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is on when `LEVEA_ENABLE_AUTONOMOUS=1` is set (41 tools); the hosted endpoint sets it, so it lists all 41, the direct tools first.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -69,7 +69,7 @@ The calling agent plans the edit, and the direct tools execute each action exact
 | **Projects** | `list_projects`, `get_project`, `create_project`, `delete_project` |
 | **Assets** | `asset_upload_url`, `list_assets`, `delete_asset`, `transcribe_asset` |
 | **Diagnostics** | `editor_health` |
-| **Autonomous mode** (opt-in: `LEVEA_ENABLE_AUTONOMOUS=1` on the local package; not on the hosted endpoint) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
+| **Autonomous mode** (`LEVEA_ENABLE_AUTONOMOUS=1`: on at the hosted endpoint, opt-in on the local package) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
 
 37 tools by default, 41 with autonomous mode. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
@@ -82,6 +82,18 @@ The loop: `search_tools` → `source_map` → `execute_batch` → `render_previe
 - `UNDO` / `REDO`: step back / forward one saved version. `restore_version { revision | label }`: jump to any version or checkpoint (undoable, no confirmation). `checkpoint { label }`: name a version (automatic after assemble, first finishing pass, before export). `list_versions`, `scene_diff`.
 - Variants: `fork_variant { label }` → edit with `variant: "<id>"` beside `project_id` → `compare_variants { a, b, judge: true }` → `promote_variant` / `delete_variant`. The main scene and editor UI stay untouched until a promote.
 - Late generation jobs: `APPLY_PENDING { task_ids, wait_for_completion: true }` attaches music / B-roll / images a call left pending (your own jobs only).
+
+### Recent server-side capabilities (2026-12)
+Reached through `execute_action` / `execute_batch`; `get_action_schema` gives the exact params. Full list with editor PR numbers: [`mcp-server/CHANGELOG.md`](https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/mcp-server/CHANGELOG.md).
+- **Direct-mode contract:** placements, clip edges and keyframes a direct call sets are never silently rewritten by finishing or the export polish; conflicts are reported in `polish.kept_for_caller` / `finishingApplied[].callerSetChanged`.
+- **Sub-element references:** `@track:<id|name|V2|A1|C1>`, `@marker:<id|label>[±s]`, `@word:"phrase"#N`, `@caption_word:<group or cue>#<N|word id>[.start|.end|.mid]`, `@kf:<layer>.<property>[<index>|<seconds>s]`, `@mask:<layer>[<m>]`; typed `REFERENCE_UNRESOLVED` / `REFERENCE_AMBIGUOUS`.
+- **Interchange and subtitles:** `EXPORT_INTERCHANGE` (`fcpxml`, `premiere_xml`, `otio`, `edl`; `aaf` refused without an adapter), `IMPORT_INTERCHANGE`, `EXPORT_SUBTITLES` (`srt`, `vtt`, `ass`, `scc`, `ttml`); `IMPORT_SRT` also reads TTML and SCC. Markers and chapters reach every export.
+- **Delivery:** `EXPORT_VIDEO` ProRes `prores_proxy` … `prores_4444_xq`, `format: "gif"`, `format: "exr_sequence"`, `alpha` / `transparent_background`, `frame_rate_mode: "ultra_smooth"` (opt-in interpolated 50–60 fps), `broadcast_safe: true` (EBU R103 legal range, measured on the file). `EXPORT_LOTTIE` / `IMPORT_LOTTIE` with a typed `unconverted` list.
+- **Colour:** `COLOR_SPACE_TRANSFORM { layer_id, input_color_profile }` for Sony S-Log3, ARRI LogC3 / LogC4, Panasonic V-Log, Canon Log 3 and Apple Log footage, converted at decode before any grade.
+- **VFX:** `REMOVE_OBJECT` (tracked content-aware fill, quality-checked against the source, refused typed when the fill would not hold) and `ROTO_OBJECT` (tracked matte + `cutout` / `color_isolate` / `glow` / `outline` / `matte`); keyframed `mask_shape_path` / `masks[].path`; new GPU effect families listed by `search_tools { catalog: "vfx" }`.
+- **Motion:** keyframed `shape_path` with morph, layer-scope character animators, `motion_stretch` (velocity squash and stretch), `kinetic_physics` (`drop_stack`, `scatter_settle`), and a readable-text speed limit in render preparation.
+- **Reels and rhythm:** `SPLIT_SCREEN` `appear_times` / `tile_exits`, `GENERATE_SLIDESHOW` `style: "sticker_collage" | "nested_zoom"`, measured source music beats and energy in `source_map`, `VERIFY_EDIT` rhythm check (`genre`), and the `reel-styles` craft skill (`load_skill`).
+- **Timecode:** `BURN_IN_TIMECODE` of any length, drop-frame at 29.97 / 59.94.
 
 ---
 
