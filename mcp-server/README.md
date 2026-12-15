@@ -136,7 +136,7 @@ Every client calls the **same backend**: this MCP server, the hosted endpoint, t
 Your agent drives the **190+ canonical actions**, **read/inspection tools** and **100+ editing craft skills** directly, with GPU screenshot inspection, plus typed state-management and polling tools. The direct tools are listed first and are the primary path for agents: `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`. With [autonomous mode](#autonomous-mode-hosted-endpoint-opt-in-locally) on (local package only), an agent that can't run its own look-and-fix loop can instead delegate a whole brief; those tools are listed after the direct ones.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.12 lists **37 tools** by default (`npx -y levea-mcp-server`). Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is on when `LEVEA_ENABLE_AUTONOMOUS=1` is set (41 tools); the hosted endpoint sets it, so it lists all 41, the direct tools first.
+`levea-mcp-server` 0.8.12 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -153,7 +153,7 @@ Your agent drives the **190+ canonical actions**, **read/inspection tools** and 
 | **Projects** | `list_projects`, `get_project`, `create_project`, `delete_project` |
 | **Assets** | `asset_upload_url`, `list_assets`, `delete_asset`, `transcribe_asset` |
 | **Diagnostics** | `editor_health` |
-| **Autonomous mode** (`LEVEA_ENABLE_AUTONOMOUS=1`: on at the hosted endpoint, opt-in on the local package) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
+| **Autonomous mode** (opt-in: `LEVEA_ENABLE_AUTONOMOUS=1` on the local package; not on the hosted endpoint) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
 
 37 tools by default, 41 with autonomous mode. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
@@ -254,7 +254,7 @@ Since 0.8.0 the server lists the direct tools by default: your agent plans the e
 <!-- surface:start name=agent-guide -->
 How to drive the Levea MCP server (`levea-mcp-server` 0.8.12) well. This block is generated from [`scripts/templates/agent-guide.md`](https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/scripts/templates/agent-guide.md) and the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface); the same facts reach a connected client in the server's `initialize` instructions and tool descriptions.
 
-**The surface.** `npx -y levea-mcp-server` lists 37 tools by default: your agent plans the edit and the direct tools execute each action exactly as given. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is listed when `LEVEA_ENABLE_AUTONOMOUS=1` is set (41 tools). The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) sets it, so a connected client sees all 41, the direct tools first. Through `execute_action` / `execute_batch` your agent reaches the canonical editing actions and read tools that `search_tools` lists.
+**The surface.** The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) and `npx -y levea-mcp-server` list the same 37 tools by default: your agent plans the edit and the direct tools execute each action exactly as given. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in: only the local package lists it, with `LEVEA_ENABLE_AUTONOMOUS=1` (41 tools); the hosted endpoint never does, and a connected client cannot turn it on there. Through `execute_action` / `execute_batch` your agent reaches the canonical editing actions and read tools that `search_tools` lists.
 
 **The loop.** `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 - `get_action_schema` returns an action's exact parameters (`actions: [...]` for several). Inside `execute_batch` each step takes `params`; `execute_action` takes `action_params`.
@@ -287,7 +287,7 @@ How to drive the Levea MCP server (`levea-mcp-server` 0.8.12) well. This block i
 | `videoUrl` present | Export landed | Show the URL. Only `verificationReport.status: "verified"` means it passed its checks on the rendered frames; mention `qualityNotes`. |
 | `REMOTE_SOURCE_UNAVAILABLE` / `REMOTE_SOURCE_NOT_FOUND` / `REMOTE_SOURCE_ACCESS_DENIED` / `SOURCE_MEDIA_INVALID_DATA` | The source link or file cannot be used | Final for that link: do not retry. Ask for another link or an upload (`asset_upload_url`). `REMOTE_SOURCE_QUOTA_EXCEEDED` can clear later. |
 
-**Autonomous mode (hosted endpoint; opt-in on the local package).** At the hosted endpoint, and on the local package with `LEVEA_ENABLE_AUTONOMOUS=1`, `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` are listed after the direct tools. Use them only when your agent cannot run its own look-and-fix loop: send the user's brief verbatim as `prompt` (one call, not one per step); a full edit takes minutes (10–20 with motion graphics, music and export) and may auto-export. A result with `status: "running"` is followed with `get_active_task { project_id }` (`queue_edit`: `check_task_status { task_id }`); never re-send the edit to check progress. `status: "awaiting_input"` means the brief needs media the project does not have yet: relay the question and send the media on the same `project_id`.
+**Autonomous mode (opt-in, local package only).** With `LEVEA_ENABLE_AUTONOMOUS=1`, `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` are listed after the direct tools. Use them only when your agent cannot run its own look-and-fix loop: send the user's brief verbatim as `prompt` (one call, not one per step); a full edit takes minutes (10–20 with motion graphics, music and export) and may auto-export. A result with `status: "running"` is followed with `get_active_task { project_id }` (`queue_edit`: `check_task_status { task_id }`); never re-send the edit to check progress. `status: "awaiting_input"` means the brief needs media the project does not have yet: relay the question and send the media on the same `project_id`.
 
 **Diagnostics and safety.** `editor_health` is an unauthenticated connectivity probe, not an auth check. Shell, ffmpeg flags, raw timeline JSON and the filesystem are deliberately not exposed: the backend allowlists canonical actions server-side, and every direct tool runs through them.
 <!-- surface:end -->

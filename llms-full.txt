@@ -47,12 +47,12 @@ Levea solves the hardest problem in AI video production: **turning raw long-form
 
 ---
 
-## 3. MCP Tools (direct tools first; autonomous mode at the hosted endpoint, opt-in locally)
+## 3. MCP Tools (direct tools by default, autonomous mode opt-in)
 
-The calling agent plans the edit, and the direct tools execute each action exactly as given and report what happened. `npx -y levea-mcp-server` lists the direct tools by default; the hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) lists them first and the autonomous tools after them. On the local package autonomous mode is opt-in (`LEVEA_ENABLE_AUTONOMOUS=1`).
+The calling agent plans the edit, and the direct tools execute each action exactly as given and report what happened. The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) and `npx -y levea-mcp-server` list the same default tools; autonomous mode is opt-in on the local package only.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.12 lists **37 tools** by default (`npx -y levea-mcp-server`). Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is on when `LEVEA_ENABLE_AUTONOMOUS=1` is set (41 tools); the hosted endpoint sets it, so it lists all 41, the direct tools first.
+`levea-mcp-server` 0.8.12 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -69,7 +69,7 @@ The calling agent plans the edit, and the direct tools execute each action exact
 | **Projects** | `list_projects`, `get_project`, `create_project`, `delete_project` |
 | **Assets** | `asset_upload_url`, `list_assets`, `delete_asset`, `transcribe_asset` |
 | **Diagnostics** | `editor_health` |
-| **Autonomous mode** (`LEVEA_ENABLE_AUTONOMOUS=1`: on at the hosted endpoint, opt-in on the local package) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
+| **Autonomous mode** (opt-in: `LEVEA_ENABLE_AUTONOMOUS=1` on the local package; not on the hosted endpoint) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
 
 37 tools by default, 41 with autonomous mode. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
