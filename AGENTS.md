@@ -7,14 +7,14 @@ For AI coding agents (and people) changing the code and docs in this repo: the o
 ## The tool surface has one source
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.12 lists **37 tools** by default (`npx -y levea-mcp-server`). Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is on when `LEVEA_ENABLE_AUTONOMOUS=1` is set (41 tools); the hosted endpoint sets it, so it lists all 41, the direct tools first.
+`levea-mcp-server` 0.8.12 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
 <!-- surface:end -->
 
 - **Code:** `mcp-server/src/server.ts` — `TOOL_DEFS` (name, description, inputSchema), `TOOL_ANNOTATIONS` (title and hints, exhaustive over `TOOL_DEFS`), `AUTONOMOUS_TOOL_NAMES` + `listedTools(autonomous)` (what `tools/list` offers without / with `LEVEA_ENABLE_AUTONOMOUS`), `DIRECT_ONLY_TEXT` (description edits in the default list) and `mcpInstructions` (the `initialize` instructions).
 - **Snapshot:** `mcp-server/surface/` — what the built server actually answers to `initialize` + `tools/list`, in process (SDK in-memory transport, no network), in both modes: `index.json` (version, per mode: tool names in list order, title, annotations, description and schema hashes, instructions) and one JSON file per tool in `default/` and `autonomous/`. A snapshot diff in a PR is the review of a tool-surface change.
 - **Docs and manifests** read only the snapshot. Never type a tool name list, a tool table or a tool count into a doc by hand; put a generated block there instead.
 
-The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) serves the published npm package with `LEVEA_ENABLE_AUTONOMOUS=1` (on since 2026-12-12, editor PR #2677): it lists the direct tools first and the autonomous tools after them. Docs and plugin manifests that point at the hosted endpoint describe the direct tools first and autonomous mode as delegation for a caller that cannot run its own look-and-fix loop.
+The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) serves the published npm package with the default list: autonomous mode is never on there (owner decision), so docs and plugin manifests that point at the hosted endpoint describe the direct tools first and autonomous mode as an opt-in of the local package.
 
 ## Changing a tool
 
