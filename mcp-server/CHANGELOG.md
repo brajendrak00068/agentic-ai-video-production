@@ -1,5 +1,8 @@
 # Changelog — levea-mcp-server
 
+## Unreleased
+- Hosted servers can put a first step in the `initialize` instructions: `handleLeveaMcpHttpRequest(req, res, body, { …, firstStep })` (`LeveaClientConfig.firstStep`) adds the host's line right after the loop, so an agent whose user has no video yet reads what to call before its first tool call (prod, Dec 2026: 11 of 13 new users' agents ran `initialize` + `tools/list` and never called a tool, so `first_result` on discovery answers never reached them). The host owns the line and its sample video URL; without `firstStep` (the stdio binary, or a hosted server that sends none) the instructions are unchanged.
+
 ## 0.8.11
 - Descriptions say "with rendered-frame previews" (MCP Registry: "with frame previews") instead of "verified on rendered frames": Levea checks frames for its own autonomous edits; an agent driving the direct tools checks them itself with `render_preview`. 0.8.10's Registry entry went out before its npm release and pointed at 0.8.9; 0.8.11 is the first release on both.
 
