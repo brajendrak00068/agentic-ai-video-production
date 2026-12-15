@@ -24,22 +24,22 @@ Optional: `LEVEA_API_URL` (defaults to `https://api.livecore.ai`).
 <!-- surface:start name=hermes-tools -->
 | Hermes tool | Same as MCP tool | What it does |
 | --- | --- | --- |
-| `levea_video_edit` | `autonomous_edit` (autonomous mode on MCP) | Edit video: DELEGATE an edit when you can't run your own look-and-fix loop. |
-| `levea_queue_edit` | `queue_edit` (autonomous mode on MCP) | Queue video edit: Delegate a long edit like autonomous_edit (when you can't run your own look-and-fix loop): queues an autonomous edit and returns a taskId at once, so no client timeout applies. |
+| `levea_video_edit` | `autonomous_edit` (autonomous mode on MCP) | Hand off a full edit to Levea's agent: DELEGATE an edit when you can't run your own look-and-fix loop. |
+| `levea_queue_edit` | `queue_edit` (autonomous mode on MCP) | Hand off a long edit to Levea's agent (queued): Delegate a long edit like autonomous_edit (when you can't run your own look-and-fix loop): queues an autonomous edit and returns a taskId at once, so no client timeout applies. |
 | `levea_job_status` | `check_job_status` | Check job status: Poll an export / async job by job_id (the numeric jobId an export returns). |
 | `levea_task_status` | `check_task_status` | Check task status: Poll a queued edit by taskId (from queue_edit), or a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply's callId: waits up to ~25 s; once finished its result is that call's compact reply, detail: "full" returns its full reply — every step receipt — without running it again). |
 | `levea_active_task` | `get_active_task` (autonomous mode on MCP) | Get active task: The edit currently running on a project, if any. |
-| `levea_search_tools` | `search_tools` | Search canonical editor tools: Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). |
+| `levea_search_tools` | `search_tools` | Find editing tools and recipes: Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). |
 | `levea_get_action_schema` | `get_action_schema` | Get canonical action schema: Full input schema and constraints of canonical actions (e.g. COLOR_GRADE, TRIM_LAYER, GENERATE_CAPTIONS, EXPORT_VIDEO) or read tools (e.g. query_transcript, inspect_layer). |
-| `levea_execute_action` | `execute_action` | Execute canonical editor action: Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, …) on a project. |
-| `levea_execute_batch` | `execute_batch` | Execute canonical action batch: The primary edit tool for agents. |
+| `levea_execute_action` | `execute_action` | Edit video (one action): Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, …) on a project. |
+| `levea_execute_batch` | `execute_batch` | Edit video (step by step): The primary edit tool for agents. |
 | `levea_render_preview` | `render_preview` | Render GPU preview screenshots: Render GPU-composited JPEG frames of the live timeline at given timestamps (optional 0..1 region crop): every layer, caption, title, grade and effect. |
 | `levea_search_skills` | `search_skills` | Search production craft skills: Search Levea craft playbooks (SKILL.md: editing, color, captions, audio mixing, motion graphics, VFX, documentary, podcast, social shorts). |
 | `levea_load_skill` | `load_skill` | Load production craft skill: Load the full playbook (SKILL.md) and resource list of one or more skills from search_skills. |
 | `levea_read_skill_resource` | `read_skill_resource` | Read skill reference resource: Read a bundled reference or template file ("references/…", "templates/…") of a skill. |
 | `levea_asset_upload_url` | `asset_upload_url` | Get asset upload URL: Signed upload URL for a file on the caller's own disk. |
 
-This plugin calls the Levea REST API with your key, so both modes are on. On the MCP server (`levea-mcp-server` 0.8.11) the tools marked *autonomous mode* are opt-in and are not offered on the hosted endpoint.
+This plugin calls the Levea REST API with your key, so both modes are on. On the MCP server (`levea-mcp-server` 0.8.12) the tools marked *autonomous mode* are listed at the hosted endpoint and are opt-in on the local package (`LEVEA_ENABLE_AUTONOMOUS=1`).
 <!-- surface:end -->
 
 A bundled skill, `levea-video-editor:levea-video-editing`, teaches the agent the edit → poll → follow-up workflow.

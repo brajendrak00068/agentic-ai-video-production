@@ -182,7 +182,7 @@ const TOOL_DEFS: Tool[] = [
   {
     name: 'search_tools',
     description:
-      'Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). With a query, matching actions come back with their parameter specs (required params end in "*"). Also returns the editorialPlaybook (fastest call pattern, NLE order, pro workflow). No query = the whole surface.',
+      'Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). No arguments = a compact overview: the action categories, how to search, the fastest call pattern and the playbook\'s recipes by title (e.g. "explainer" for an educational video from a script). With a query, the matching actions come back with their parameter specs (required params end in "*") and the matching recipe. full: true = everything at once (large).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -197,6 +197,7 @@ const TOOL_DEFS: Tool[] = [
         include_schemas: { type: 'boolean', description: 'Force parameter specs on / off (default on for ≤ 25 matches).' },
         offset: { type: 'number', description: 'nextOffset from a previous page.' },
         detail: { type: 'string', enum: ['summary', 'full'], description: 'summary (default) or full action descriptions.' },
+        full: { type: 'boolean', description: 'true: every action, read tool and the whole editorial playbook in one (large) answer, instead of the overview a call without arguments gets.' },
       },
       required: [],
     },
@@ -727,19 +728,19 @@ const TOOL_DEFS: Tool[] = [
   {
     name: 'autonomous_edit',
     description:
-      'DELEGATE an edit when you can\'t run your own look-and-fix loop. Agents that can should use the direct tools instead (search_tools → source_map → execute_batch → render_preview → VERIFY_EDIT → EXPORT_VIDEO). Runs a natural-language video edit end-to-end: Levea\'s editing agent plans, edits, checks the rendered frames and exports. Send the user\'s brief verbatim, from one line to a multi-paragraph creative brief. Waits up to 5 min, but a full edit can take 10-20 min: prefer queue_edit for long edits. The first progress notification names the project_id; if the wait ends first the result is status "running" — follow it with get_active_task, never re-send the edit.',
+      'DELEGATE an edit when you can\'t run your own look-and-fix loop. Agents that can should use the direct tools instead (search_tools → source_map → execute_batch → render_preview → VERIFY_EDIT → EXPORT_VIDEO). Runs a natural-language video edit end-to-end: Levea\'s editing agent plans, edits, checks the rendered frames and exports. Send the user\'s brief verbatim, from one line to a multi-paragraph creative brief. Levea cannot see your conversation: put any script, notes, outline or document text the user gave (now or earlier) in reference_text, in full and as written — a brief that refers to material that did not arrive is reported (qualityNotes referenced_material_missing), never invented. Waits up to 5 min, but a full edit can take 10-20 min: prefer queue_edit for long edits. The first progress notification names the project_id; if the wait ends first the result is status "running" — follow it with get_active_task, never re-send the edit.',
     inputSchema: withFiles(AUTONOMOUS_EDIT_SCHEMA) as Tool['inputSchema'],
   },
   {
     name: 'autonomous_edit_streaming',
     description:
-      'Delegate like autonomous_edit (when you can\'t run your own look-and-fix loop), with live progress: same parameters (documented on autonomous_edit), per-step MCP progress notifications, waits up to 30 min. Returns the final result.',
+      'Delegate like autonomous_edit (when you can\'t run your own look-and-fix loop), with live progress: same parameters (documented on autonomous_edit; send the user\'s script / notes in full as reference_text), per-step MCP progress notifications, waits up to 30 min. Returns the final result.',
     inputSchema: withFiles(withoutFieldDocs(AUTONOMOUS_EDIT_SCHEMA)) as Tool['inputSchema'],
   },
   {
     name: 'queue_edit',
     description:
-      'Delegate a long edit like autonomous_edit (when you can\'t run your own look-and-fix loop): queues an autonomous edit and returns a taskId at once, so no client timeout applies. Same fields as autonomous_edit (documented there) plus platforms / autoExport. Poll check_task_status { task_id } or get_active_task { project_id }.',
+      'Delegate a long edit like autonomous_edit (when you can\'t run your own look-and-fix loop): queues an autonomous edit and returns a taskId at once, so no client timeout applies. Same fields as autonomous_edit (documented there; send the user\'s script / notes in full as reference_text) plus platforms / autoExport. Poll check_task_status { task_id } or get_active_task { project_id }.',
     inputSchema: withFiles(withoutFieldDocs(QUEUE_EDIT_SCHEMA, new Set(['prompt']))) as Tool['inputSchema'],
   },
 ];
@@ -771,9 +772,9 @@ const seedingRead = (title: string): ToolAnnotations => ({ title, readOnlyHint: 
 
 const TOOL_ANNOTATIONS = {
   // Edits can cut, replace, or remove content in the project, so they are marked destructive.
-  autonomous_edit: edit('Edit video'),
-  autonomous_edit_streaming: edit('Edit video (live progress)'),
-  queue_edit: edit('Queue video edit'),
+  autonomous_edit: edit('Hand off a full edit to Levea\'s agent'),
+  autonomous_edit_streaming: edit('Hand off a full edit to Levea\'s agent (live progress)'),
+  queue_edit: edit('Hand off a long edit to Levea\'s agent (queued)'),
   // Deterministic edits touch only the project's own scene (no URL fetching).
   create_shader_effect: write('Create shader effect'),
   list_shader_effects: read('List shader effects'),
@@ -802,12 +803,12 @@ const TOOL_ANNOTATIONS = {
   delete_asset: destructive('Delete asset'),
   transcribe_asset: write('Transcribe asset'),
   editor_health: read('Check editor health'),
-  search_tools: read('Search canonical editor tools'),
+  search_tools: read('Find editing tools and recipes'),
   get_action_schema: read('Get canonical action schema'),
   source_map: seedingRead('Read source footage map'),
   timeline_view: read('View timeline'),
-  execute_action: edit('Execute canonical editor action'),
-  execute_batch: edit('Execute canonical action batch'),
+  execute_action: edit('Edit video (one action)'),
+  execute_batch: edit('Edit video (step by step)'),
   render_preview: read('Render GPU preview screenshots'),
   search_skills: read('Search production craft skills'),
   load_skill: read('Load production craft skill'),
@@ -1653,17 +1654,19 @@ export function autonomousOffMessage(name: string, hosted: boolean): string {
  * first call. Facts only — the calling agent decides how to edit. Without
  * autonomous mode it describes only the tools the server lists.
  */
-export function mcpInstructions(autonomous: boolean): string {
+export function mcpInstructions(autonomous: boolean, firstStep?: string): string {
+  const first = typeof firstStep === 'string' ? firstStep.trim() : '';
   return [
     ...(autonomous
       ? [
           'Levea is a cloud video editor with two modes:',
           `- Direct tools (the primary path for agents; execute_action, execute_batch, render_preview, the shader-effect tools): you plan; Levea executes each action exactly as given and reports what happened. ${DIRECT_LOOP}`,
-          '- autonomous_edit (also autonomous_edit_streaming, queue_edit): delegate when you can\'t run your own look-and-fix loop. Levea plans and executes an edit from a natural-language prompt. Calling it again does not report progress: an edit that answers status "running" is polled with get_active_task { project_id } (queue_edit: check_task_status { task_id }).',
+          '- autonomous_edit (also autonomous_edit_streaming, queue_edit): delegate when you can\'t run your own look-and-fix loop. Levea plans and executes an edit from a natural-language prompt; it cannot see your conversation, so any script, notes or document text the user gave goes in reference_text, in full. Calling it again does not report progress: an edit that answers status "running" is polled with get_active_task { project_id } (queue_edit: check_task_status { task_id }).',
         ]
       : [
           `Levea is a cloud video editor. You plan the edit; the direct tools (execute_action, execute_batch, render_preview, the shader-effect tools) execute each action exactly as given and report what happened. ${DIRECT_LOOP}`,
         ]),
+    ...(first ? [first] : []),
     ...SHARED_INSTRUCTIONS,
     autonomous
       ? 'The user\'s own skills: save_skill stores a SKILL.md (skill_md, or path with the local server) as "user/<slug>"; search_skills lists them first; autonomous_edit / queue_edit apply one via skills: ["user/<slug>"], or on every edit when its frontmatter says apply: always; load_skill returns it; delete_skill removes it.'
@@ -1675,7 +1678,7 @@ export function mcpInstructions(autonomous: boolean): string {
 const DIRECT_LOOP = 'The loop: search_tools → source_map → execute_batch → render_preview (look; fix with execute_batch) → VERIFY_EDIT → EXPORT_VIDEO.';
 
 const SHARED_INSTRUCTIONS: readonly string[] = [
-  'search_tools lists the canonical actions and read tools; get_action_schema returns an action\'s parameter schema (actions: [..] for several).',
+  'search_tools without arguments gives an overview (categories, how to search, recipes such as an educational / explainer video from a script); with a query it returns the matching actions with their parameter specs; get_action_schema returns an action\'s parameter schema (actions: [..] for several).',
   'State lives in a project. A call that sends video_url / assets without project_id creates a project and returns its projectId; pass project_id on every later call. Any other call without project_id is not saved (persisted: false). The server keeps the project\'s scene: calls with project_id do not send scene back (an inline scene is ignored when the project has one).',
   'execute_batch is validated before anything runs (INVALID_PARAMS lists every problem). Deletes, clears and ripple edits run without a confirmation (every call is saved as a new version: UNDO / restore_version / revert_steps bring it back); only delete_variant needs confirm_destructive: true. It stops at the first failed step and saves nothing (failureCode BATCH_STEP_FAILED, failedStepIndex), unless allow_partial is set.',
   'After a call changes the scene, a structural finishing pass (safe-zone repair, timeline reconcile, layout de-stacking) runs unless reconcile: false; the response lists each run in finishingApplied and what it changed in structuralChanges.',
@@ -1697,13 +1700,15 @@ export interface LeveaMcpServer {
  * `localFiles`: the stdio binary, which may read files on the caller's machine.
  * `hosted`: served over HTTP (handleLeveaMcpHttpRequest) to clients that do not
  * run the process and cannot set its environment.
+ * `firstStep`: the hosting service's first step for a user with no video yet
+ * (LeveaClientConfig.firstStep), added to the instructions after the loop.
  */
-export function createLeveaMcpServer(opts: { localFiles?: boolean; hosted?: boolean } = {}): LeveaMcpServer {
+export function createLeveaMcpServer(opts: { localFiles?: boolean; hosted?: boolean; firstStep?: string | undefined } = {}): LeveaMcpServer {
   const autonomous = autonomousEnabled();
   const tools = listedTools(autonomous);
   const server = new Server(
     { name: 'levea-mcp-server', version: PKG_VERSION },
-    { capabilities: { tools: {} }, instructions: mcpInstructions(autonomous) }
+    { capabilities: { tools: {} }, instructions: mcpInstructions(autonomous, opts.firstStep) }
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: tools as Tool[] }));

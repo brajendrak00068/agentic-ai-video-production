@@ -1,7 +1,7 @@
 ---
 name: auto-captions-subtitles
-description: "Generate word-by-word animated captions, Hormozi captions, karaoke subtitles, SRT/VTT transcripts, translated subtitles, and lip-synced dubbing (built-in templates, 字幕). Use when adding captions, subtitles, Hormozi/MrBeast styles, keynote/editorial/podcast caption templates, karaoke text, translating video, or dubbing."
-version: 1.1.4
+description: "Generate word-by-word animated captions, Hormozi captions, karaoke subtitles, SRT/VTT/ASS/SCC/TTML subtitle files, translated subtitles, and lip-synced dubbing (built-in templates, 字幕). Use when adding captions, subtitles, Hormozi/MrBeast styles, keynote/editorial/podcast caption templates, karaoke text, translating video, or dubbing."
+version: 1.1.5
 author: levea_ai
 license: MIT
 ---
@@ -33,10 +33,10 @@ This skill calls the Levea (`livecore.ai`) cloud GPU video editing service. Pick
 
 <!-- surface:start name=skill-surface -->
 **On the Levea MCP server** (`https://api.livecore.ai/api/v1/misc/mcp`, or `npx -y levea-mcp-server`): your agent plans the edit and the direct tools run it — `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`, with `get_action_schema` for exact params and `search_skills` / `load_skill` for craft playbooks.
-`levea-mcp-server` 0.8.11 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`) and is not offered on the hosted endpoint.
+`levea-mcp-server` 0.8.12 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is listed after them at the hosted endpoint, and on the local package with `LEVEA_ENABLE_AUTONOMOUS=1`.
 <!-- surface:end -->
 
-Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_skills` / `load_skill` + `execute_action` / `execute_batch` for direct canonical control (the MCP server's default). On the MCP server, `autonomous_edit` is listed only when its environment sets `LEVEA_ENABLE_AUTONOMOUS=1`.
+Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_skills` / `load_skill` + `execute_action` / `execute_batch` for direct canonical control (the MCP server's default). On the MCP server, `autonomous_edit` is listed at the hosted endpoint, and on a local server whose environment sets `LEVEA_ENABLE_AUTONOMOUS=1`.
 
 ### Tool parameters
 
@@ -45,6 +45,7 @@ Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_ski
 - `project_id` (string, optional): Project identifier returned by a prior call; reuse it for every follow-up edit on the same video.
 - `video_url` (string, optional): Public source video URL when starting a new project.
 - `assets` (array, optional): Input media (video, image, audio) as public HTTP/HTTPS URLs.
+- `reference_text` (string, optional): Any script, notes, outline or document text the user gave for this video, in full (Levea cannot see your conversation).
 - `scene` (object, optional): Existing scene/timeline state to continue editing (advanced).
 - `captionTemplatePreset` (string, optional): Caption template id to apply: a builtin slug (e.g. `hormozi`, `viral-pop`, `karaoke`) or a saved template id. With the MCP server, `list_caption_templates` lists the exact ids; elsewhere, name the look in the prompt.
 - `captionTemplateMode` (string, optional): How to apply `captionTemplatePreset`: one of `add`, `recreate`, `style`, `translate`, `clear`, `remove_fillers`.
@@ -74,6 +75,10 @@ Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_ski
 - Template-locked vertical anchor preservation (`position_y_locked`) and anchor-aware left/right safe-zone math (`anchor_x`) so left-aligned and mid-screen templates keep their authored placement while auto-placed captions dodge faces and lower-third graphics.
 - Animated word entrances, smooth Gaussian glow halos, directional bevel rims, and burn-aways; Latin, Devanagari/Hindi, Arabic, Hebrew, CJK, Cyrillic, and Greek text.
 - Multi-language subtitle translation and lip-synced dubbing.
+- Subtitle files: `EXPORT_SUBTITLES { format }` writes the timeline's captions as `srt`, `vtt`, `ass` (styled, with karaoke word timing), `scc` (broadcast closed captions in CEA-608, 29.97 fps drop-frame, up to four 32-character rows) or `ttml` (IMSC1 Text Profile; `language` sets `xml:lang`), one cue per caption chunk; `remove_fillers: true` leaves out um / uh. A scene without captions fails with `SUBTITLE_EXPORT_NO_CAPTIONS`. `IMPORT_SRT` reads SRT, VTT, TTML and SCC back in.
+- The highlight box, underline and strikethrough of an active word follow the word when its letters move (per-letter motion, line or whole-caption grouping), in preview and export. A template's active-word pop can overshoot and settle (`ae-stack-blur`).
+- Caption words can be targeted by reference: `@caption_word:<caption group or cue id>#<N | word id>` resolves to the cue layer id, the word's index, its text or its time (`.start`, `.end`, `.mid`), whichever the param takes; `@word:"phrase"#N` names the N-th time a phrase is spoken.
+- Readable-speed motion: render preparation slows a keyframed move of readable text that is too fast to read within its read window, keeping its easing.
 
 ## Response fields
 

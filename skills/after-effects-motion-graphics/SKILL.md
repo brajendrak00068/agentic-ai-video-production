@@ -1,7 +1,7 @@
 ---
 name: after-effects-motion-graphics
-description: "Create After Effects-style motion graphics: title cards, lower thirds, kinetic typography, 3D extruded bevelled titles, 3D null parenting rigs, 3D scene lights & camera DOF, shape layers with Trim Paths, Repeaters & Merge Paths, C1/roving/hold/loop Bezier motion paths, stacked text animators, and 180° shutter motion blur."
-version: 1.0.7
+description: "Create After Effects-style motion graphics: title cards, lower thirds, kinetic typography, 3D extruded bevelled titles, 3D null parenting rigs, 3D scene lights & camera DOF, shape layers with Trim Paths, Repeaters & Merge Paths, C1/roving/hold/loop Bezier motion paths, stacked text animators, path keyframes with morph, kinetic-type physics, Lottie import / export, and 180° shutter motion blur."
+version: 1.0.8
 author: levea_ai
 license: MIT
 ---
@@ -34,10 +34,10 @@ This skill calls the Levea (`livecore.ai`) cloud GPU video editing service. Pick
 
 <!-- surface:start name=skill-surface -->
 **On the Levea MCP server** (`https://api.livecore.ai/api/v1/misc/mcp`, or `npx -y levea-mcp-server`): your agent plans the edit and the direct tools run it — `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`, with `get_action_schema` for exact params and `search_skills` / `load_skill` for craft playbooks.
-`levea-mcp-server` 0.8.11 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`) and is not offered on the hosted endpoint.
+`levea-mcp-server` 0.8.12 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is listed after them at the hosted endpoint, and on the local package with `LEVEA_ENABLE_AUTONOMOUS=1`.
 <!-- surface:end -->
 
-Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_skills` / `load_skill` + `execute_action` / `execute_batch` for direct canonical control (the MCP server's default). On the MCP server, `autonomous_edit` is listed only when its environment sets `LEVEA_ENABLE_AUTONOMOUS=1`.
+Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_skills` / `load_skill` + `execute_action` / `execute_batch` for direct canonical control (the MCP server's default). On the MCP server, `autonomous_edit` is listed at the hosted endpoint, and on a local server whose environment sets `LEVEA_ENABLE_AUTONOMOUS=1`.
 
 ### Tool parameters
 
@@ -46,6 +46,7 @@ Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_ski
 - `project_id` (string, optional): Project identifier returned by a prior call; reuse it for every follow-up edit on the same video.
 - `video_url` (string, optional): Public source video URL when starting a new project.
 - `assets` (array, optional): Input media (video, image, audio) as public HTTP/HTTPS URLs.
+- `reference_text` (string, optional): Any script, notes, outline or document text the user gave for this video, in full (Levea cannot see your conversation).
 - `scene` (object, optional): Existing scene/timeline state to continue editing (advanced).
 - `captionTemplatePreset` (string, optional): Caption template id to apply: a builtin slug (e.g. `hormozi`, `viral-pop`, `karaoke`) or a saved template id. With the MCP server, `list_caption_templates` lists the exact ids; elsewhere, name the look in the prompt.
 - `captionTemplateMode` (string, optional): How to apply `captionTemplatePreset`: one of `add`, `recreate`, `style`, `translate`, `clear`, `remove_fillers`.
@@ -75,6 +76,11 @@ Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_ski
 - Keyframe Graph, Spatial Paths & Always-On 180° Shutter Motion Blur: value-space cubic Bezier velocity/influence easing, easy-ease (`0.333` influence), continuous (`C1`) auto-smooth tangents, hold keyframes, roving constant-speed spatial Bezier motion paths with auto-orient, `loop_in` and `loop_out` (`cycle`, `pingpong`, `offset`, `continue`), always-on 180° velocity-gated shutter-integral motion blur across moving video/shape/solid/group/caption layers, layer echo ghost trails, and posterize time on a 60 fps default motion-design timeline.
 - Stacked AE Text Animators & Path Typography: multi-selector `text_animators[]` (`ramp_up`, `ramp_down`, `triangle`, `round`, `smooth` shapes, `based_on: chars | chars_no_spaces | words | lines`, `anchor_point_grouping: char | word | line | all`), per-character 3D `rotate_x` / `rotate_y` / `rotate_z`, per-character `fill_color` / `stroke_color` / `tracking` / `blur`, wiggly selectors, and text on a path (`circle`, `arc`, `wave`, `custom` SVG with perpendicular & force-alignment controls).
 - 3D Null Rigs, 3D Scene Lights, Camera DOF & Extruded 3D Titles: invisible 3D Null transform controllers (`type: "null"`, `parent_id` chains up to 8 levels deep), 3D scene lights (`point`, `spot`, `directional`, `ambient` with `cone_angle`, `softness`, `falloff`, `radius`, `target`), physical 3D camera Depth of Field (`camera_dof_enabled`, `camera_focus_distance`, `camera_aperture`, `camera_focal_length`), and true extruded 3D glyph geometry with customizable depth, bevel width/rings, 7 PBR materials, 5 environment lighting rigs, and 6 camera moves.
+- Path keyframes and morph: a shape layer's `shape_path` is an After Effects-style path (`vertices`, `in_tangents`, `out_tangents`, `closed`, in layer px from the box's top-left) or a keyframe track of paths, `{ keyframes: [{ t, v: <path>, easing }] }`. Every vertex and tangent moves at the key's ease; keys with different vertex counts morph (the path with fewer vertices is resampled at equal arc length). `path_units: "layer_px"` draws an `svg_path` at its own coordinates instead of fitting it to the box. Masks take the same path tracks (`mask_shape_path`, `masks[].path`).
+- Character animators across a whole title: a text animator's range selector with `scope: "layer"` sweeps every character of the layer in reading order (Fade Up Characters, Typewriter), so a multi-word title builds letter by letter across the line without re-centring; stroke hue / saturation / brightness / opacity are animator channels too.
+- Physics: `motion_stretch` / `motion_stretch_max` squash and stretch a layer along its velocity (volume preserving); `kinetic_physics: "drop_stack" | "scatter_settle"` (with `kinetic_physics_unit: "word" | "letter"`, gravity, restitution, friction, stagger, squash) drops or scatters words or letters that collide on their drawn glyphs and settle. Springs, wiggle and bounce run on physical time. Render preparation slows a keyframed move of readable text that is too fast to read inside its read window.
+- Lottie: `EXPORT_LOTTIE { format: "json" | "lottie" }` writes the timeline's shape, text, solid, image, null and group layers with their keyframes, eases, motion paths, masks and mattes as Bodymovin JSON or dotLottie; `IMPORT_LOTTIE { lottie_url | lottie_json }` turns a Lottie file into editable layers in one group. Both list what did not convert in `outputs.unconverted` (video, audio, effects and 3D do not export).
+- Keyframe references: `@kf:<layer>.<property>[<index> | <seconds>s]` names a keyframe in `MOVE_KEYFRAME`, `REMOVE_KEYFRAME` or `SET_KEYFRAME` (negative index counts from the end) and fills `layer_id` / `property` when the step leaves them out.
 
 ## Response fields
 

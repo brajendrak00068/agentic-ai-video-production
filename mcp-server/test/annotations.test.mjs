@@ -24,3 +24,23 @@ test('create_* tools that add a new item stay non-destructive', () => {
     assert.equal(TOOLS.find((x) => x.name === name).annotations.destructiveHint, false, name);
   }
 });
+
+// A connector UI (ChatGPT) shows titles, not names: the step-by-step direct tools
+// read as the way to edit, and the autonomous tools as a hand-off to Levea's agent.
+test('titles steer to the direct tools and name autonomous mode a hand-off', () => {
+  const title = (name) => TOOLS.find((x) => x.name === name).annotations.title;
+  assert.equal(title('execute_batch'), 'Edit video (step by step)');
+  assert.equal(title('execute_action'), 'Edit video (one action)');
+  for (const name of ['autonomous_edit', 'autonomous_edit_streaming', 'queue_edit']) {
+    assert.ok(title(name).startsWith('Hand off'), `${name}: ${title(name)}`);
+  }
+});
+
+test('the edit tools tell the caller to send the user\'s script / notes as reference_text', () => {
+  for (const name of ['autonomous_edit', 'autonomous_edit_streaming', 'queue_edit']) {
+    const t = TOOLS.find((x) => x.name === name);
+    assert.ok(t.inputSchema.properties.reference_text, `${name} takes reference_text`);
+    assert.ok(t.description.includes('reference_text'), `${name} description names reference_text`);
+  }
+  assert.ok(TOOLS.find((x) => x.name === 'search_tools').inputSchema.properties.full, 'search_tools takes full');
+});

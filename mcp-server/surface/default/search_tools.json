@@ -1,7 +1,7 @@
 {
   "name": "search_tools",
-  "title": "Search canonical editor tools",
-  "description": "Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). With a query, matching actions come back with their parameter specs (required params end in \"*\"). Also returns the editorialPlaybook (fastest call pattern, NLE order, pro workflow). No query = the whole surface.",
+  "title": "Find editing tools and recipes",
+  "description": "Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). No arguments = a compact overview: the action categories, how to search, the fastest call pattern and the playbook's recipes by title (e.g. \"explainer\" for an educational video from a script). With a query, the matching actions come back with their parameter specs (required params end in \"*\") and the matching recipe. full: true = everything at once (large).",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -49,12 +49,16 @@
           "full"
         ],
         "description": "summary (default) or full action descriptions."
+      },
+      "full": {
+        "type": "boolean",
+        "description": "true: every action, read tool and the whole editorial playbook in one (large) answer, instead of the overview a call without arguments gets."
       }
     },
     "required": []
   },
   "annotations": {
-    "title": "Search canonical editor tools",
+    "title": "Find editing tools and recipes",
     "readOnlyHint": true,
     "openWorldHint": false
   }

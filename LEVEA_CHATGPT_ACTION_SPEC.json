@@ -40,7 +40,7 @@
                     "properties": {
                       "prompt": {
                         "type": "string",
-                        "description": "Natural-language description of the desired edit or creative brief. The backend planner decomposes it into canonical actions (viral clips, captions, reframe, export, …). Send the user's intent verbatim — do not pre-decompose."
+                        "description": "Natural-language description of the desired edit or creative brief. The backend planner decomposes it into canonical actions (viral clips, captions, reframe, export, …). Send the user's intent verbatim — do not pre-decompose. Script, notes or document text the brief relies on go in reference_text, in full."
                       },
                       "project_id": {
                         "type": "string",
@@ -82,6 +82,11 @@
                             }
                           }
                         }
+                      },
+                      "reference_text": {
+                        "type": "string",
+                        "maxLength": 50000,
+                        "description": "The reference material the user gave for this edit, IN FULL and exactly as they wrote it: a narration script (in its own language), notes, an outline, lesson content or a document's text. Levea cannot see your conversation: when the user's brief refers to a script or notes (\"use the script I gave you\", \"the Hindi script above\"), paste that text here, never a summary. A script here is voiced and captioned exactly as written. Up to 50,000 characters; a longer text is refused (REFERENCE_TEXT_TOO_LONG), never cut. A brief that refers to material that did not arrive is reported (qualityNotes code referenced_material_missing)."
                       },
                       "captionTemplatePreset": {
                         "type": "string",

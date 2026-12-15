@@ -90,7 +90,7 @@ const agentGuide = () => fill(read('scripts/templates/agent-guide.md'), 'scripts
 // ── Block renderers ─────────────────────────────────────────────────────────
 const BLOCKS = {
   // One line: version and counts.
-  'surface-summary': () => `\`levea-mcp-server\` ${S.version} lists **${S.defaultNames.length} tools** by default — on the hosted endpoint and with \`npx -y levea-mcp-server\`. Autonomous mode (${optInList}) is opt-in on the local package only (\`${FLAG}=1\`, ${S.allNames.length} tools); the hosted endpoint does not offer it.`,
+  'surface-summary': () => `\`levea-mcp-server\` ${S.version} lists **${S.defaultNames.length} tools** by default (\`npx -y levea-mcp-server\`). Autonomous mode (${optInList}) is on when \`${FLAG}=1\` is set (${S.allNames.length} tools); the hosted endpoint sets it, so it lists all ${S.allNames.length}, the direct tools first.`,
 
   // Inline: the two counts (for table cells and sentences).
   'tool-counts': () => `${S.defaultNames.length} tools by default, ${S.allNames.length} with autonomous mode`,
@@ -100,7 +100,7 @@ const BLOCKS = {
     '| Group | Tools |',
     '| --- | --- |',
     ...directGroups.map((g) => `| **${g.label}** | ${list(groupTools(g).filter((n) => !isOptIn(n)))}${optInGroupNote(g)} |`),
-    `| **Autonomous mode** (opt-in: \`${FLAG}=1\` on the local package; not on the hosted endpoint) | ${optInList} |`,
+    `| **Autonomous mode** (\`${FLAG}=1\`: on at the hosted endpoint, opt-in on the local package) | ${optInList} |`,
     '',
     `${S.defaultNames.length} tools by default, ${S.allNames.length} with autonomous mode. Read tools such as \`timeline_view\`, \`list_layers\`, \`query_transcript\` and \`measure_audio\` also run inside \`execute_batch\` / \`execute_action\`; \`search_tools\` lists them.`,
     '',
@@ -129,7 +129,7 @@ const BLOCKS = {
   // Short tool section for SKILL.md files.
   'skill-surface': () => [
     `**On the Levea MCP server** (\`${HOSTED_URL}\`, or \`npx -y levea-mcp-server\`): your agent plans the edit and the direct tools run it — \`search_tools\` → \`source_map\` → \`execute_batch\` → \`render_preview\` (look; fix with another \`execute_batch\`) → \`VERIFY_EDIT\` → \`EXPORT_VIDEO\`, with \`get_action_schema\` for exact params and \`search_skills\` / \`load_skill\` for craft playbooks.`,
-    `\`levea-mcp-server\` ${S.version} lists ${S.defaultNames.length} tools by default; autonomous mode (${optInList}) is opt-in on the local package only (\`${FLAG}=1\`) and is not offered on the hosted endpoint.`,
+    `\`levea-mcp-server\` ${S.version} lists ${S.defaultNames.length} tools by default; autonomous mode (${optInList}) is listed after them at the hosted endpoint, and on the local package with \`${FLAG}=1\`.`,
   ].join('\n'),
 
   // Hermes plugin: its tools and the MCP tool each mirrors.
@@ -147,7 +147,7 @@ const BLOCKS = {
         return `| ${code(n)} | ${code(m)}${isOptIn(m) ? ' (autonomous mode on MCP)' : ''} | ${t.title ?? ''}: ${firstSentence(t.description)} |`;
       }),
       '',
-      `This plugin calls the Levea REST API with your key, so both modes are on. On the MCP server (\`levea-mcp-server\` ${S.version}) the tools marked *autonomous mode* are opt-in and are not offered on the hosted endpoint.`,
+      `This plugin calls the Levea REST API with your key, so both modes are on. On the MCP server (\`levea-mcp-server\` ${S.version}) the tools marked *autonomous mode* are listed at the hosted endpoint and are opt-in on the local package (\`${FLAG}=1\`).`,
     ].join('\n');
   },
 

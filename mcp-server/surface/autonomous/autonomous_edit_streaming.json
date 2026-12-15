@@ -1,7 +1,7 @@
 {
   "name": "autonomous_edit_streaming",
-  "title": "Edit video (live progress)",
-  "description": "Delegate like autonomous_edit (when you can't run your own look-and-fix loop), with live progress: same parameters (documented on autonomous_edit), per-step MCP progress notifications, waits up to 30 min. Returns the final result.",
+  "title": "Hand off a full edit to Levea's agent (live progress)",
+  "description": "Delegate like autonomous_edit (when you can't run your own look-and-fix loop), with live progress: same parameters (documented on autonomous_edit; send the user's script / notes in full as reference_text), per-step MCP progress notifications, waits up to 30 min. Returns the final result.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -45,6 +45,10 @@
             }
           }
         }
+      },
+      "reference_text": {
+        "type": "string",
+        "maxLength": 50000
       },
       "scene": {
         "type": "object",
@@ -130,7 +134,7 @@
     ]
   },
   "annotations": {
-    "title": "Edit video (live progress)",
+    "title": "Hand off a full edit to Levea's agent (live progress)",
     "readOnlyHint": false,
     "destructiveHint": true,
     "openWorldHint": true

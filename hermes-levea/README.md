@@ -46,7 +46,7 @@ stdio instead (Node 18+):
 mcp_servers:
   levea:
     command: npx
-    args: ["-y", "levea-mcp-server@^0.8.11"]
+    args: ["-y", "levea-mcp-server@^0.8.12"]
     env:
       LEVEA_API_URL: "https://api.livecore.ai"
       LEVEA_API_KEY: "${LEVEA_API_KEY}"
@@ -56,18 +56,18 @@ mcp_servers:
 export LEVEA_API_KEY="your-levea-api-key"   # from https://livecore.ai/
 ```
 
-Both paths list the same tools and call the same backend.
+Both paths call the same backend. The hosted path also lists autonomous mode (below).
 
 Levea's autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`,
-`get_active_task`: Levea plans and runs the edit from one prompt) is off by default.
-Only the stdio path can turn it on: add `LEVEA_ENABLE_AUTONOMOUS: "1"` to its `env`. The hosted endpoint does not offer it.
+`get_active_task`: Levea plans and runs the edit from one prompt) is on at the hosted endpoint.
+On the stdio path it is off by default: add `LEVEA_ENABLE_AUTONOMOUS: "1"` to its `env` to turn it on.
 
 ## Tools
 
 The `levea-mcp-server` surface (the hosted endpoint and the stdio fallback list the same tools by default):
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.11 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
+`levea-mcp-server` 0.8.12 lists **37 tools** by default (`npx -y levea-mcp-server`). Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is on when `LEVEA_ENABLE_AUTONOMOUS=1` is set (41 tools); the hosted endpoint sets it, so it lists all 41, the direct tools first.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -84,11 +84,11 @@ The `levea-mcp-server` surface (the hosted endpoint and the stdio fallback list 
 | **Projects** | `list_projects`, `get_project`, `create_project`, `delete_project` |
 | **Assets** | `asset_upload_url`, `list_assets`, `delete_asset`, `transcribe_asset` |
 | **Diagnostics** | `editor_health` |
-| **Autonomous mode** (opt-in: `LEVEA_ENABLE_AUTONOMOUS=1` on the local package; not on the hosted endpoint) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
+| **Autonomous mode** (`LEVEA_ENABLE_AUTONOMOUS=1`: on at the hosted endpoint, opt-in on the local package) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
 
 37 tools by default, 41 with autonomous mode. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
-<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.11); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
+<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.12); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
 See the
