@@ -27,7 +27,7 @@ When calling `executeAutonomousEdit`:
 4. When the API returns a response:
    - Provide the download/stream URL (`videoUrl`; older responses may name it `export_url`).
    - Summarize the edits made (e.g., reframed to 9:16, silences trimmed, bold captions applied).
-   - Inform the user they can continue refining the timeline or inspect the project in detail at https://livecore.ai/.
+   - Inform the user they can continue refining the timeline or inspect the project in detail at https://livecore.ai/?utm_source=chatgpt-gpt&utm_medium=listing&utm_campaign=mcp .
 ```
 
 ### Conversation Starters:

@@ -215,15 +215,15 @@ for (const [file, required] of Object.entries(BLOCK_FILES)) {
 // ── llms.txt (whole file) ───────────────────────────────────────────────────
 outputs.set('llms.txt', `# Levea — AI video editor over MCP
 
-> Levea (https://livecore.ai) is a cloud GPU video editor that AI agents drive over the Model Context Protocol. Your agent plans the edit; Levea's direct tools execute each canonical action (cuts, captions, 9:16 reframe, color, motion graphics, VFX, audio, export) exactly as given, render real frames for checking, and export MP4. Every edit is a versioned project that also opens in the web studio.
+> Levea (https://livecore.ai/?utm_source=llms-txt&utm_medium=listing&utm_campaign=mcp) is a cloud GPU video editor that AI agents drive over the Model Context Protocol. Your agent plans the edit; Levea's direct tools execute each canonical action (cuts, captions, 9:16 reframe, color, motion graphics, VFX, audio, export) exactly as given, render real frames for checking, and export MP4. Every edit is a versioned project that also opens in the web studio.
 
 This file is generated from the tool snapshot of \`levea-mcp-server\` ${S.version} (\`mcp-server/surface/\`). Do not edit it by hand; run \`npm run docs:generate\` in \`mcp-server/\`.
 
 ## Connect
 
 - Hosted MCP endpoint (Streamable HTTP, OAuth 2.1 + PKCE, no API key): ${HOSTED_URL}
-- Local stdio fallback for clients without remote MCP: \`npx -y levea-mcp-server\` with \`LEVEA_API_KEY\` (key at https://livecore.ai)
-- Web studio: https://livecore.ai
+- Local stdio fallback for clients without remote MCP: \`npx -y levea-mcp-server\` with \`LEVEA_API_KEY\` (key at https://livecore.ai/?openclaw=1&utm_source=llms-txt&utm_medium=listing&utm_campaign=mcp)
+- Web studio: https://livecore.ai/?utm_source=llms-txt&utm_medium=listing&utm_campaign=mcp
 
 ## Tools
 

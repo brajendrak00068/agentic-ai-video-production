@@ -10,10 +10,10 @@ AI video editing your agent drives inside Claude Code and Cursor. Describe the e
 ## Setup
 
 1. Install the plugin (Claude Code: `/plugin marketplace add brajendrak00068/agentic-ai-video-production`; Cursor: from the Cursor Marketplace).
-2. On first use your client opens the Levea sign-in page (OAuth). Sign in or create a free account at https://www.livecore.ai.
+2. On first use your client opens the Levea sign-in page (OAuth). Sign in or create a free account at https://www.livecore.ai/?utm_source=claude-plugin&utm_medium=listing&utm_campaign=mcp .
 3. Ask for an edit, for example: "Make three 30-second vertical clips with captions from this video: <URL>".
 
-No API key is needed with OAuth. Plans: Free (3 edits/month, 720p, watermark) and paid plans with higher limits; see https://www.livecore.ai.
+No API key is needed with OAuth. Plans: Free (3 edits/month, 720p, watermark) and paid plans with higher limits; see https://www.livecore.ai/?utm_source=claude-plugin&utm_medium=listing&utm_campaign=mcp .
 
 ## Links
 

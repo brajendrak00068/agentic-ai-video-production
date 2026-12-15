@@ -6,7 +6,7 @@ description: "AI video editor and agentic video editing agent via Levea for crea
 # surface:end
 author: levea_ai
 license: MIT
-homepage: https://livecore.ai
+homepage: https://livecore.ai/?utm_source=hermes&utm_medium=listing&utm_campaign=mcp
 requires_hermes: ">=0.21.6"
 tags:
   - ai-video-editor

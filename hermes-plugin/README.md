@@ -16,7 +16,7 @@ hermes plugins install levea-video-editor
 hermes plugins enable levea-video-editor
 ```
 
-Hermes prompts for `LEVEA_API_KEY` at install. Get a key at [livecore.ai](https://livecore.ai).
+Hermes prompts for `LEVEA_API_KEY` at install. Get a key at [livecore.ai](https://livecore.ai/?utm_source=hermes&utm_medium=listing&utm_campaign=mcp).
 Optional: `LEVEA_API_URL` (defaults to `https://api.livecore.ai`).
 
 ## Tools

@@ -73,7 +73,7 @@ annotations — never argue a tool is "functionally read-only" against a
 ```
 Plugin name:        Levea — AI Video Editor
 Company:            LiveCore AI
-Website:            https://livecore.ai
+Website:            https://livecore.ai/?utm_source=chatgpt-app&utm_medium=listing&utm_campaign=mcp
 Privacy policy:     https://www.livecore.ai/privacy          [VERIFY]
 Terms:              [VERIFY URL]
 Support email:      brajendra@livecore.ai                    [VERIFY monitored]

@@ -26,7 +26,7 @@ Legend: ✅ = check/enable · ⬜ = leave off · ⌨️ = paste value · ⚠️ 
 |---|---|---|
 | Connector name | ⌨️ | `Levea — AI Video Editor` |
 | Company | ⌨️ | `LiveCore AI` |
-| Product website | ⌨️ | `https://livecore.ai` |
+| Product website | ⌨️ | `https://livecore.ai/?utm_source=muse&utm_medium=listing&utm_campaign=mcp` |
 | Short description | ⌨️ | `Autonomous AI video editor. Say the edit — Levea plans, executes, verifies, and exports the finished video. Podcast-to-reels, captions, B-roll, music, vertical reframe, voiceover, and cloud MP4 export from one sentence.` |
 | Long description / what it does | ⌨️ | Paste the full "Supported tasks" + "Value beyond the browser" block from MUSE doc §2 |
 | Example prompts (5) | ⌨️ | `Turn my 60-minute podcast into 10 viral reels.` / `Edit this video with professional transitions and kinetic typography.` / `Find the best moments and generate vertical clips.` / `Add captions, B-roll, music and sound effects.` / `Create a complete YouTube-ready video.` |

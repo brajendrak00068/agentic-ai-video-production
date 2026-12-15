@@ -60,7 +60,7 @@ https://api.livecore.ai/api/v1/misc/mcp
 | OpenClaw | The ClawHub plugin `openclaw-ai-video-editor` (chat-native), or the stdio fallback below |
 | Hermes | Register the hosted URL as a remote MCP server in your Hermes config, or the stdio fallback below |
 
-**2. Sign in** — the client opens the Levea sign-in page once (free account at **[livecore.ai](https://livecore.ai/?openclaw=1&utm_source=npm&utm_medium=mcp-server&utm_campaign=levea-mcp-server)**).
+**2. Sign in** — the client opens the Levea sign-in page once (free account at **[livecore.ai](https://livecore.ai/?openclaw=1&utm_source=npm&utm_medium=listing&utm_campaign=mcp)**).
 
 **3. Use it** — say to your AI: *"Use Levea to generate 5 viral clips from this video, add captions, reframe vertical."* Your agent plans the edit; the direct tools execute each action exactly as given and report what happened:
 
@@ -74,7 +74,7 @@ A full edit takes minutes, not seconds; see [Safety & limits](#safety--limits). 
 
 ### Fallback: local stdio server (`npx`) — for clients without remote-MCP support
 
-Only needed when your client cannot connect to a URL. It runs this package locally (no dependencies to install; Node 18+) and needs an API key from [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=npm&utm_medium=mcp-server&utm_campaign=levea-mcp-server):
+Only needed when your client cannot connect to a URL. It runs this package locally (no dependencies to install; Node 18+) and needs an API key from [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=npm&utm_medium=listing&utm_campaign=mcp):
 
 ```jsonc
 {
@@ -116,7 +116,7 @@ Scope:  levea  (vendor-advertised in RFC 9728 & RFC 8414 metadata)
 | **Authorization Endpoint** | `https://api.livecore.ai/api/v1/misc/oauth/authorize` |
 | **Token Endpoint** | `https://api.livecore.ai/api/v1/misc/oauth/token` |
 | **Advertised OAuth Scope** | `levea` (`scopes_supported: ["levea"]`, `code_challenge_methods_supported: ["S256"]`) |
-| **Account & Pricing** | Free tier available (3 cloud edits/month, 720p export, watermark) + paid plans at https://livecore.ai |
+| **Account & Pricing** | Free tier available (3 cloud edits/month, 720p export, watermark) + paid plans at https://livecore.ai/?utm_source=npm&utm_medium=listing&utm_campaign=mcp |
 
 Same backend. The hosted endpoint lists the direct tools first and the autonomous tools after them (it sets `LEVEA_ENABLE_AUTONOMOUS=1`). OAuth-capable clients (Cursor, Grok Bot, Claude.ai, ChatGPT) register dynamically and open the Levea browser sign-in flow automatically with the `levea` scope — **no API key or client ID is needed** for both listing tools and running video edits. Non-OAuth clients can pass `Authorization: Bearer <LEVEA_API_KEY>` (or `?apiKey=...`). Every request is authenticated; an unauthenticated call returns `401` with `WWW-Authenticate: Bearer realm="levea", resource_metadata="https://api.livecore.ai/.well-known/oauth-protected-resource/api/v1/misc/mcp", scope="levea"`.
 
@@ -664,7 +664,7 @@ A clip with no speech (music, ambience) is reported as having no speech rather t
 | ClawHub plugin | [`openclaw-ai-video-editor`](https://clawhub.ai/brajendrak00068/plugins/openclaw-ai-video-editor) |
 | ClawHub skill (agentic) | [ai-agentic-video-editor](https://clawhub.ai/brajendrak00068/skills/ai-agentic-video-editor) |
 | ClawHub skill (Levea brand) | [levea-ai-video-editor](https://clawhub.ai/brajendrak00068/skills/levea-ai-video-editor) |
-| Sign up + API keys | [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=npm&utm_medium=mcp-server&utm_campaign=levea-mcp-server) |
+| Sign up + API keys | [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=npm&utm_medium=listing&utm_campaign=mcp) |
 | API base | `https://api.livecore.ai` |
 
 > Versions aren't pinned here — `npx -y levea-mcp-server` and the ClawHub listing always pull the latest, and the linked npm / ClawHub pages show the current version. You never need a specific number.

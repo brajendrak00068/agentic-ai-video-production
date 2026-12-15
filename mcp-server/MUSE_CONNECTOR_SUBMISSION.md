@@ -55,9 +55,9 @@ Muse submission** — submit the production URL above.
 
 **Connector name:** Levea — AI Video Editor
 **Company:** LiveCore AI
-**Website:** https://livecore.ai
+**Website:** https://livecore.ai/?utm_source=muse&utm_medium=listing&utm_campaign=mcp
 **MCP endpoint:** `https://api.livecore.ai/api/v1/misc/mcp` (Streamable HTTP, stateless — already live)
-**Authentication:** OAuth 2.1 sign-in (preferred — Muse opens the Levea sign-in in the browser) or API key: users generate a personal key at https://livecore.ai and connect with it (`Authorization: Bearer <key>`). One click, free.
+**Authentication:** OAuth 2.1 sign-in (preferred — Muse opens the Levea sign-in in the browser) or API key: users generate a personal key at https://livecore.ai/?openclaw=1&utm_source=muse&utm_medium=listing&utm_campaign=mcp and connect with it (`Authorization: Bearer <key>`). One click, free.
 
 **Intended users.** Creators, podcasters, marketers, and businesses who need finished video
 without editing skills — from short-form social clips to full YouTube-ready productions.

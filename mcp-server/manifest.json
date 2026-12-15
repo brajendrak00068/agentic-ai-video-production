@@ -6,7 +6,7 @@
   "author": {
     "name": "levea_ai",
     "email": "brajendra@livecore.ai",
-    "url": "https://www.livecore.ai"
+    "url": "https://www.livecore.ai/?utm_source=claude-desktop&utm_medium=listing&utm_campaign=mcp"
   },
   "server": {
     "type": "node",
@@ -33,7 +33,7 @@
     "levea_api_key": {
       "type": "string",
       "title": "Levea API Key",
-      "description": "Your Levea API key generated from https://livecore.ai/?openclaw=1&utm_source=claude-desktop&utm_medium=mcpb&utm_campaign=levea-mcp-server (optional for discovery/health, required to execute edits)",
+      "description": "Your Levea API key generated from https://livecore.ai/?openclaw=1&utm_source=claude-desktop&utm_medium=listing&utm_campaign=mcp (optional for discovery/health, required to execute edits)",
       "default": "",
       "sensitive": true
     },
@@ -2905,7 +2905,7 @@
       "description": "Connectivity check against the Levea API (unauthenticated)."
     }
   ],
-  "homepage": "https://livecore.ai/",
+  "homepage": "https://livecore.ai/?utm_source=claude-desktop&utm_medium=listing&utm_campaign=mcp",
   "repository": {
     "type": "git",
     "url": "https://github.com/brajendrak00068/agentic-ai-video-production"

@@ -20,7 +20,7 @@ Everything needed to register **Levea AI Video Editor** in **Composio** (`https:
 | **OAuth 2.1 Scope** | `levea` (PKCE `S256`) |
 | **Pre-Registered Composio OAuth Client ID** | `lvo_client_867566272b21454140ac932b52a6fe6f` |
 | **Pre-Registered Arcade OAuth Client ID** | `lvo_client_f41b0c79f8306e6e5888acb36469dd84` |
-| **Bearer API Key Header (Alternative Auth)** | `Authorization: Bearer <LEVEA_API_KEY>` (free key at `https://livecore.ai`) |
+| **Bearer API Key Header (Alternative Auth)** | `Authorization: Bearer <LEVEA_API_KEY>` (free key at `https://livecore.ai/?openclaw=1&utm_source=composio&utm_medium=listing&utm_campaign=mcp`) |
 | **Icon (512×512 PNG)** | `https://raw.githubusercontent.com/brajendrak00068/agentic-ai-video-production/main/mcp-server/icon-512.png` |
 
 ---

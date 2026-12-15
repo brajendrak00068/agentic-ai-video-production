@@ -41,7 +41,7 @@
   "uiHints": {
     "apiKey": {
       "label": "Levea API key",
-      "help": "Generate a free key at https://livecore.ai/?openclaw=1. Takes precedence over the LEVEA_API_KEY env var.",
+      "help": "Generate a free key at https://livecore.ai/?openclaw=1&utm_source=clawhub-plugin&utm_medium=listing&utm_campaign=mcp (it takes precedence over the LEVEA_API_KEY env var).",
       "sensitive": true
     },
     "apiUrl": {
