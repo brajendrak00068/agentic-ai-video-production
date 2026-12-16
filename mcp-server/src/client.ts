@@ -585,7 +585,10 @@ function stepWhere(d: Record<string, unknown>): string {
 
 /**
  * Long-poll a running direct call (GET /task-status/:id?wait=true blocks up to
- * 25 s server-side) until it finishes or this request's own deadline. Returns
+ * 25 s server-side) until it finishes or this request's own deadline. `since`
+ * is when this tool call started (its POST included): waitedSec and the
+ * progress lines count the whole wait from there, never only the polling after
+ * the first 202 (a 52 s call said "waited 2 s", 2026-12-16). Returns
  * the call's own full response once finished; on the deadline, the 202 body
  * with the latest live progress (resending the identical call resumes the
  * wait — it is never run twice). null when the call was not running.
@@ -594,11 +597,12 @@ async function waitForDirectCall(
   tool: string,
   first: Record<string, unknown>,
   signal: AbortSignal,
+  since: number,
   onProgress?: ProgressFn,
 ): Promise<{ data: Record<string, unknown>; httpStatus?: number; waitedSec: number } | null> {
   const taskId = runningTaskId(first);
   if (!taskId) return null;
-  const t0 = Date.now();
+  const t0 = since;
   let data = first;
   const pid = first.projectId ?? first.project_id;
   const done = (d: Record<string, unknown>, httpStatus?: number) => ({ data: d, httpStatus, waitedSec: Math.round((Date.now() - t0) / 1000) });
@@ -745,7 +749,7 @@ export async function executeDeterministicTool(
     // running on Levea. Wait for it here instead of handing the agent a
     // "still running" it would resend in a loop: one tool call returns the
     // call's own full response.
-    const waited = await waitForDirectCall(tool, { ...(resolvedProjectId ? { projectId: resolvedProjectId } : {}), ...d }, call_.signal, onProgress);
+    const waited = await waitForDirectCall(tool, { ...(resolvedProjectId ? { projectId: resolvedProjectId } : {}), ...d }, call_.signal, callStart, onProgress);
     if (waited) { d = waited.data; httpStatus = waited.httpStatus ?? httpStatus; }
     const { scene, ...rest } = d;
     const layers = (scene as { layers?: unknown } | undefined)?.layers;
