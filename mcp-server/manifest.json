@@ -59,6 +59,7 @@
               "type": "string",
               "enum": [
                 "all",
+                "overview",
                 "actions",
                 "captions",
                 "vfx",
@@ -70,7 +71,7 @@
                 "properties",
                 "animatable"
               ],
-              "description": "Catalog filter (default all)."
+              "description": "Use overview alone for the capability map, actions for paginated browsing. Default all."
             },
             "category": {
               "type": "string",
