@@ -189,8 +189,8 @@ const TOOL_DEFS: Tool[] = [
         query: { type: 'string', description: 'Keyword, e.g. "karaoke", "whip_pan", "teal_orange", "chromakey".' },
         catalog: {
           type: 'string',
-          enum: ['all', 'actions', 'captions', 'vfx', 'transitions', 'color_presets', 'title_cards', 'fonts', 'blend_modes', 'properties', 'animatable'],
-          description: 'Catalog filter (default all).',
+          enum: ['all', 'overview', 'actions', 'captions', 'vfx', 'transitions', 'color_presets', 'title_cards', 'fonts', 'blend_modes', 'properties', 'animatable'],
+          description: 'Use overview alone for the capability map, actions for paginated browsing. Default all.',
         },
         category: { type: 'string', description: 'Domain / category filter.' },
         limit: { type: 'number', description: 'Max results (preset catalogs default to 50).' },
@@ -1435,6 +1435,8 @@ async function dispatch(name: string, input: Record<string, unknown>, ctx: Dispa
     case 'execute_batch': {
       const pid = str(a.project_id) || str(a.projectId);
       let args = a;
+      // Normalize the explicit alias for servers supporting the original no-argument overview.
+      if (name === 'search_tools' && a.catalog === 'overview') args = {};
       // get_action_schema: per-action param lists travel to the backend as `params` (its map form).
       if (name === 'get_action_schema' && a.params_by_action && typeof a.params_by_action === 'object') {
         const { params_by_action, ...rest } = a;
@@ -1675,10 +1677,10 @@ export function mcpInstructions(autonomous: boolean, firstStep?: string): string
 }
 
 /** The direct tools' look-and-fix loop, named in the instructions in both modes. */
-const DIRECT_LOOP = 'The loop: search_tools → source_map → execute_batch → render_preview (look; fix with execute_batch) → VERIFY_EDIT → EXPORT_VIDEO.';
+const DIRECT_LOOP = 'Start with search_tools {}. Inspect the current project with timeline_view and source_map. Review source frames and dialogue before choosing cuts. Plan picture edits before timing captions and audio. Inspect changes with render_preview at cuts and titles, check the mix, then run VERIFY_EDIT. Repair findings and recheck before EXPORT_VIDEO. After export run FINAL_DELIVERY_CHECK. Report what remains unmeasured.';
 
 const SHARED_INSTRUCTIONS: readonly string[] = [
-  'search_tools without arguments gives an overview (categories, how to search, recipes such as an educational / explainer video from a script); with a query it returns the matching actions with their parameter specs; get_action_schema returns an action\'s parameter schema (actions: [..] for several).',
+  'Plan with search_tools {} (no limit) or catalog: overview. Search by outcome, follow nextOffset for more, and inspect selected schemas. Capabilities include trimming, multicam, speech, music, captions, motion, color, tracking, GPU effects, generation and delivery. search_tools without arguments gives an overview (categories, how to search, recipes such as an educational / explainer video from a script); with a query it returns the matching actions with their parameter specs; get_action_schema returns an action\'s parameter schema (actions: [..] for several).',
   'State lives in a project. A call that sends video_url / assets without project_id creates a project and returns its projectId; pass project_id on every later call. Any other call without project_id is not saved (persisted: false). The server keeps the project\'s scene: calls with project_id do not send scene back (an inline scene is ignored when the project has one).',
   'execute_batch is validated before anything runs (INVALID_PARAMS lists every problem). Deletes, clears and ripple edits run without a confirmation (every call is saved as a new version: UNDO / restore_version / revert_steps bring it back); only delete_variant needs confirm_destructive: true. It stops at the first failed step and saves nothing (failureCode BATCH_STEP_FAILED, failedStepIndex), unless allow_partial is set.',
   'After a call changes the scene, a structural finishing pass (safe-zone repair, timeline reconcile, layout de-stacking) runs unless reconcile: false; the response lists each run in finishingApplied and what it changed in structuralChanges.',
