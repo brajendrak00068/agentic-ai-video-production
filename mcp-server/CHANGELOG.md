@@ -1,5 +1,9 @@
 # Changelog — levea-mcp-server
 
+## Unreleased
+
+- Add run_script for JavaScript editing with canonical actions. Review a plan before applying its ID and revision.
+
 ## 0.8.12
 - New edit field `reference_text` on `autonomous_edit`, `autonomous_edit_streaming` and `queue_edit` (and the ChatGPT / Hermes / OpenClaw copies of the contract): the script, notes, outline or document text the user gave for the video, in full and as written. Levea cannot see the calling agent's conversation, so a brief such as "use the previously supplied Hindi script" used to reach it without the script. The tool descriptions and the `initialize` instructions now tell the caller to send that text here. Up to 50,000 characters; a longer text is refused (`REFERENCE_TEXT_TOO_LONG`), never cut. A brief that refers to material that did not arrive is reported in the result's `qualityNotes` (`referenced_material_missing`) and nothing is invented in its place (needs the matching Levea backend).
 - `search_tools` without arguments returns a compact overview (action categories with examples, how to search, the fastest call pattern, the playbook's recipes by title, including an educational / explainer video from a script) instead of every action and the whole playbook; new `full: true` returns everything at once (backend side). Its description says so.
