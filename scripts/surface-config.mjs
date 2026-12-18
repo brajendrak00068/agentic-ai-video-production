@@ -38,8 +38,8 @@ export function loadSurface() {
  * so a new tool cannot ship without a place in the docs.
  */
 export const TOOL_GROUPS = [
-  { id: 'plan', label: 'Plan & inspect', tools: ['search_tools', 'get_action_schema', 'source_map', 'timeline_view'] },
-  { id: 'edit', label: 'Edit & look', tools: ['execute_action', 'execute_batch', 'render_preview'] },
+  { id: 'plan', label: 'Plan & inspect', tools: ['search_tools', 'get_action_schema', 'get_sdk_definitions', 'source_map', 'timeline_view'] },
+  { id: 'edit', label: 'Edit & look', tools: ['execute_action', 'execute_batch', 'run_script', 'render_preview'] },
   { id: 'craft', label: 'Craft skills', tools: ['search_skills', 'load_skill', 'read_skill_resource'] },
   { id: 'own-skills', label: 'Your own skills', tools: ['save_skill', 'delete_skill'] },
   { id: 'shaderfx', label: 'ShaderFX (your own WGSL GPU effects)', tools: ['create_shader_effect', 'list_shader_effects', 'apply_shader_effect', 'delete_shader_effect'] },
@@ -79,8 +79,9 @@ export const EXECUTE_ACTION_NAMES = new Set([
   'explain_check', 'measure_audio', 'music_structure', 'measure_picture', 'measure_color', 'inspect_layer', 'scene_changes',
   'query_transcript', 'list_sources', 'search_shots', 'bin_search', 'shot_timeline', 'read_source_transcript', 'source_map',
   'view_source_frames', 'contact_sheet', 'listen_source_audio', 'watch_source_video', 'hear_audio', 'watch_timeline', 'hear_mix',
-  // lowercase history / variant actions
+  // lowercase history / variant / composition actions
   'restore_version', 'revert_steps', 'checkpoint', 'fork_variant', 'promote_variant', 'delete_variant',
+  'list_compositions', 'save_composition', 'run_composition',
 ]);
 
 /**

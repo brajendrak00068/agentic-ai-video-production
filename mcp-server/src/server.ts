@@ -153,7 +153,7 @@ const FILES_PROP: Record<string, JsonSchema> = {
   },
 };
 /** Tools that take chat-attached files (`openai/fileParams`). */
-const FILE_PARAM_TOOLS = new Set(['autonomous_edit', 'autonomous_edit_streaming', 'queue_edit', 'execute_action', 'execute_batch']);
+const FILE_PARAM_TOOLS = new Set(['autonomous_edit', 'autonomous_edit_streaming', 'queue_edit', 'execute_action', 'execute_batch', 'run_script']);
 
 /** The tool's input schema with the `files` field added. */
 function withFiles(schema: Record<string, unknown>): Record<string, unknown> {
@@ -217,6 +217,18 @@ const TOOL_DEFS: Tool[] = [
           description: 'Per-action parameter lists with actions: [...], e.g. { "COLOR_GRADE": ["lut"] }.',
         },
         detail: { type: 'string', enum: ['summary', 'full'], description: 'summary (default, ≤ ~10k tokens) or the whole stored schema.' },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'get_sdk_definitions',
+    description:
+      'Return TypeScript type definitions (.d.ts) and reference documentation for @levea/hyperframes (hf, levea, gsap, perception) and @levea/edit..@levea/sdk used by run_script.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        module: { type: 'string', description: 'Optional module filter (e.g. "@levea/hyperframes", "@levea/edit", "@levea/motion"). Omit to get all modules.' },
       },
       required: [],
     },
@@ -293,6 +305,22 @@ const TOOL_DEFS: Tool[] = [
         confirm_destructive: { type: 'boolean', description: 'Needed (true) only by delete_variant, whose history cannot be brought back. Deletes, clears and ripple edits run without it: every call is saved as a new version (UNDO / restore_version / revert_steps).' },
       },
       required: ['actions'],
+    },
+  },
+  {
+    name: 'run_script',
+    description:
+      'Compile and execute a programmable TypeScript / JavaScript / @levea/hyperframes script in an isolated sandbox into canonical scene operations. Supports loops, math, synchronous perception branching (perception.shots(), perception.sentences(), perception.audioLevelAt(t), perception.loudestMoments(), perception.safeZoneAt(t), perception.colorStats()), GSAP 3.14.2 timeline keyframing (gsap.timeline(), tl.fromTo, tl.to across all 961 animatable properties), and HyperFrames HTML/CSS + <levea-vfx>/<levea-transition>/<levea-light> authoring. Call get_sdk_definitions for TypeScript definitions.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        code: { type: 'string', description: 'TypeScript or JavaScript source code importing from @levea/hyperframes or @levea/edit..@levea/sdk.' },
+        mode: { type: 'string', enum: ['check', 'plan', 'preview', 'apply', 'verify'], description: 'Execution mode: check (AST/type check), plan (dry-run DAG + cost), apply (commit to scene, default), preview, or verify.' },
+        plan_id: { type: 'string', description: 'Existing compiled plan_id from a prior mode="plan" call.' },
+        inputs: { type: 'object', description: 'Parameterized input variables passed to export default (inputs) => { ... }.' },
+        ...DIRECT_COMMON_PROPS,
+      },
+      required: [],
     },
   },
   {
@@ -756,8 +784,8 @@ type ToolName =
   | 'list_projects' | 'get_project' | 'create_project' | 'delete_project'
   | 'asset_upload_url' | 'list_assets' | 'delete_asset' | 'transcribe_asset'
   | 'editor_health'
-  | 'search_tools' | 'get_action_schema' | 'source_map' | 'timeline_view'
-  | 'execute_action' | 'execute_batch' | 'render_preview'
+  | 'search_tools' | 'get_action_schema' | 'get_sdk_definitions' | 'source_map' | 'timeline_view'
+  | 'execute_action' | 'execute_batch' | 'run_script' | 'render_preview'
   | 'search_skills' | 'load_skill' | 'read_skill_resource'
   | 'save_skill' | 'delete_skill';
 
@@ -804,10 +832,12 @@ const TOOL_ANNOTATIONS = {
   editor_health: read('Check editor health'),
   search_tools: read('Search canonical editor tools'),
   get_action_schema: read('Get canonical action schema'),
+  get_sdk_definitions: read('Get TypeScript SDK definitions'),
   source_map: seedingRead('Read source footage map'),
   timeline_view: read('View timeline'),
   execute_action: edit('Execute canonical editor action'),
   execute_batch: edit('Execute canonical action batch'),
+  run_script: edit('Execute programmable edit script'),
   render_preview: read('Render GPU preview screenshots'),
   search_skills: read('Search production craft skills'),
   load_skill: read('Load production craft skill'),

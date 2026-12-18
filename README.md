@@ -148,14 +148,14 @@ Useful things to know:
 Through the direct tools your agent reaches **190+ editing actions**, **read and inspection tools**, and **100+ craft skills**.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.11 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
+`levea-mcp-server` 0.8.11 lists **39 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 43 tools); the hosted endpoint does not offer it.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
 | Group | Tools |
 | --- | --- |
-| **Plan & inspect** | `search_tools`, `get_action_schema`, `source_map`, `timeline_view` |
-| **Edit & look** | `execute_action`, `execute_batch`, `render_preview` |
+| **Plan & inspect** | `search_tools`, `get_action_schema`, `get_sdk_definitions`, `source_map`, `timeline_view` |
+| **Edit & look** | `execute_action`, `execute_batch`, `run_script`, `render_preview` |
 | **Craft skills** | `search_skills`, `load_skill`, `read_skill_resource` |
 | **Your own skills** | `save_skill`, `delete_skill` |
 | **ShaderFX (your own WGSL GPU effects)** | `create_shader_effect`, `list_shader_effects`, `apply_shader_effect`, `delete_shader_effect` |
@@ -167,7 +167,7 @@ Through the direct tools your agent reaches **190+ editing actions**, **read and
 | **Diagnostics** | `editor_health` |
 | **Autonomous mode** (opt-in: `LEVEA_ENABLE_AUTONOMOUS=1` on the local package; not on the hosted endpoint) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
 
-37 tools by default, 41 with autonomous mode. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
+39 tools by default, 43 with autonomous mode. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
 <sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.11); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->

@@ -1,0 +1,125 @@
+{
+  "name": "run_script",
+  "title": "Execute programmable edit script",
+  "description": "Compile and execute a programmable TypeScript / JavaScript / @levea/hyperframes script in an isolated sandbox into canonical scene operations. Supports loops, math, synchronous perception branching (perception.shots(), perception.sentences(), perception.audioLevelAt(t), perception.loudestMoments(), perception.safeZoneAt(t), perception.colorStats()), GSAP 3.14.2 timeline keyframing (gsap.timeline(), tl.fromTo, tl.to across all 961 animatable properties), and HyperFrames HTML/CSS + <levea-vfx>/<levea-transition>/<levea-light> authoring. Call get_sdk_definitions for TypeScript definitions.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "TypeScript or JavaScript source code importing from @levea/hyperframes or @levea/edit..@levea/sdk."
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "check",
+          "plan",
+          "preview",
+          "apply",
+          "verify"
+        ],
+        "description": "Execution mode: check (AST/type check), plan (dry-run DAG + cost), apply (commit to scene, default), preview, or verify."
+      },
+      "plan_id": {
+        "type": "string",
+        "description": "Existing compiled plan_id from a prior mode=\"plan\" call."
+      },
+      "inputs": {
+        "type": "object",
+        "description": "Parameterized input variables passed to export default (inputs) => { ... }.",
+        "additionalProperties": true
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Project to edit; reuse the id the first call returned."
+      },
+      "video_url": {
+        "type": "string",
+        "description": "Source video URL to seed a new project (first call only)."
+      },
+      "assets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "description": "Media assets to seed a new project (first call only)."
+      },
+      "new_project": {
+        "type": "boolean",
+        "description": "With video_url / assets and no project_id: always create a new project, even if this source is already being edited in one (otherwise refused with SEED_DUPLICATE_PROJECT)."
+      },
+      "variant": {
+        "type": "string",
+        "description": "Edit / read a variant (fork_variant id or label) of project_id instead of its main scene."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "download_url": {
+              "type": "string"
+            },
+            "file_id": {
+              "type": "string"
+            },
+            "mime_type": {
+              "type": "string"
+            },
+            "file_name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "download_url",
+            "file_id"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Video / audio / image files the user attached in this chat (ChatGPT fills this in). They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. Use this instead of asset_upload_url when the user uploaded the file to the chat."
+      },
+      "scene": {
+        "type": "object",
+        "description": "Inline scene (advanced; the server keeps the project scene).",
+        "additionalProperties": true
+      },
+      "include_scene": {
+        "type": "boolean",
+        "description": "Return the full scene JSON (large)."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Your id for this logical call: a resend returns the first answer instead of applying twice."
+      },
+      "rerun": {
+        "type": "boolean",
+        "description": "Run an identical call again on purpose."
+      },
+      "dry_run": {
+        "type": "boolean",
+        "description": "Only check params (fast); nothing runs."
+      },
+      "allow_unknown_params": {
+        "type": "boolean",
+        "description": "Run despite params an action does not take (they are ignored and listed)."
+      },
+      "reconcile": {
+        "type": "boolean",
+        "description": "Default true: after a change, a structural finishing pass (safe-zone repair, timeline reconcile, layout de-stacking) runs; the response lists each run in finishingApplied and what it changed in structuralChanges. false: the pass does not run (finishingSkipped)."
+      }
+    },
+    "required": []
+  },
+  "annotations": {
+    "title": "Execute programmable edit script",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "openai/fileParams": [
+      "files"
+    ]
+  }
+}

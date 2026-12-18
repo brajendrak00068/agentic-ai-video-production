@@ -136,14 +136,14 @@ Every client calls the **same backend**: this MCP server, the hosted endpoint, t
 Your agent drives the **190+ canonical actions**, **read/inspection tools** and **100+ editing craft skills** directly, with GPU screenshot inspection, plus typed state-management and polling tools. The direct tools are listed first and are the primary path for agents: `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`. With [autonomous mode](#autonomous-mode-opt-in) on (local package only), an agent that can't run its own look-and-fix loop can instead delegate a whole brief; those tools are listed after the direct ones.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.11 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
+`levea-mcp-server` 0.8.11 lists **39 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 43 tools); the hosted endpoint does not offer it.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
 | Group | Tools |
 | --- | --- |
-| **Plan & inspect** | `search_tools`, `get_action_schema`, `source_map`, `timeline_view` |
-| **Edit & look** | `execute_action`, `execute_batch`, `render_preview` |
+| **Plan & inspect** | `search_tools`, `get_action_schema`, `get_sdk_definitions`, `source_map`, `timeline_view` |
+| **Edit & look** | `execute_action`, `execute_batch`, `run_script`, `render_preview` |
 | **Craft skills** | `search_skills`, `load_skill`, `read_skill_resource` |
 | **Your own skills** | `save_skill`, `delete_skill` |
 | **ShaderFX (your own WGSL GPU effects)** | `create_shader_effect`, `list_shader_effects`, `apply_shader_effect`, `delete_shader_effect` |
@@ -155,7 +155,7 @@ Your agent drives the **190+ canonical actions**, **read/inspection tools** and 
 | **Diagnostics** | `editor_health` |
 | **Autonomous mode** (opt-in: `LEVEA_ENABLE_AUTONOMOUS=1` on the local package; not on the hosted endpoint) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
 
-37 tools by default, 41 with autonomous mode. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
+39 tools by default, 43 with autonomous mode. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
 <sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.11); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
@@ -168,10 +168,12 @@ Your agent drives the **190+ canonical actions**, **read/inspection tools** and 
 | --- | --- | --- |
 | `search_tools` | **Search canonical editor tools.** Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). | read-only |
 | `get_action_schema` | **Get canonical action schema.** Full input schema and constraints of canonical actions (e.g. COLOR_GRADE, TRIM_LAYER, GENERATE_CAPTIONS, EXPORT_VIDEO) or read tools (e.g. query_transcript, inspect_layer). | read-only |
+| `get_sdk_definitions` | **Get TypeScript SDK definitions.** Return TypeScript type definitions (.d.ts) and reference documentation for @levea/hyperframes (hf, levea, gsap, perception) and @levea/edit..@levea/sdk used by run_script. | read-only |
 | `source_map` | **Read source footage map.** The whole of every source in a project (or one, with source) in one read: its length; the full transcript as sentence lines with source times, compressed evenly across a long source; and, per section, the signals that were measured: speech loudness (loudest lines marked ▲), pauses, speaker turns, shot changes and the emotion logged per shot. | open-world |
 | `timeline_view` | **View timeline.** The whole edit as one short text block (EDL-style): every layer with id, type/role, timeline in–out, source range, mix, text and caption style, position, scale, look, effects, transitions and keyframed properties, grouped as VIDEO / CAPTIONS / TEXT / AUDIO, plus gaps on the picture track, track state and markers. | read-only |
 | `execute_action` | **Execute canonical editor action.** Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, …) on a project. | destructive, open-world |
 | `execute_batch` | **Execute canonical action batch.** The primary edit tool for agents. | destructive, open-world |
+| `run_script` | **Execute programmable edit script.** Compile and execute a programmable TypeScript / JavaScript / @levea/hyperframes script in an isolated sandbox into canonical scene operations. | destructive, open-world |
 | `render_preview` | **Render GPU preview screenshots.** Render GPU-composited JPEG frames of the live timeline at given timestamps (optional 0..1 region crop): every layer, caption, title, grade and effect. | read-only |
 | `search_skills` | **Search production craft skills.** Search Levea craft playbooks (SKILL.md: editing, color, captions, audio mixing, motion graphics, VFX, documentary, podcast, social shorts). | read-only |
 | `load_skill` | **Load production craft skill.** Load the full playbook (SKILL.md) and resource list of one or more skills from search_skills. | read-only |
@@ -254,7 +256,7 @@ Since 0.8.0 the server lists the direct tools by default: your agent plans the e
 <!-- surface:start name=agent-guide -->
 How to drive the Levea MCP server (`levea-mcp-server` 0.8.11) well. This block is generated from [`scripts/templates/agent-guide.md`](https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/scripts/templates/agent-guide.md) and the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface); the same facts reach a connected client in the server's `initialize` instructions and tool descriptions.
 
-**The surface.** The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) and `npx -y levea-mcp-server` list the same 37 tools by default: your agent plans the edit and the direct tools execute each action exactly as given. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in: only the local package lists it, with `LEVEA_ENABLE_AUTONOMOUS=1` (41 tools); the hosted endpoint never does, and a connected client cannot turn it on there. Through `execute_action` / `execute_batch` your agent reaches the canonical editing actions and read tools that `search_tools` lists (190+ actions).
+**The surface.** The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) and `npx -y levea-mcp-server` list the same 39 tools by default: your agent plans the edit and the direct tools execute each action exactly as given. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in: only the local package lists it, with `LEVEA_ENABLE_AUTONOMOUS=1` (43 tools); the hosted endpoint never does, and a connected client cannot turn it on there. Through `execute_action` / `execute_batch` your agent reaches the canonical editing actions and read tools that `search_tools` lists (190+ actions).
 
 **The loop.** `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 - `get_action_schema` returns an action's exact parameters (`actions: [...]` for several). Inside `execute_batch` each step takes `params`; `execute_action` takes `action_params`.

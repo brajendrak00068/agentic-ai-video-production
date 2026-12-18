@@ -11,8 +11,8 @@ else is paste-ready.
 
 | Requirement | Status |
 |---|---|
-| MCP server (<!-- surface:start name=tool-counts -->37 tools by default, 41 with autonomous mode<!-- surface:end -->) | ✅ Published: npm `levea-mcp-server`, registry `io.github.brajendrak00068/levea-mcp-server` |
-| Hosted Streamable HTTP transport (multi-tenant, per-request auth) | ✅ In production via misc-service `src/routes/mcp.routes.ts` (serves this package's 37 default tools); `levea-mcp-http-server` binary added for self-host parity |
+| MCP server (<!-- surface:start name=tool-counts -->39 tools by default, 43 with autonomous mode<!-- surface:end -->) | ✅ Published: npm `levea-mcp-server`, registry `io.github.brajendrak00068/levea-mcp-server` |
+| Hosted Streamable HTTP transport (multi-tenant, per-request auth) | ✅ In production via misc-service `src/routes/mcp.routes.ts` (serves this package's 39 default tools); `levea-mcp-http-server` binary added for self-host parity |
 | **Public hosted endpoint** | ✅ **LIVE** — `https://api.livecore.ai/api/v1/misc/mcp` (Streamable HTTP; OAuth 2.1 + API-key Bearer; RFC 9728 challenge verified 2026-11-05) |
 | OAuth 2.1 | ✅ Built-in authorization server (`McpOAuthService.ts`), scope `levea`; read-only-scope note in §5 |
 | Backend API | ✅ Live: `https://api.livecore.ai/api/v1/misc/openclaw/v1/*` |
@@ -29,7 +29,7 @@ else is paste-ready.
 ## 1. Endpoint — already live (no deployment needed)
 
 The hosted MCP endpoint runs in production today (misc-service `src/routes/mcp.routes.ts`,
-serving this package's 37 default tools — no forked tool list):
+serving this package's 39 default tools — no forked tool list):
 
 ```
 POST https://api.livecore.ai/api/v1/misc/mcp   (Streamable HTTP, stateless)
@@ -176,7 +176,7 @@ job pattern instead of repeated calls; clients are instructed to poll, never re-
 
 **Reads (17)** — retrieve information, no state change (full side-effect notes in the
 table below). **Writes (14)** — create/change state. **Sensitive writes (6)** — the
-irreversible `delete_*` tools. These are the 37 tools the hosted endpoint lists
+irreversible `delete_*` tools. These are the 39 tools the hosted endpoint lists
 (`levea-mcp-server` 0.8.4, 2026-11-30).
 
 | Tool | Class | Side effects |

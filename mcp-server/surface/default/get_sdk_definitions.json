@@ -1,0 +1,20 @@
+{
+  "name": "get_sdk_definitions",
+  "title": "Get TypeScript SDK definitions",
+  "description": "Return TypeScript type definitions (.d.ts) and reference documentation for @levea/hyperframes (hf, levea, gsap, perception) and @levea/edit..@levea/sdk used by run_script.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "module": {
+        "type": "string",
+        "description": "Optional module filter (e.g. \"@levea/hyperframes\", \"@levea/edit\", \"@levea/motion\"). Omit to get all modules."
+      }
+    },
+    "required": []
+  },
+  "annotations": {
+    "title": "Get TypeScript SDK definitions",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}
