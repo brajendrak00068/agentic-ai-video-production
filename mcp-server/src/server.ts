@@ -175,6 +175,11 @@ const DIRECT_COMMON_PROPS: Record<string, JsonSchema> = {
   dry_run: { type: 'boolean', description: 'Only check params (fast); nothing runs.' },
   allow_unknown_params: { type: 'boolean', description: 'Run despite params an action does not take (they are ignored and listed).' },
   reconcile: { type: 'boolean', description: 'Default true: after a change, a structural finishing pass (safe-zone repair, timeline reconcile, layout de-stacking) runs; the response lists each run in finishingApplied and what it changed in structuralChanges. false: the pass does not run (finishingSkipped).' },
+  brief: { type: 'string', description: 'The user\'s prompt / creative brief, verbatim. The server keeps its requirements on the project and returns briefChecklist { satisfied, unmet, allSatisfied } on every reply; EXPORT_VIDEO waits until all are met (or allow_incomplete_brief: true). VERIFY_EDIT depth "program" judges the rendered program against it.' },
+  brand_kit_id: { type: 'string', description: 'Brand kit to edit under (list_brand_kits / create_brand_kit); default: the project\'s own kit, "none": no kit. The kit fills only style params a step leaves unset (title / caption / text fonts, accent and highlight colours, the logo); a value you set always wins. The reply\'s brandKit lists what was applied and what was kept as you set it; VERIFY_EDIT reports off-kit fonts / colours (brand_consistency). An id that is not yours: BRAND_KIT_NOT_FOUND, nothing runs.' },
+  preview_timestamps: { type: 'array', items: { type: 'number' }, description: 'Timeline seconds (e.g. [1.5, 4]): GPU-rendered frames of the result at these times, returned in the same reply.' },
+  preview_region: { type: 'object', description: 'Zoom region { x, y, width, height } in 0..1 frame coordinates for preview_timestamps.' },
+  style_package: { type: 'string', description: 'Bind a content-family style package across the call.' },
 };
 
 const TOOL_DEFS: Tool[] = [
@@ -265,23 +270,6 @@ const TOOL_DEFS: Tool[] = [
         ...DIRECT_COMMON_PROPS,
       },
       required: ['action'],
-    },
-  },
-  {
-    name: 'run_script',
-    description: 'Use plain JavaScript for loops and data-driven edits. No imports needed. Call edit(action, params) with canonical names and get_action_schema parameters. The read-only timeline.clips contains visible video clips with id, start, end and duration in seconds. source.shots, source.transcript and source.beats are empty when unavailable. Example: for (const c of timeline.clips) if (c.duration > 2) edit("ANIMATE_PROPERTY", {layer_id:c.id, property:"scale", keyframes:[{time:c.start,value:1},{time:c.end,value:1.06}]}); Review mode plan with code, then apply with plan_id and base_revision only. TypeScript and @levea/hyperframes remain optional.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        project_id: DIRECT_COMMON_PROPS.project_id!,
-        mode: { type: 'string', enum: ['plan', 'apply'] },
-        code: { type: 'string', description: 'Plan only. JavaScript or TypeScript in the isolated runtime.' },
-        inputs: { type: 'object', description: 'Optional JSON inputs for planning.' },
-        plan_id: { type: 'string', description: 'Apply only. Use the exact ID from plan.' },
-        base_revision: { type: 'integer', minimum: 0, description: 'Apply only. Use the revision from plan.' },
-      },
-      required: ['project_id', 'mode'],
-      additionalProperties: false,
     },
   },
   {
@@ -775,7 +763,7 @@ type ToolName =
   | 'asset_upload_url' | 'list_assets' | 'delete_asset' | 'transcribe_asset'
   | 'editor_health'
   | 'search_tools' | 'get_action_schema' | 'source_map' | 'timeline_view'
-  | 'run_script' | 'execute_action' | 'execute_batch' | 'render_preview'
+  | 'execute_action' | 'execute_batch' | 'render_preview'
   | 'search_skills' | 'load_skill' | 'read_skill_resource'
   | 'save_skill' | 'delete_skill';
 
@@ -825,7 +813,6 @@ const TOOL_ANNOTATIONS = {
   source_map: seedingRead('Read source footage map'),
   timeline_view: read('View timeline'),
   execute_action: edit('Edit video (one action)'),
-  run_script: edit('Run an editing script'),
   execute_batch: edit('Edit video (step by step)'),
   render_preview: read('Render GPU preview screenshots'),
   search_skills: read('Search production craft skills'),
@@ -1447,22 +1434,6 @@ async function dispatch(name: string, input: Record<string, unknown>, ctx: Dispa
       return directResult(name, r, 'completed');
     }
 
-    case 'run_script': {
-      const pid = str(a.project_id);
-      if (!pid) throw new Error('run_script requires project_id.');
-      const { mode, code, plan_id, base_revision, inputs } = a;
-      if (mode === 'plan') {
-        if (!str(code) || plan_id !== undefined || base_revision !== undefined) {
-          throw new Error('Plan with code and optional inputs only.');
-        }
-      } else if (mode !== 'apply' || !str(plan_id) || typeof base_revision !== 'number'
-          || !Number.isSafeInteger(base_revision) || base_revision < 0 || code !== undefined || inputs !== undefined) {
-        throw new Error('Apply a reviewed plan with plan_id and base_revision only.');
-      }
-      const args = mode === 'plan' ? { mode, code, inputs } : { mode, plan_id, base_revision };
-      const r = await executeDeterministicTool(name, pid, args, ctx.signal, ctx.progress) as Record<string, unknown>;
-      return directResult(name, r, 'completed');
-    }
     case 'search_tools':
     case 'get_action_schema':
     case 'execute_action':
@@ -1714,7 +1685,6 @@ export function mcpInstructions(autonomous: boolean, firstStep?: string): string
 const DIRECT_LOOP = 'Start with search_tools {}. Inspect the current project with timeline_view and source_map. Review source frames and dialogue before choosing cuts. Plan picture edits before timing captions and audio. Inspect changes with render_preview at cuts and titles, check the mix, then run VERIFY_EDIT. Repair findings and recheck before EXPORT_VIDEO. After export run FINAL_DELIVERY_CHECK. Report what remains unmeasured.';
 
 const SHARED_INSTRUCTIONS: readonly string[] = [
-  'Use execute_action or execute_batch for simple edits. For repetition, conditions or timing calculations use run_script with plain JavaScript and edit(action, params). Inspect action schemas as needed. Review the plan before applying its ID and revision.',
   'search_tools {} (no limit) or catalog overview gives the editing map. Search by outcome, follow nextOffset for more, and inspect selected schemas. Capabilities include trimming, multicam, speech, music, captions, motion, color, tracking, GPU effects, generation and delivery. A query returns the matching actions with their parameter specs; get_action_schema returns an action\'s parameter schema (actions: [..] for several).',
   'State lives in a project. A call that sends video_url / assets without project_id creates a project and returns its projectId; pass project_id on every later call. Any other call without project_id is not saved (persisted: false). The server keeps the project\'s scene: calls with project_id do not send scene back (an inline scene is ignored when the project has one).',
   'execute_batch is validated before anything runs (INVALID_PARAMS lists every problem). Deletes, clears and ripple edits run without a confirmation (every call is saved as a new version: UNDO / restore_version / revert_steps bring it back); only delete_variant needs confirm_destructive: true. It stops at the first failed step and saves nothing (failureCode BATCH_STEP_FAILED, failedStepIndex), unless allow_partial is set.',

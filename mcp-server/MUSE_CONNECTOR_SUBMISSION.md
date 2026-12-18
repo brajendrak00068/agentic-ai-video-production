@@ -11,8 +11,8 @@ else is paste-ready.
 
 | Requirement | Status |
 |---|---|
-| MCP server (<!-- surface:start name=tool-counts -->38 tools by default, 42 with autonomous mode<!-- surface:end -->) | ✅ Published: npm `levea-mcp-server`, registry `io.github.brajendrak00068/levea-mcp-server` |
-| Hosted Streamable HTTP transport (multi-tenant, per-request auth) | ✅ In production via misc-service `src/routes/mcp.routes.ts` (serves this package's default tools); `levea-mcp-http-server` binary added for self-host parity |
+| MCP server (<!-- surface:start name=tool-counts -->37 tools by default, 41 with autonomous mode<!-- surface:end -->) | ✅ Published: npm `levea-mcp-server`, registry `io.github.brajendrak00068/levea-mcp-server` |
+| Hosted Streamable HTTP transport (multi-tenant, per-request auth) | ✅ In production via misc-service `src/routes/mcp.routes.ts` (serves this package's 37 default tools); `levea-mcp-http-server` binary added for self-host parity |
 | **Public hosted endpoint** | ✅ **LIVE** — `https://api.livecore.ai/api/v1/misc/mcp` (Streamable HTTP; OAuth 2.1 + API-key Bearer; RFC 9728 challenge verified 2026-11-05) |
 | OAuth 2.1 | ✅ Built-in authorization server (`McpOAuthService.ts`), scope `levea`; read-only-scope note in §5 |
 | Backend API | ✅ Live: `https://api.livecore.ai/api/v1/misc/openclaw/v1/*` |
@@ -29,7 +29,7 @@ else is paste-ready.
 ## 1. Endpoint — already live (no deployment needed)
 
 The hosted MCP endpoint runs in production today (misc-service `src/routes/mcp.routes.ts`,
-serving this package's default tools — no forked tool list):
+serving this package's 37 default tools — no forked tool list):
 
 ```
 POST https://api.livecore.ai/api/v1/misc/mcp   (Streamable HTTP, stateless)
@@ -176,7 +176,7 @@ job pattern instead of repeated calls; clients are instructed to poll, never re-
 
 **Reads (17)** — retrieve information, no state change (full side-effect notes in the
 table below). **Writes (14)** — create/change state. **Sensitive writes (6)** — the
-irreversible `delete_*` tools. These are the tools the hosted endpoint lists
+irreversible `delete_*` tools. These are the 37 tools the hosted endpoint lists
 (`levea-mcp-server` 0.8.4, 2026-11-30).
 
 | Tool | Class | Side effects |
@@ -190,7 +190,7 @@ irreversible `delete_*` tools. These are the tools the hosted endpoint lists
 | `search_skills` / `load_skill` / `read_skill_resource` | Read | none |
 | `check_job_status` / `check_task_status` | Read | none |
 | `source_map` | **Write** | reads the source footage; with `video_url` / `assets` and no `project_id` it first creates a project from that media |
-| `execute_action` / `execute_batch` / `run_script` | **Write** | run canonical editing actions on the project (cuts, deletes and replacements change the edit; every call is saved as a version that `UNDO` / `restore_version` bring back); `EXPORT_VIDEO` queues an export job |
+| `execute_action` / `execute_batch` | **Write** | run canonical editing actions on the project (cuts, deletes and replacements change the edit; every call is saved as a version that `UNDO` / `restore_version` bring back); `EXPORT_VIDEO` queues an export job |
 | `create_project` | **Write** | creates a project |
 | `create_brand_kit` / `update_brand_kit` | **Write** | brand kit state |
 | `save_caption_template` / `save_current_caption_template` / `apply_caption_template` | **Write** | template state / applies to project; a save under a name already in use replaces that template (annotated destructive) |
@@ -249,7 +249,7 @@ irreversible `delete_*` tools. These are the tools the hosted endpoint lists
 - **Biometric rule (Policies §1.7):** face tracking/face blur are framing- and
   privacy-features; they never identify individuals. No biometric identification exists
   anywhere in the connector.
-- **HITL mapping:** `execute_action` / `execute_batch` / `run_script` are annotated destructive, so Muse
+- **HITL mapping:** `execute_action` / `execute_batch` are annotated destructive, so Muse
   asks before running them, and every call is saved as a version that `UNDO` /
   `restore_version` revert; the six `delete_*` tools are sensitive writes needing approval
   every use. Approval scope is respected — no action is taken beyond what was approved (§3.4).

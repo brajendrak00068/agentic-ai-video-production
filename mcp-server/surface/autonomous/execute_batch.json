@@ -103,6 +103,30 @@
         "type": "boolean",
         "description": "Default true: after a change, a structural finishing pass (safe-zone repair, timeline reconcile, layout de-stacking) runs; the response lists each run in finishingApplied and what it changed in structuralChanges. false: the pass does not run (finishingSkipped)."
       },
+      "brief": {
+        "type": "string",
+        "description": "The user's prompt / creative brief, verbatim. The server keeps its requirements on the project and returns briefChecklist { satisfied, unmet, allSatisfied } on every reply; EXPORT_VIDEO waits until all are met (or allow_incomplete_brief: true). VERIFY_EDIT depth \"program\" judges the rendered program against it."
+      },
+      "brand_kit_id": {
+        "type": "string",
+        "description": "Brand kit to edit under (list_brand_kits / create_brand_kit); default: the project's own kit, \"none\": no kit. The kit fills only style params a step leaves unset (title / caption / text fonts, accent and highlight colours, the logo); a value you set always wins. The reply's brandKit lists what was applied and what was kept as you set it; VERIFY_EDIT reports off-kit fonts / colours (brand_consistency). An id that is not yours: BRAND_KIT_NOT_FOUND, nothing runs."
+      },
+      "preview_timestamps": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Timeline seconds (e.g. [1.5, 4]): GPU-rendered frames of the result at these times, returned in the same reply."
+      },
+      "preview_region": {
+        "type": "object",
+        "description": "Zoom region { x, y, width, height } in 0..1 frame coordinates for preview_timestamps.",
+        "additionalProperties": true
+      },
+      "style_package": {
+        "type": "string",
+        "description": "Bind a content-family style package across the call."
+      },
       "allow_partial": {
         "anyOf": [
           {

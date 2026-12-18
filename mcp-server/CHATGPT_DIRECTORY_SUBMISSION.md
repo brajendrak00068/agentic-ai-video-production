@@ -17,7 +17,7 @@ same tools, ~85% shared material).
 | Public MCP endpoint (universal URL — one endpoint for all users) | ✅ **LIVE** — `https://api.livecore.ai/api/v1/misc/mcp` (Streamable HTTP, stateless) |
 | OAuth for MCP | ✅ OAuth 2.1 + PKCE; **RFC 7591 dynamic client registration** (`/api/v1/misc/oauth/register`), RFC 8414 + RFC 9728 well-known metadata, `/openai-apps-challenge` endpoint already in prod |
 | API-key auth for review test creds (no MFA) | ✅ `Authorization: Bearer <key>` — keys never need SMS/email codes |
-| Tool annotations (`readOnlyHint` / `destructiveHint` / `openWorldHint`) | ✅ All tools annotated, including the hosted subset (`src/server.ts` `TOOL_ANNOTATIONS`); enforced at server build — a tool without annotations throws |
+| Tool annotations (`readOnlyHint` / `destructiveHint` / `openWorldHint`) | ✅ All 41 tools annotated, 37 of them listed on the hosted endpoint (`src/server.ts` `TOOL_ANNOTATIONS`); enforced at server build — a tool without annotations throws |
 | Logo | ✅ `icon-512.png` (512×512) `[VERIFY: portal's exact logo spec]` |
 | Organization verification | ❌ Human — see §1 |
 | `api.apps.write` permission | ❌ Human — see §1 |
@@ -62,7 +62,7 @@ MCP Server URL:  https://api.livecore.ai/api/v1/misc/mcp
   `[VERIFY: exactly how the portal wants the key delivered — connection setting or
   credential field.]`
 
-**Step 2 — Scan Tools.** Verify the import matches §3 exactly (tools, titles,
+**Step 2 — Scan Tools.** Verify the import matches §3 exactly (37 tools, titles,
 annotations, schemas, instructions). If anything is stale or wrong: fix the server,
 deploy, **Scan Tools again**, then submit. Justifications must match the advertised
 annotations — never argue a tool is "functionally read-only" against a
@@ -120,7 +120,7 @@ Optional (not required for v1): package **skills** (repeatable workflows such as
 ## 3. Annotation justification table (what Scan Tools imports and reviewers grade)
 
 Source of truth: `src/server.ts` `TOOL_ANNOTATIONS`, as listed by the hosted endpoint
-(`levea-mcp-server` current snapshot). "—" = hint absent. Regenerate with
+(`levea-mcp-server` 0.8.4, 37 tools, 2026-11-30). "—" = hint absent. Regenerate with
 `node -e "for (const t of require('./dist/server.js').listedTools(false)) console.log(t.name, t.annotations)"`
 after `npm run build`.
 
@@ -131,7 +131,6 @@ after `npm run build`.
 | `source_map` | Read source footage map | false | false | true | Reads a project's source footage (transcript, loudness, pauses, shots). Not read-only because a call with `video_url` / `assets` and no `project_id` first creates a project from that media, fetching a public URL (open web). |
 | `timeline_view` | View timeline | true | — | false | Reads the project's edit as a short text summary. |
 | `execute_action` | Execute canonical editor action | false | true | true | Runs one editing action on the project (cuts, deletes and replacements change the edit; every call is saved as a version that `UNDO` / `restore_version` bring back) or one read tool; import and B-roll actions fetch public media URLs. |
-| `run_script` | Run an editing script | false | true | true | Plan canonical actions with JavaScript and apply the reviewed plan. |
 | `execute_batch` | Execute canonical action batch | false | true | true | The same for up to 25 steps, validated before anything runs and atomic unless `allow_partial`. |
 | `render_preview` | Render GPU preview screenshots | true | — | false | Renders frames of the current edit; changes nothing. |
 | `create_shader_effect` | Create shader effect | false | false | false | Saves a new effect to the caller's library; overwrites nothing. |
