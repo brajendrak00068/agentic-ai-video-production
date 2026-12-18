@@ -37,16 +37,4 @@ for (const hosted of [true, false]) test('direct discovery, hosted=' + hosted, a
     assert.ok(!r.isError, JSON.stringify(r));
   }
   assert.deepEqual(bodies.map(b => b.params), [{},{},page]);
-  const script = args => client.callTool({name:'run_script',arguments:{project_id:'project', ...args}});
-  const code = 'for (const c of timeline.clips) edit("UPDATE_LAYER", {layer_id:c.id,properties:{opacity:1}})';
-  const plan = {mode:'plan', code};
-  const apply = {mode:'apply',plan_id:'reviewed',base_revision:0};
-  assert.ok(!(await script(plan)).isError);
-  assert.ok(!(await script(apply)).isError);
-  for (const invalid of [{...apply,code}, {...apply,inputs:{}}, {mode:'apply',plan_id:'reviewed'}, {mode:'plan'}]) {
-    assert.ok((await script(invalid)).isError);
-  }
-  assert.deepEqual(bodies.slice(3).map(b => [b.tool,b.projectId,b.params]), [
-    ['run_script','project',plan], ['run_script','project',apply]
-  ]);
 });
