@@ -39,7 +39,7 @@ export function loadSurface() {
  */
 export const TOOL_GROUPS = [
   { id: 'plan', label: 'Plan & inspect', tools: ['search_tools', 'get_action_schema', 'source_map', 'timeline_view'] },
-  { id: 'edit', label: 'Edit & look', tools: ['execute_action', 'execute_batch', 'render_preview'] },
+  { id: 'edit', label: 'Edit & look', tools: ['execute_action', 'execute_batch', 'run_script', 'render_preview'] },
   { id: 'craft', label: 'Craft skills', tools: ['search_skills', 'load_skill', 'read_skill_resource'] },
   { id: 'own-skills', label: 'Your own skills', tools: ['save_skill', 'delete_skill'] },
   { id: 'shaderfx', label: 'ShaderFX (your own WGSL GPU effects)', tools: ['create_shader_effect', 'list_shader_effects', 'apply_shader_effect', 'delete_shader_effect'] },

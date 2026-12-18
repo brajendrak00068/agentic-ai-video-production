@@ -268,6 +268,23 @@ const TOOL_DEFS: Tool[] = [
     },
   },
   {
+    name: 'run_script',
+    description: 'Use plain JavaScript for loops and data-driven edits. No imports needed. Call edit(action, params) with canonical names and get_action_schema parameters. The read-only timeline.clips contains visible video clips with id, start, end and duration in seconds. source.shots, source.transcript and source.beats are empty when unavailable. Example: for (const c of timeline.clips) if (c.duration > 2) edit("ANIMATE_PROPERTY", {layer_id:c.id, property:"scale", keyframes:[{time:c.start,value:1},{time:c.end,value:1.06}]}); Review mode plan with code, then apply with plan_id and base_revision only. TypeScript and @levea/hyperframes remain optional.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        project_id: DIRECT_COMMON_PROPS.project_id!,
+        mode: { type: 'string', enum: ['plan', 'apply'] },
+        code: { type: 'string', description: 'Plan only. JavaScript or TypeScript in the isolated runtime.' },
+        inputs: { type: 'object', description: 'Optional JSON inputs for planning.' },
+        plan_id: { type: 'string', description: 'Apply only. Use the exact ID from plan.' },
+        base_revision: { type: 'integer', minimum: 0, description: 'Apply only. Use the revision from plan.' },
+      },
+      required: ['project_id', 'mode'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'execute_batch',
     description:
       'The primary edit tool for agents. Run an ordered list of canonical actions and/or read tools (≤ 25 steps) in one round trip. The whole batch is validated before anything runs (unknown actions, bad params → INVALID_PARAMS with suggestions; only delete_variant needs confirm_destructive: true) and is atomic unless allow_partial: the first failed step stops it and nothing is saved (BATCH_STEP_FAILED). One receipt per step. A structural finishing pass runs after the steps unless reconcile: false (finishingApplied). Without project_id the result is not saved (persisted: false). Results are unverified: check with render_preview before EXPORT_VIDEO. Pro workflow (source_map → PLAN_EDITORIAL_CUT → ASSEMBLE_PICTURE_EDIT → finishing → VERIFY_EDIT → EXPORT_VIDEO), history (UNDO, restore_version, checkpoint, fork_variant): search_tools editorialPlaybook.',
@@ -758,7 +775,7 @@ type ToolName =
   | 'asset_upload_url' | 'list_assets' | 'delete_asset' | 'transcribe_asset'
   | 'editor_health'
   | 'search_tools' | 'get_action_schema' | 'source_map' | 'timeline_view'
-  | 'execute_action' | 'execute_batch' | 'render_preview'
+  | 'run_script' | 'execute_action' | 'execute_batch' | 'render_preview'
   | 'search_skills' | 'load_skill' | 'read_skill_resource'
   | 'save_skill' | 'delete_skill';
 
@@ -808,6 +825,7 @@ const TOOL_ANNOTATIONS = {
   source_map: seedingRead('Read source footage map'),
   timeline_view: read('View timeline'),
   execute_action: edit('Edit video (one action)'),
+  run_script: edit('Run an editing script'),
   execute_batch: edit('Edit video (step by step)'),
   render_preview: read('Render GPU preview screenshots'),
   search_skills: read('Search production craft skills'),
@@ -1429,6 +1447,22 @@ async function dispatch(name: string, input: Record<string, unknown>, ctx: Dispa
       return directResult(name, r, 'completed');
     }
 
+    case 'run_script': {
+      const pid = str(a.project_id);
+      if (!pid) throw new Error('run_script requires project_id.');
+      const { mode, code, plan_id, base_revision, inputs } = a;
+      if (mode === 'plan') {
+        if (!str(code) || plan_id !== undefined || base_revision !== undefined) {
+          throw new Error('Plan with code and optional inputs only.');
+        }
+      } else if (mode !== 'apply' || !str(plan_id) || typeof base_revision !== 'number'
+          || !Number.isSafeInteger(base_revision) || base_revision < 0 || code !== undefined || inputs !== undefined) {
+        throw new Error('Apply a reviewed plan with plan_id and base_revision only.');
+      }
+      const args = mode === 'plan' ? { mode, code, inputs } : { mode, plan_id, base_revision };
+      const r = await executeDeterministicTool(name, pid, args, ctx.signal, ctx.progress) as Record<string, unknown>;
+      return directResult(name, r, 'completed');
+    }
     case 'search_tools':
     case 'get_action_schema':
     case 'execute_action':
@@ -1680,6 +1714,7 @@ export function mcpInstructions(autonomous: boolean, firstStep?: string): string
 const DIRECT_LOOP = 'Start with search_tools {}. Inspect the current project with timeline_view and source_map. Review source frames and dialogue before choosing cuts. Plan picture edits before timing captions and audio. Inspect changes with render_preview at cuts and titles, check the mix, then run VERIFY_EDIT. Repair findings and recheck before EXPORT_VIDEO. After export run FINAL_DELIVERY_CHECK. Report what remains unmeasured.';
 
 const SHARED_INSTRUCTIONS: readonly string[] = [
+  'Use execute_action or execute_batch for simple edits. For repetition, conditions or timing calculations use run_script with plain JavaScript and edit(action, params). Inspect action schemas as needed. Review the plan before applying its ID and revision.',
   'search_tools {} (no limit) or catalog overview gives the editing map. Search by outcome, follow nextOffset for more, and inspect selected schemas. Capabilities include trimming, multicam, speech, music, captions, motion, color, tracking, GPU effects, generation and delivery. A query returns the matching actions with their parameter specs; get_action_schema returns an action\'s parameter schema (actions: [..] for several).',
   'State lives in a project. A call that sends video_url / assets without project_id creates a project and returns its projectId; pass project_id on every later call. Any other call without project_id is not saved (persisted: false). The server keeps the project\'s scene: calls with project_id do not send scene back (an inline scene is ignored when the project has one).',
   'execute_batch is validated before anything runs (INVALID_PARAMS lists every problem). Deletes, clears and ripple edits run without a confirmation (every call is saved as a new version: UNDO / restore_version / revert_steps bring it back); only delete_variant needs confirm_destructive: true. It stops at the first failed step and saves nothing (failureCode BATCH_STEP_FAILED, failedStepIndex), unless allow_partial is set.',
