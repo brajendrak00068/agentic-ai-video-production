@@ -42,13 +42,6 @@
           "isRequired": false,
           "format": "string",
           "isSecret": true
-        },
-        {
-          "name": "LEVEA_ENABLE_AUTONOMOUS",
-          "description": "1 lists autonomous_edit, autonomous_edit_streaming, queue_edit and get_active_task (off by default since 0.8.0: the direct tools execute what your agent plans).",
-          "isRequired": false,
-          "format": "string",
-          "isSecret": false
         }
       ]
     }

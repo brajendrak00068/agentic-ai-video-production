@@ -6,7 +6,6 @@
   "types": "dist/index.d.ts",
   "files": [
     "README.md",
-    "contract",
     "dist",
     "index.ts",
     "openclaw.plugin.json",

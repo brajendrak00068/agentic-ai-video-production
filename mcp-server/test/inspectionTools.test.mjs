@@ -22,7 +22,7 @@ async function callTool(name, args) {
   });
   await new Promise((r) => backend.listen(0, '127.0.0.1', r));
   const child = spawn(process.execPath, [new URL('../dist/index.js', import.meta.url).pathname], {
-    env: { ...process.env, LEVEA_API_URL: `http://127.0.0.1:${backend.address().port}`, LEVEA_API_KEY: 'test-key-123456', LEVEA_TELEMETRY: 'off', LEVEA_ENABLE_AUTONOMOUS: '' },
+    env: { ...process.env, LEVEA_API_URL: `http://127.0.0.1:${backend.address().port}`, LEVEA_API_KEY: 'test-key-123456', LEVEA_TELEMETRY: 'off' },
     stdio: ['pipe', 'pipe', 'ignore'],
   });
   const send = (m) => child.stdin.write(`${JSON.stringify(m)}\n`);
@@ -49,15 +49,13 @@ async function callTool(name, args) {
   return { result, bodies: bodies.filter((b) => b.url.endsWith('/execute')) };
 }
 
-test('source_map and timeline_view are listed with and without autonomous mode', () => {
-  for (const autonomous of [false, true]) {
-    const names = listedTools(autonomous).map((t) => t.name);
-    assert.ok(names.includes('source_map'), `source_map missing (autonomous ${autonomous})`);
-    assert.ok(names.includes('timeline_view'), `timeline_view missing (autonomous ${autonomous})`);
-  }
-  const sourceMap = listedTools(false).find((t) => t.name === 'source_map');
+test('source_map and timeline_view are listed', () => {
+  const names = listedTools().map((t) => t.name);
+  assert.ok(names.includes('source_map'), 'source_map missing');
+  assert.ok(names.includes('timeline_view'), 'timeline_view missing');
+  const sourceMap = listedTools().find((t) => t.name === 'source_map');
   assert.equal(sourceMap.annotations.readOnlyHint, false, 'source_map can create a project from video_url');
-  assert.equal(listedTools(false).find((t) => t.name === 'timeline_view').annotations.readOnlyHint, true);
+  assert.equal(listedTools().find((t) => t.name === 'timeline_view').annotations.readOnlyHint, true);
 });
 
 test('source_map with video_url sends execute_action { action: "source_map" } with the seed fields top-level', async () => {
@@ -95,7 +93,7 @@ test('search_tools passes first_result through whole, also in the text digest of
     sample_video: { duration_sec: 30, description: 'sample' },
     next_steps: [
       { mode: 'direct', tool: 'source_map', arguments: { video_url: 'https://assets.livecore.ai/landing/gallery-v2/gallery-01-source.mp4?v=20261105a' } },
-      { mode: 'delegate', tool: 'autonomous_edit', arguments: { video_url: 'https://assets.livecore.ai/landing/gallery-v2/gallery-01-source.mp4?v=20261105a', prompt: 'Make a 15-second vertical reel' } },
+      { mode: 'direct', tool: 'execute_batch', arguments: { video_url: 'https://assets.livecore.ai/landing/gallery-v2/gallery-01-source.mp4?v=20261105a', actions: [{ action: 'VERTICAL_REFRAME', params: { aspect_ratio: '9:16' } }] } },
     ],
     message: 'No media yet.',
   };
@@ -109,7 +107,7 @@ test('search_tools passes first_result through whole, also in the text digest of
   });
   await new Promise((r) => backend.listen(0, '127.0.0.1', r));
   const child = spawn(process.execPath, [new URL('../dist/index.js', import.meta.url).pathname], {
-    env: { ...process.env, LEVEA_API_URL: `http://127.0.0.1:${backend.address().port}`, LEVEA_API_KEY: 'test-key-123456', LEVEA_TELEMETRY: 'off', LEVEA_ENABLE_AUTONOMOUS: '' },
+    env: { ...process.env, LEVEA_API_URL: `http://127.0.0.1:${backend.address().port}`, LEVEA_API_KEY: 'test-key-123456', LEVEA_TELEMETRY: 'off' },
     stdio: ['pipe', 'pipe', 'ignore'],
   });
   let result;

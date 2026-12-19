@@ -13,7 +13,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const SURFACE_DIR = path.join(ROOT, 'mcp-server', 'surface');
 export const HOSTED_URL = 'https://api.livecore.ai/api/v1/misc/mcp';
 
-/** The committed snapshot: index plus the full tools/list entries of each mode. */
+/** The committed snapshot: index plus the full tools/list entries. */
 export function loadSurface() {
   const index = JSON.parse(fs.readFileSync(path.join(SURFACE_DIR, 'index.json'), 'utf8'));
   const modes = {};
@@ -21,14 +21,12 @@ export function loadSurface() {
     modes[mode] = m.tools.map((t) => JSON.parse(fs.readFileSync(path.join(SURFACE_DIR, mode, `${t.name}.json`), 'utf8')));
   }
   const defaultNames = index.modes.default.tools.map((t) => t.name);
-  const allNames = index.modes.autonomous.tools.map((t) => t.name);
   return {
     index,
     version: index.version,
     modes,
     defaultNames,
-    allNames,
-    optInNames: allNames.filter((n) => !defaultNames.includes(n)),
+    allNames: defaultNames,
   };
 }
 
@@ -49,7 +47,6 @@ export const TOOL_GROUPS = [
   { id: 'projects', label: 'Projects', tools: ['list_projects', 'get_project', 'create_project', 'delete_project'] },
   { id: 'assets', label: 'Assets', tools: ['asset_upload_url', 'list_assets', 'delete_asset', 'transcribe_asset'] },
   { id: 'diagnostics', label: 'Diagnostics', tools: ['editor_health'] },
-  { id: 'autonomous', label: 'Autonomous mode', tools: ['autonomous_edit', 'autonomous_edit_streaming', 'queue_edit', 'get_active_task'] },
 ];
 
 /**
@@ -64,6 +61,10 @@ export const TOOL_ALIASES = {
   trim_layer: { status: 'removed', in: '0.7.4', use: 'execute_action { action: "TRIM_LAYER" }', note: 'Removed in 0.7.4 (duplicated TRIM_LAYER through execute_action).' },
   apply_transition: { status: 'removed', in: '0.7.4', use: 'execute_action { action: "TRANSITION" }', note: 'Removed in 0.7.4 (duplicated TRANSITION through execute_action).' },
   apply_edit: { status: 'never-mcp', in: null, use: 'execute_batch', note: 'A backend tool of an unpublished server copy; levea-mcp-server never listed it.' },
+  autonomous_edit: { status: 'removed', in: 'unreleased', use: 'the direct tools (search_tools → source_map → execute_batch → render_preview → VERIFY_EDIT → EXPORT_VIDEO)', note: 'Removed with autonomous mode (Levea no longer plans edits from a prompt for agents).' },
+  autonomous_edit_streaming: { status: 'removed', in: 'unreleased', use: 'the direct tools (search_tools → source_map → execute_batch → render_preview → VERIFY_EDIT → EXPORT_VIDEO)', note: 'Removed with autonomous mode (Levea no longer plans edits from a prompt for agents).' },
+  queue_edit: { status: 'removed', in: 'unreleased', use: 'the direct tools (execute_batch; a call still running is followed with check_task_status { task_id: "dc_…" })', note: 'Removed with autonomous mode (Levea no longer plans edits from a prompt for agents).' },
+  get_active_task: { status: 'removed', in: 'unreleased', use: 'check_task_status { task_id: "dc_…" } for a direct call still running', note: 'Removed with autonomous mode (Levea no longer plans edits from a prompt for agents).' },
   get_edit_plan: { status: 'never-mcp', in: null, use: 'execute_action { action: "get_edit_plan" } (read tool)', note: 'A backend read tool, reached through execute_action; never an MCP tool.' },
 };
 
@@ -95,11 +96,8 @@ export const TOOL_VERBS = new Set([
 
 /** Hermes plugin (hermes-plugin/) tool → the levea-mcp-server tool it mirrors. */
 export const HERMES_TOOL_MAP = {
-  levea_video_edit: 'autonomous_edit',
-  levea_queue_edit: 'queue_edit',
   levea_job_status: 'check_job_status',
   levea_task_status: 'check_task_status',
-  levea_active_task: 'get_active_task',
   levea_search_tools: 'search_tools',
   levea_get_action_schema: 'get_action_schema',
   levea_execute_action: 'execute_action',

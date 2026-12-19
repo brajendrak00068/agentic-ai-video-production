@@ -22,7 +22,7 @@ const plugins = { hermes: hermesToolNames(), openclaw: openclawToolNames() };
 test('surface/ is what the built server lists (npm run surface:snapshot)', () => {
   const r = run('scripts/surface-snapshot.mjs', '--check');
   assert.equal(r.status, 0, r.stderr || r.stdout);
-  assert.deepEqual(S.defaultNames, listedTools(false).map((t) => t.name));
+  assert.deepEqual(S.defaultNames, listedTools().map((t) => t.name));
   assert.deepEqual(S.allNames, TOOLS.map((t) => t.name));
   assert.equal(S.version, JSON.parse(read('mcp-server/package.json')).version);
 });
@@ -61,7 +61,9 @@ test('a removed tool is caught unless the line says so; read tools and plugin to
   assert.equal(names('`apply_transition` was removed in 0.7.4; use `execute_action`.').length, 0);
   assert.equal(names('```\nupdate_layer { "layer_id": "a" }\n```').length, 1);
   assert.equal(names('`list_layers`, `query_transcript` (read tools through `execute_action`)').length, 0);
-  assert.equal(names('`levea_execute_batch`, `queue_edit`').length, 0);
+  assert.equal(names('`levea_execute_batch`, `check_task_status`').length, 0);
+  assert.equal(names('Call `queue_edit` for long edits.').length, 1);
+  assert.equal(names('`queue_edit` was removed with autonomous mode.').length, 0);
   assert.equal(names('`levea_update_layer`').length, 1);
   assert.equal(names('`list_everything`').length, 1);
   assert.equal(names('`project_id`, `video_url`, `style_reference_url`').length, 0);
@@ -101,5 +103,5 @@ test('manifests carry the package version and, where they list tools, the defaul
   for (const file of ['gemini-extension.json', 'chatgpt-plugin/plugin.json', 'claude-plugin/.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', '.cursor-plugin/marketplace.json', 'mcp-server/server.json']) {
     assert.doesNotMatch(read(file), /prompt-first|Autonomous natural-language|Autonomous AI Video Editor/i, file);
   }
-  for (const n of openclawToolNames().filter((x) => x !== 'ai-video-editor')) assert.ok(S.allNames.includes(n), `OpenClaw tool ${n} is not an MCP tool`);
+  for (const n of openclawToolNames()) assert.ok(S.allNames.includes(n), `OpenClaw tool ${n} is not an MCP tool`);
 });

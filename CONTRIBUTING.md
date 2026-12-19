@@ -6,7 +6,7 @@ Thanks for helping improve the Levea clients. This repository holds the open-sou
 
 - **Bugs and ideas:** open an issue with the template. For security issues, follow [SECURITY.md](./SECURITY.md) instead.
 - **The MCP tool surface has one source:** `mcp-server/src/server.ts`. Tool tables, tool lists, tool counts and manifest versions in the docs are generated from its snapshot (`mcp-server/surface/`); never type them by hand. After changing a tool, run `npm run surface:snapshot && npm run docs:generate` in `mcp-server/`. The full workflow is in [AGENTS.md](./AGENTS.md).
-- **Edit request fields have one source:** `contract/edit-contract.json`. To add or change a field, edit that file and run `npm run sync-contract`; never hand-edit the generated copies (skills, `mcp-server/src/edit-contract.json`, the Hermes copy, the ChatGPT specs). Run `npm run sync-contract -- --check` before pushing; it fails if they drift (it also runs on `prepublishOnly`).
+- **The ChatGPT GPT Action kit's request fields have one source:** `contract/edit-contract.json`. To add or change a field, edit that file and run `npm run sync-contract`; never hand-edit the generated params in the ChatGPT specs (`chatgpt/openapi.json`, `LEVEA_CHATGPT_ACTION_SPEC.json`). Run `npm run sync-contract -- --check` before pushing; it fails if they drift (it also runs on `prepublishOnly`).
 
 ## Checks
 

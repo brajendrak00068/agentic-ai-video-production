@@ -1,9 +1,10 @@
 """Levea Agentic Video Editor — Hermes plugin.
 
 Python port of the OpenClaw plugin (../index.ts).
-Editing stays a single high-level tool: the Levea backend owns planning,
-execution, verification, and export. The queue and polling tools expose
-durable backend state; none of them mutate scenes directly.
+The calling agent plans the edit; Levea's direct tools (levea_search_tools,
+levea_get_action_schema, levea_execute_action, levea_execute_batch,
+levea_render_preview) run each canonical action exactly as given. The job and
+task status tools follow exports and direct calls that are still running.
 
 Network: every call goes to the Levea API (default https://api.livecore.ai,
 override with LEVEA_API_URL) with the user's LEVEA_API_KEY. No telemetry.
@@ -19,7 +20,6 @@ import random
 import socket
 import tempfile
 import time
-import uuid
 import base64 as _b64
 import urllib.error
 import urllib.parse
@@ -152,8 +152,7 @@ def _contract_failure(message: str, payload: Any, http_status: Optional[int] = N
 def normalize_backend_response(http_status: int, payload: Any, *, label: str,
                                require_message: bool = False,
                                require_verification: bool = False,
-                               fallback_project_id: Optional[str] = None,
-                               accept_active_contract: bool = False) -> dict:
+                               fallback_project_id: Optional[str] = None) -> dict:
     """Validate rather than infer the backend outcome from HTTP 200."""
     fallback = _first_string(fallback_project_id)
     if not isinstance(payload, dict):
@@ -176,14 +175,12 @@ def normalize_backend_response(http_status: int, payload: Any, *, label: str,
                 out["message"] = f"Authentication failed. Check LEVEA_API_KEY or create a new key at {KEY_PORTAL_URL}"
         return out
 
-    # The active-task endpoint signals its outcome with a typed `active` boolean.
-    has_active_contract = accept_active_contract and isinstance(data.get("active"), bool)
-    if not isinstance(data.get("success"), bool) and not has_active_contract:
+    if not isinstance(data.get("success"), bool):
         return _contract_failure(
             f"{label} returned HTTP {http_status} without an explicit success outcome.",
             payload, http_status, project_fields)
 
-    explicit_success = True if has_active_contract else data.get("success") is True
+    explicit_success = data.get("success") is True
     if explicit_success and data.get("partial") is True:
         return _contract_failure(
             f"{label} returned contradictory success and partial outcomes.",
@@ -334,14 +331,6 @@ def _send_with_retry(method: str, path: str, body: Optional[dict], *, deadline: 
         return status, payload, headers
 
 
-def _edit_still_running(project_fields: dict) -> dict:
-    return {**project_fields, "success": False, "code": "STILL_RUNNING", "status": "running",
-            "message": "The edit is still running on Levea (full edits with motion graphics and "
-                       "export can take 10-20 minutes). Call levea_active_task with this project_id "
-                       "to see whether it is still active (it reports the current state; call it again "
-                       "every minute or so). Do not run the edit again."}
-
-
 def _status_timeout(label: str, project_fields: dict) -> dict:
     return {**project_fields, "success": False, "code": "STATUS_TIMEOUT", "status": "running",
             "message": f"{label}: Levea did not answer the status request in time. The task itself is "
@@ -356,7 +345,6 @@ def _transport_failure(error: _TransportError, project_fields: dict) -> dict:
 def _call_backend(method: str, path: str, body: Optional[dict], *, label: str,
                   require_message: bool = False, require_verification: bool = False,
                   fallback_project_id: Optional[str] = None,
-                  accept_active_contract: bool = False,
                   query: Optional[dict] = None, retries: int = 0,
                   deadline: Optional[float] = None,
                   timeout_result: Optional[dict] = None) -> dict:
@@ -373,8 +361,7 @@ def _call_backend(method: str, path: str, body: Optional[dict], *, label: str,
         return _transport_failure(error, project_fields)
     return normalize_backend_response(
         status, payload, label=label, require_message=require_message,
-        require_verification=require_verification, fallback_project_id=fallback_project_id,
-        accept_active_contract=accept_active_contract)
+        require_verification=require_verification, fallback_project_id=fallback_project_id)
 
 
 def _is_transient(result: dict) -> bool:
@@ -386,12 +373,11 @@ def _is_transient(result: dict) -> bool:
 
 
 def _poll(path: str, label: str, *, fallback_project_id: Optional[str] = None,
-          accept_active_contract: bool = False, query: Optional[dict] = None,
+          query: Optional[dict] = None,
           deadline: Optional[float] = None) -> dict:
     """One read-only status GET (retried once on 429 / 5xx / network errors)."""
     result = _call_backend("GET", path, None, label=label,
                            fallback_project_id=fallback_project_id,
-                           accept_active_contract=accept_active_contract,
                            query=query, retries=1, deadline=deadline)
     status = str(result.get("status") or "").lower()
     if result.get("success") is True and status in FAILED_JOB_STATES:
@@ -646,31 +632,10 @@ def _to_tool_result(result: dict) -> str:
 # Tool handlers (accept (args, **kwargs), always return a JSON string)
 # ---------------------------------------------------------------------------
 
-# Edit request fields come from edit_contract.json, a synced copy of the repo's
-# single source of truth (contract/edit-contract.json). Both the tool schemas
-# and the backend bodies loop over its fields, so no field can be dropped.
-_CONTRACT = json.loads((Path(__file__).parent / "edit_contract.json").read_text(encoding="utf-8"))
-
-
-def _contract_fields(surface: str) -> list:
-    return [f for f in _CONTRACT["fields"] if surface in f["surfaces"]]
-
-
-def _edit_schema(surface: str, required: Optional[list] = None) -> dict:
-    fields = _contract_fields(surface)
-    names = {f["name"] for f in fields}
-    return {
-        "type": "object",
-        "properties": {f["name"]: f["schema"] for f in fields},
-        "required": required or [n for n in _CONTRACT["required"] if n in names],
-        "additionalProperties": False,
-    }
-
-
 def _bool(value: Any) -> Optional[bool]:
     """A real boolean or its string spelling; anything else is None (omit).
 
-    bool("false") is True, so never coerce with bool() (mirrors contract/editContract.ts).
+    bool("false") is True, so never coerce with bool().
     """
     if isinstance(value, bool):
         return value
@@ -681,81 +646,6 @@ def _bool(value: Any) -> Optional[bool]:
         if lowered in ("false", "0", "no"):
             return False
     return None
-
-
-def _normalize(field: dict, value: Any) -> Any:
-    if value is None:
-        return None
-    kind = field["schema"].get("type")
-    if kind == "string":
-        return None if isinstance(value, str) and not value.strip() else str(value)
-    if kind == "boolean":
-        return _bool(value)
-    if kind == "array":
-        return value if isinstance(value, list) and value else None
-    return value
-
-
-def _build_edit_body(args: dict, surface: str) -> dict:
-    params: dict = {}
-    body: dict = {"tool": "autonomous_edit", "params": params}
-    for field in _contract_fields(surface):
-        value = _normalize(field, args.get(field["name"]))
-        if value is None:
-            continue
-        if field["placement"] == "param":
-            params[field["name"]] = value
-        elif field["placement"] == "project":
-            body["projectId"] = value
-            body["project_id"] = value
-        else:
-            body[field["name"]] = value
-    return body
-
-
-def handle_video_edit(args: dict, **kwargs) -> str:
-    try:
-        args = args or {}
-        prompt = _first_string(args.get("prompt"))
-        if not prompt:
-            return json.dumps({"success": False, "status": "error", "code": "MISSING_PROMPT",
-                               "message": "Missing required parameter: prompt."})
-        # A first call without project_id gets one here, before the request, so an
-        # edit that outlives the wait can be found (levea_active_task) and a retry
-        # continues the same project instead of starting a second one.
-        project_id = _first_string(args.get("project_id")) or f"hermes_{uuid.uuid4()}"
-        body = _build_edit_body({**args, "prompt": prompt, "project_id": project_id}, "all")
-        # A mutating POST: never retried automatically (retries=0).
-        return _to_tool_result(_call_backend(
-            "POST", "/execute", body, label="autonomous_edit", require_message=True,
-            require_verification=True, fallback_project_id=project_id,
-            timeout_result=_edit_still_running({"projectId": project_id, "project_id": project_id})))
-    except Exception as error:
-        return json.dumps({"success": False, "status": "error", "code": "PLUGIN_ERROR", "message": str(error)})
-
-
-def handle_queue_edit(args: dict, **kwargs) -> str:
-    try:
-        args = args or {}
-        prompt = _first_string(args.get("prompt"))
-        project_id = _first_string(args.get("project_id"))
-        if not prompt:
-            return json.dumps({"success": False, "status": "error", "code": "MISSING_PROMPT",
-                               "message": "Missing required parameter: prompt."})
-        if not project_id:
-            return json.dumps({"success": False, "status": "error", "code": "MISSING_PROJECT_ID",
-                               "message": "levea_queue_edit requires a stable project_id so the queued "
-                                          "edit cannot attach to a shared default project."})
-        body = _build_edit_body({**args, "prompt": prompt, "project_id": project_id}, "queue")
-        project_fields = {"projectId": project_id, "project_id": project_id}
-        return _to_tool_result(_call_backend(
-            "POST", "/queue-edit", body, label="queue_edit", require_message=True,
-            fallback_project_id=project_id,
-            timeout_result={**project_fields, "success": False, "code": "QUEUE_TIMEOUT", "status": "error",
-                            "message": "Levea did not confirm the queued edit in time; it may have been queued. "
-                                       "Call levea_active_task with this project_id before queueing it again."}))
-    except Exception as error:
-        return json.dumps({"success": False, "status": "error", "code": "PLUGIN_ERROR", "message": str(error)})
 
 
 def handle_job_status(args: dict, **kwargs) -> str:
@@ -781,29 +671,13 @@ def handle_task_status(args: dict, **kwargs) -> str:
         if not task_id:
             return json.dumps({"success": False, "status": "error", "code": "MISSING_TASK_ID",
                                "message": "Missing required parameter: task_id."})
-        # wait=true long-polls server-side (~25 s) for a direct call ("dc_…") still running;
-        # a backend that does not long-poll a queued task answers at once.
+        # wait=true long-polls server-side (~25 s) for a direct call ("dc_…") still running.
         label = f"task {task_id}"
         result = _poll("/task-status/" + urllib.parse.quote(task_id, safe=""), label, query={"wait": "true"})
         if result.get("success") is True and str(result.get("status") or "").lower() == "running":
             result = {**result, "message": f"{label} is still running on Levea (nothing lost, never run twice). "
                                            f"Call levea_task_status with task_id {task_id} again to keep waiting."}
         return _to_tool_result(result)
-    except Exception as error:
-        return json.dumps({"success": False, "status": "error", "code": "PLUGIN_ERROR", "message": str(error)})
-
-
-def handle_active_task(args: dict, **kwargs) -> str:
-    try:
-        project_id = _first_string((args or {}).get("project_id"))
-        if not project_id:
-            return json.dumps({"success": False, "status": "error", "code": "MISSING_PROJECT_ID",
-                               "message": "Missing required parameter: project_id."})
-        # One read (the active-task endpoint does not long-poll); retried once on 429 / 5xx.
-        return _to_tool_result(_poll(
-            f"/projects/{urllib.parse.quote(project_id, safe='')}/active-task",
-            f"active task for {project_id}", fallback_project_id=project_id,
-            accept_active_contract=True))
     except Exception as error:
         return json.dumps({"success": False, "status": "error", "code": "PLUGIN_ERROR", "message": str(error)})
 
@@ -844,7 +718,7 @@ def _handle_universal_tool(tool_name: str, args: dict) -> str:
                     **project_fields, "success": False, "code": "STILL_RUNNING", "status": "running",
                     "message": f"{tool_name} did not answer within {int(REQUEST_TIMEOUT_SEC)} s and may still be "
                                "running on Levea. Resend the identical call to keep waiting (an identical resend "
-                               "is never run twice), or check levea_active_task with this project_id."})
+                               "is never run twice). Do not change its params meanwhile."})
             return _to_tool_result(_transport_failure(error, project_fields))
 
         # A long direct call (FACE_RETOUCH, generation, EXPORT_VIDEO, …) answers HTTP 202
@@ -947,23 +821,6 @@ _PROJECT_ID = {
     "description": "Stable project identifier. Reuse the projectId returned by the first call for every continuation.",
 }
 
-VIDEO_EDIT_SCHEMA = {
-    "name": "levea_video_edit",
-    "description": (
-        "Run a natural-language video edit with the Levea autonomous editor (trim, 9:16 reframe, captions, "
-        "B-roll, multicam podcast sync, audio cleanup, color grade, motion graphics, MP4 export). Can take "
-        "several minutes. success is true only after the backend's authoritative verification; partial, "
-        "pending, and failed outcomes are explicit in status. Reuse the returned projectId for follow-up edits."
-    ),
-    "parameters": _edit_schema("all"),
-}
-
-QUEUE_EDIT_SCHEMA = {
-    "name": "levea_queue_edit",
-    "description": "Queue a long-running Levea edit against a required stable project_id; poll the returned taskId with levea_task_status.",
-    "parameters": _edit_schema("queue", required=["prompt", "project_id"]),
-}
-
 JOB_STATUS_SCHEMA = {
     "name": "levea_job_status",
     "description": ("Read a Levea export/async render job. wait=true polls until a terminal state, up to "
@@ -982,28 +839,15 @@ JOB_STATUS_SCHEMA = {
 
 TASK_STATUS_SCHEMA = {
     "name": "levea_task_status",
-    "description": ("Read a queued Levea edit task by the taskId returned from levea_queue_edit, or a direct call that "
-                    "answered status \"running\" (taskId \"dc_…\" from levea_execute_action / levea_execute_batch / "
+    "description": ("Read a Levea direct call that answered status \"running\" (taskId \"dc_…\" from levea_execute_action / levea_execute_batch / "
                     "levea_render_preview): waits up to ~25 s for it, and once completed / failed its result is that "
                     "call's full response. Direct calls already wait for their own result, so this is rarely needed. "
                     "Separate from job_id (exports: levea_job_status)."),
     "parameters": {
         "type": "object",
         "properties": {"task_id": {"type": "string", "minLength": 1,
-                                   "description": "Task id from levea_queue_edit, or a \"dc_…\" id from a direct call still running."}},
+                                   "description": "The \"dc_…\" id of a direct call still running."}},
         "required": ["task_id"],
-        "additionalProperties": False,
-    },
-}
-
-ACTIVE_TASK_SCHEMA = {
-    "name": "levea_active_task",
-    "description": ("Return the currently running Levea edit task for a stable project_id (one read; it does not wait). "
-                    "Call again every minute or so to follow a long edit; once no task is active the edit has finished."),
-    "parameters": {
-        "type": "object",
-        "properties": {"project_id": _PROJECT_ID},
-        "required": ["project_id"],
         "additionalProperties": False,
     },
 }
@@ -1054,7 +898,7 @@ GET_ACTION_SCHEMA_SCHEMA = {
 
 EXECUTE_ACTION_SCHEMA = {
     "name": "levea_execute_action",
-    "description": "Execute any single canonical editor action or read tool directly on a project scene without autonomous_edit.",
+    "description": "Execute any single canonical editor action or read tool directly on a project scene.",
     "parameters": {
         "type": "object",
         "properties": {
@@ -1185,11 +1029,8 @@ ASSET_UPLOAD_URL_SCHEMA = {
 }
 
 _TOOLS = (
-    (VIDEO_EDIT_SCHEMA, handle_video_edit, "🎬"),
-    (QUEUE_EDIT_SCHEMA, handle_queue_edit, "📥"),
     (JOB_STATUS_SCHEMA, handle_job_status, "📦"),
     (TASK_STATUS_SCHEMA, handle_task_status, "⏳"),
-    (ACTIVE_TASK_SCHEMA, handle_active_task, "🔗"),
     (SEARCH_TOOLS_SCHEMA, handle_search_tools, "🔍"),
     (GET_ACTION_SCHEMA_SCHEMA, handle_get_action_schema, "📋"),
     (EXECUTE_ACTION_SCHEMA, handle_execute_action, "⚡"),

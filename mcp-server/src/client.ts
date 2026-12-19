@@ -16,30 +16,6 @@ import { isIP } from 'net';
  * starts well inside MCP clients' connect timeouts.
  */
 
-/** Backend edit request body, built from the edit contract (editContract.buildEditBody). */
-export type EditRequestBody = Record<string, unknown>;
-
-/**
- * An edit's result: the backend's own reply (every field it sent), with
- * success / message / videoUrl normalised and the project id always present.
- */
-export interface ExecuteResult {
-  success: boolean;
-  message?: string;
-  data?: unknown;
-  videoUrl?: string;
-  jobId?: number | string;
-  status?: string;
-  type?: string;
-  projectId?: string;
-  project_id?: string;
-  workingMemory?: Record<string, unknown>;
-  reply?: string;
-  /** Only on a "still running" result (kept small: { type, status, projectId, project_id }). */
-  raw?: Record<string, unknown>;
-  [key: string]: unknown;
-}
-
 export interface JobStatus {
   success: boolean;
   jobId: string;
@@ -73,21 +49,12 @@ function jobReportFields(d: Record<string, unknown>): Partial<JobStatus> {
   return out as Partial<JobStatus>;
 }
 
-export interface SSEEvent {
-  event?: string;
-  data: Record<string, unknown> | string;
-}
-
 function envMs(name: string, fallback: number): number {
   const n = Number(process.env[name]);
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 /** How long a plain request waits (LEVEA_REQUEST_TIMEOUT_MS; default 5 min). */
 const DEFAULT_TIMEOUT_MS = envMs('LEVEA_REQUEST_TIMEOUT_MS', 300_000);
-/** The SSE variant reports progress while it waits, so it can wait longer than a plain request. */
-const STREAM_TIMEOUT_MS = envMs('LEVEA_STREAM_TIMEOUT_MS', 1_800_000);
-/** How often a long wait without its own events reports progress. */
-const PROGRESS_INTERVAL_MS = 15_000;
 const DEFAULT_LEVEA_API_URL = 'https://api.livecore.ai';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const MCP_CLIENT_VERSION: string = (require('../package.json') as { version: string }).version;
@@ -400,12 +367,6 @@ async function callJson(
   return res.data;
 }
 
-function withProjectId(body: EditRequestBody): EditRequestBody {
-  if (body.projectId) return body;
-  const projectId = `mcp_${randomUUID()}`;
-  return { ...body, projectId, project_id: projectId };
-}
-
 /**
  * The exported video's URL. The backend sets videoUrl only when the export
  * finished before the response was assembled; otherwise the same URL arrives
@@ -417,48 +378,6 @@ function exportedVideoUrl(d: Record<string, unknown>): string | undefined {
     if (typeof v === 'string' && v.startsWith('http')) return v;
   }
   return undefined;
-}
-
-/** The backend's reply as-is (no duplicate copy), with the normalised fields set. */
-function flattenResult(d: Record<string, unknown>, projectId?: unknown): ExecuteResult {
-  const out: ExecuteResult = { ...d, success: d.success !== false };
-  const message = (d.message as string | undefined) ?? (d.reply as string | undefined);
-  if (message !== undefined) out.message = message;
-  const videoUrl = exportedVideoUrl(d);
-  if (videoUrl) out.videoUrl = videoUrl;
-  if (typeof projectId === 'string' && projectId && !d.projectId && !d.project_id) out.projectId = projectId;
-  return out;
-}
-
-/**
- * The client stopped waiting, but the edit keeps running on Levea: a full edit
- * with motion graphics and an export can take 10-20 minutes, longer than an MCP
- * request should block. Not an error: the caller polls the project's active task.
- */
-function stillRunning(body: EditRequestBody, waitedMs: number): ExecuteResult {
-  const projectId = String(body.projectId || body.project_id || '');
-  const minutes = Math.round(waitedMs / 60_000);
-  return {
-    success: false,
-    status: 'running',
-    type: 'still_running',
-    projectId,
-    project_id: projectId,
-    message:
-      `The edit is still running on Levea after ${minutes} min (full edits with motion graphics and export can take 10-20 minutes). ` +
-      `Call get_active_task with project_id "${projectId}" to follow it; once no task is active, get_project returns the finished edit.`,
-    raw: { type: 'still_running', status: 'running', projectId, project_id: projectId },
-  };
-}
-
-function cancelled(projectId: unknown): ExecuteResult {
-  return {
-    success: false,
-    status: 'cancelled',
-    type: 'cancelled',
-    message: 'Cancelled by the client; the edit may still be running on Levea.',
-    ...(typeof projectId === 'string' && projectId ? { projectId, project_id: projectId } : {}),
-  };
 }
 
 /**
@@ -481,51 +400,9 @@ function callSignal(limitMs: number, hostSignal?: AbortSignal) {
   };
 }
 
-/** The first progress line of an edit: names the project so a client that stops waiting can follow it. */
-function editStartedMessage(projectId: unknown): string {
-  return `Edit started on project_id "${String(projectId)}". It can take 10-20 minutes; if your client stops waiting, call get_active_task { project_id: "${String(projectId)}" } (never re-send the edit).`;
-}
-
-/** Progress every PROGRESS_INTERVAL_MS while a single long request is open. */
-function progressTicker(onProgress: ProgressFn | undefined, line: (elapsedSec: number) => string): () => void {
-  if (!onProgress) return () => undefined;
-  const t0 = Date.now();
-  const timer = setInterval(() => {
-    try { onProgress(line(Math.round((Date.now() - t0) / 1000))); } catch { /* ignore */ }
-  }, PROGRESS_INTERVAL_MS);
-  timer.unref?.();
-  return () => clearInterval(timer);
-}
-
 function emit(onProgress: ProgressFn | undefined, message: string): void {
   if (!onProgress) return;
   try { onProgress(message); } catch { /* ignore consumer errors */ }
-}
-
-/** Execute autonomous_edit (or any allowed tool) — single JSON response. */
-export async function execute(edit: EditRequestBody, hostSignal?: AbortSignal, onProgress?: ProgressFn): Promise<ExecuteResult> {
-  apiKey(); // a missing key fails before anything starts (no "edit started" progress)
-  const body = withProjectId(edit);
-  // A wall-clock limit: the backend keeps a long edit's response alive with
-  // keep-alive bytes, so the socket idle timeout never fires.
-  const call_ = callSignal(DEFAULT_TIMEOUT_MS, hostSignal);
-  emit(onProgress, editStartedMessage(body.projectId));
-  const stopTicker = progressTicker(onProgress, (s) => `Still editing project_id "${String(body.projectId)}" (${s} s elapsed).`);
-  try {
-    const res = await call(`execute(${String(body.tool || 'autonomous_edit')})`, 'POST', '/execute', { body, signal: call_.signal });
-    const d = res.data;
-    if (res.status >= 400) {
-      return { ...d, success: false, status: 'error', httpStatus: res.status, message: upstreamMessage(d, res.status), projectId: String(body.projectId) };
-    }
-    return flattenResult(d, body.projectId);
-  } catch (err) {
-    if (call_.timedOut()) return stillRunning(body, DEFAULT_TIMEOUT_MS);
-    if (hostSignal?.aborted) return cancelled(body.projectId);
-    throw err;
-  } finally {
-    stopTicker();
-    call_.dispose();
-  }
 }
 
 /** Longest server-requested wait the client sits through before retrying a rate-limited call once. */
@@ -706,7 +583,7 @@ const READ_ONLY_DIRECT_TOOLS: ReadonlySet<string> = new Set(['search_tools', 'ge
 /**
  * Run a universal canonical tool (search_tools, get_action_schema, execute_action,
  * execute_batch, render_preview, or any canonical action / read tool) via
- * /v1/execute without invoking the autonomous_edit planner.
+ * /v1/execute.
  *
  * The backend echoes the whole edited scene; unless `params.include_scene === true`
  * it is dropped here (the caller gets `liveLayers` + `layerCount` and can read
@@ -792,163 +669,6 @@ export async function executeDeterministicTool(
   } finally {
     call_.dispose();
   }
-}
-
-/** The run's terminal SSE event types: its outcome, or an error. */
-const TERMINAL_STREAM_EVENTS: ReadonlySet<string> = new Set([
-  'success', 'partial_success', 'awaiting_approval', 'awaiting_input', 'complete', 'error',
-]);
-
-/** How long to wait for the closing payload after a terminal event before returning it. */
-const AFTER_TERMINAL_GRACE_MS = 60_000;
-
-/**
- * Execute with SSE streaming. onEvent is called for every event the backend
- * emits (status, thinking, tool_call, tool_result, background_job_completed,
- * heartbeat, the terminal outcome). Returns the final result: the backend's
- * closing JSON payload when it sends one after the stream, else the terminal
- * event; an `error` event ends the call at once.
- */
-export async function executeStreaming(
-  edit: EditRequestBody,
-  onEvent: (ev: SSEEvent) => void,
-  hostSignal?: AbortSignal,
-  onProgress?: ProgressFn,
-): Promise<ExecuteResult> {
-  const editBody = withProjectId(edit);
-  const body = JSON.stringify(editBody);
-  const url = new URL(v1('/execute'));
-  const isHttps = url.protocol === 'https:';
-  const transport = isHttps ? https : http;
-  // Everything that can throw (a missing key) runs before any timer or socket exists.
-  const headers = {
-    Authorization: `Bearer ${apiKey()}`,
-    'Content-Type': 'application/json',
-    Accept: 'text/event-stream',
-    'X-Levea-Client': clientHeader(),
-    'Content-Length': Buffer.byteLength(body),
-  };
-  emit(onProgress, editStartedMessage(editBody.projectId));
-  return new Promise<ExecuteResult>((resolve, reject) => {
-    let settled = false;
-    let final: ExecuteResult | null = null;
-    let grace: ReturnType<typeof setTimeout> | null = null;
-    let req: http.ClientRequest | undefined;
-    // A wall-clock limit: the backend's 15 s heartbeats keep the stream busy,
-    // so an idle timeout never fires during a long edit. Stopping the wait does
-    // not stop the edit: it keeps running on Levea.
-    const wall = setTimeout(() => finish(final ?? stillRunning(editBody, STREAM_TIMEOUT_MS)), STREAM_TIMEOUT_MS);
-    const onHostAbort = () => finish(cancelled(editBody.projectId));
-    function finish(result: ExecuteResult | Error): void {
-      if (settled) return;
-      settled = true;
-      clearTimeout(wall);
-      if (grace) clearTimeout(grace);
-      hostSignal?.removeEventListener('abort', onHostAbort);
-      req?.destroy();
-      if (result instanceof Error) reject(result);
-      else resolve(result);
-    }
-    try {
-      req = transport.request(
-        {
-          method: 'POST',
-          hostname: url.hostname,
-          port: url.port || (isHttps ? 443 : 80),
-          path: url.pathname + url.search,
-          headers,
-        },
-        (res) => {
-          // 401: the key was refused. A 403 (no subscription, not the caller's
-          // project) is read below with the server's own reason.
-          if (res.statusCode === 401) {
-            res.resume();
-            finish(authRejected('autonomous_edit_streaming', res.statusCode));
-            return;
-          }
-          if (res.statusCode && res.statusCode >= 400) {
-            const chunks: Buffer[] = [];
-            res.on('data', (c: Buffer) => chunks.push(c));
-            res.on('end', () => {
-              const d = parseBody(Buffer.concat(chunks).toString('utf8'));
-              finish({ ...d, success: false, status: 'error', httpStatus: res.statusCode, message: upstreamMessage(d, res.statusCode || 0), projectId: String(editBody.projectId) });
-            });
-            res.on('error', (e) => finish(e));
-            return;
-          }
-          let buffer = '';
-          res.setEncoding('utf8');
-          res.on('data', (chunk: string) => {
-            // SSE messages are delimited by blank lines; accept CRLF line endings too.
-            buffer = (buffer + chunk).split('\r\n').join('\n');
-            let idx: number;
-            while ((idx = buffer.indexOf('\n\n')) !== -1) {
-              const raw = buffer.slice(0, idx);
-              buffer = buffer.slice(idx + 2);
-              const parsed = parseSSEMessage(raw);
-              if (!parsed) continue;
-              try { onEvent(parsed); } catch (_e) { /* ignore consumer errors */ }
-              const data = typeof parsed.data === 'object' ? parsed.data : { reply: parsed.data };
-              const ev = String(parsed.event || (data as Record<string, unknown>).type || '');
-              if (!TERMINAL_STREAM_EVENTS.has(ev)) continue;
-              if (ev === 'error') {
-                // Error events carry no success:false; they are failures.
-                const d = data as Record<string, unknown>;
-                const msg = (typeof d.message === 'string' && d.message) || (typeof d.error === 'string' && d.error) || 'The edit failed.';
-                finish({ ...flattenResult(d, editBody.projectId), success: false, status: 'error', message: msg });
-                return;
-              }
-              final = flattenResult(data as Record<string, unknown>, editBody.projectId);
-              // The backend may still send its closing payload; do not wait forever.
-              if (!grace) grace = setTimeout(() => finish(final as ExecuteResult), AFTER_TERMINAL_GRACE_MS);
-            }
-          });
-          res.on('end', () => {
-            // The closing payload is a bare JSON object after the last event.
-            const rest = buffer.trim();
-            if (rest.startsWith('{')) {
-              try {
-                finish(flattenResult(JSON.parse(rest) as Record<string, unknown>, editBody.projectId));
-                return;
-              } catch (_e) { /* not JSON: fall through */ }
-            }
-            finish(final ?? { success: false, message: 'Stream ended without a terminal event', status: 'incomplete', projectId: String(editBody.projectId) });
-          });
-          res.on('error', (e) => finish(e));
-        }
-      );
-      req.on('error', (e) => finish(e));
-      if (hostSignal) {
-        if (hostSignal.aborted) { onHostAbort(); return; }
-        hostSignal.addEventListener('abort', onHostAbort, { once: true });
-      }
-      req.write(body);
-      req.end();
-    } catch (err) {
-      finish(err instanceof Error ? err : new Error(String(err)));
-    }
-  });
-}
-
-function parseSSEMessage(raw: string): SSEEvent | null {
-  let event: string | undefined;
-  const dataLines: string[] = [];
-  for (const line of raw.split('\n')) {
-    if (!line || line.startsWith(':')) continue;
-    const colonIdx = line.indexOf(':');
-    if (colonIdx === -1) continue;
-    const field = line.slice(0, colonIdx);
-    const value = line.slice(colonIdx + 1).trimStart();
-    if (field === 'event') event = value;
-    else if (field === 'data') dataLines.push(value);
-  }
-  if (dataLines.length === 0 && !event) return null;
-  const joined = dataLines.join('\n');
-  let data: Record<string, unknown> | string = joined;
-  if (joined.startsWith('{') || joined.startsWith('[')) {
-    try { data = JSON.parse(joined); } catch (_e) { /* keep raw string */ }
-  }
-  return { event, data };
 }
 
 /** Poll one async job. */
@@ -1056,11 +776,8 @@ export const deleteCaptionTemplate = (templateId: string): Promise<unknown> =>
   callJson(`deleteCaptionTemplate(${templateId})`, 'DELETE', `/caption-templates/${encodeURIComponent(templateId)}`);
 
 // ───────────────────────────────────────────────────────────────────────────
-// Queue / task status
+// Task status (direct calls)
 // ───────────────────────────────────────────────────────────────────────────
-
-export const queueEdit = (edit: EditRequestBody): Promise<unknown> =>
-  callJson('queueEdit', 'POST', '/queue-edit', { body: withProjectId(edit) });
 
 /** detail: "full" returns a finished direct call's full reply (every receipt); the backend's default is its compact reply. */
 export const getTaskStatus = (taskId: string, wait = false, signal?: AbortSignal, detail?: string): Promise<unknown> => {
@@ -1073,9 +790,6 @@ export const getTaskStatus = (taskId: string, wait = false, signal?: AbortSignal
     retry: true,
   });
 };
-
-export const getActiveTask = (projectId: string): Promise<unknown> =>
-  callJson(`getActiveTask(${projectId})`, 'GET', `/projects/${encodeURIComponent(projectId)}/active-task`, { retry: true });
 
 // ───────────────────────────────────────────────────────────────────────────
 // Brand kits  (/openclaw/v1/brands/*)

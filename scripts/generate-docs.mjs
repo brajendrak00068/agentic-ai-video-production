@@ -24,13 +24,12 @@ import {
 
 const CHECK = process.argv.includes('--check');
 const S = loadSurface();
-const FLAG = S.index.autonomousFlag;
 const outputs = new Map(); // relative path -> expected content
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
 const code = (n) => `\`${n}\``;
 const list = (names, sep = ', ') => names.map(code).join(sep);
-const tool = (name, mode = 'autonomous') => S.modes[mode].find((t) => t.name === name);
+const tool = (name) => S.modes.default.find((t) => t.name === name);
 
 // ── Groups must cover the snapshot exactly ──────────────────────────────────
 {
@@ -47,16 +46,7 @@ const tool = (name, mode = 'autonomous') => S.modes[mode].find((t) => t.name ===
   }
 }
 
-const isOptIn = (n) => S.optInNames.includes(n);
 const groupTools = (g) => S.allNames.filter((n) => g.tools.includes(n)); // tools/list order
-const directGroups = TOOL_GROUPS.filter((g) => groupTools(g).some((n) => !isOptIn(n)));
-const optInGroupNote = (g) => {
-  const extra = groupTools(g).filter(isOptIn);
-  return extra.length ? ` (+ ${list(extra)} with autonomous mode)` : '';
-};
-// Opt-in tools in TOOL_GROUPS order (autonomous_edit first) for prose; tables keep tools/list order.
-const optInOrdered = TOOL_GROUPS.flatMap((g) => g.tools).filter(isOptIn);
-const optInList = list(optInOrdered);
 const firstSentence = (s) => {
   const flat = (s || '').replace(/\s+/g, ' ').trim();
   // End at the first . ! ? followed by a space or the end, but not after e.g. / i.e. / etc. / vs.
@@ -74,9 +64,6 @@ const generatedNote = (what = 'this block') => `<sub>Generated from the tool sna
 const VARS = {
   version: S.version,
   defaultCount: String(S.defaultNames.length),
-  allCount: String(S.allNames.length),
-  optInList,
-  flag: FLAG,
   hostedUrl: HOSTED_URL,
 };
 function fill(template, file) {
@@ -90,19 +77,18 @@ const agentGuide = () => fill(read('scripts/templates/agent-guide.md'), 'scripts
 // ── Block renderers ─────────────────────────────────────────────────────────
 const BLOCKS = {
   // One line: version and counts.
-  'surface-summary': () => `\`levea-mcp-server\` ${S.version} lists **${S.defaultNames.length} tools** by default — on the hosted endpoint and with \`npx -y levea-mcp-server\`. Autonomous mode (${optInList}) is opt-in on the local package only (\`${FLAG}=1\`, ${S.allNames.length} tools); the hosted endpoint does not offer it.`,
+  'surface-summary': () => `\`levea-mcp-server\` ${S.version} lists **${S.defaultNames.length} tools** — the same on the hosted endpoint and with \`npx -y levea-mcp-server\`. Your agent plans the edit and the direct tools run it: \`search_tools\` → \`source_map\` → \`execute_batch\` → \`render_preview\` → \`VERIFY_EDIT\` → \`EXPORT_VIDEO\`.`,
 
-  // Inline: the two counts (for table cells and sentences).
-  'tool-counts': () => `${S.defaultNames.length} tools by default, ${S.allNames.length} with autonomous mode`,
+  // Inline: the tool count (for table cells and sentences).
+  'tool-counts': () => `${S.defaultNames.length} tools`,
 
   // Grouped table of every tool.
   'tool-groups': () => [
     '| Group | Tools |',
     '| --- | --- |',
-    ...directGroups.map((g) => `| **${g.label}** | ${list(groupTools(g).filter((n) => !isOptIn(n)))}${optInGroupNote(g)} |`),
-    `| **Autonomous mode** (opt-in: \`${FLAG}=1\` on the local package; not on the hosted endpoint) | ${optInList} |`,
+    ...TOOL_GROUPS.map((g) => `| **${g.label}** | ${list(groupTools(g))} |`),
     '',
-    `${S.defaultNames.length} tools by default, ${S.allNames.length} with autonomous mode. Read tools such as \`timeline_view\`, \`list_layers\`, \`query_transcript\` and \`measure_audio\` also run inside \`execute_batch\` / \`execute_action\`; \`search_tools\` lists them.`,
+    `${S.defaultNames.length} tools. Read tools such as \`timeline_view\`, \`list_layers\`, \`query_transcript\` and \`measure_audio\` also run inside \`execute_batch\` / \`execute_action\`; \`search_tools\` lists them.`,
     '',
     generatedNote('the table'),
   ].join('\n'),
@@ -112,10 +98,10 @@ const BLOCKS = {
     '| Tool | What it does | Hints |',
     '| --- | --- | --- |',
     ...S.allNames.map((n) => {
-      const t = tool(n, isOptIn(n) ? 'autonomous' : 'default');
+      const t = tool(n);
       const a = t.annotations || {};
       const hints = [a.readOnlyHint ? 'read-only' : null, a.destructiveHint ? 'destructive' : null, a.idempotentHint ? 'idempotent' : null, a.openWorldHint ? 'open-world' : null].filter(Boolean).join(', ') || '—';
-      return `| ${code(n)}${isOptIn(n) ? ' *(autonomous mode)*' : ''} | **${t.title ?? n}.** ${firstSentence(t.description)} | ${hints} |`;
+      return `| ${code(n)} | **${t.title ?? n}.** ${firstSentence(t.description)} | ${hints} |`;
     }),
     '',
     `Full input schemas: \`tools/list\` over MCP, or [\`mcp-server/surface/default/\`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface/default) (one JSON file per tool).`,
@@ -129,7 +115,7 @@ const BLOCKS = {
   // Short tool section for SKILL.md files.
   'skill-surface': () => [
     `**On the Levea MCP server** (\`${HOSTED_URL}\`, or \`npx -y levea-mcp-server\`): your agent plans the edit and the direct tools run it — \`search_tools\` → \`source_map\` → \`execute_batch\` → \`render_preview\` (look; fix with another \`execute_batch\`) → \`VERIFY_EDIT\` → \`EXPORT_VIDEO\`, with \`get_action_schema\` for exact params and \`search_skills\` / \`load_skill\` for craft playbooks.`,
-    `\`levea-mcp-server\` ${S.version} lists ${S.defaultNames.length} tools by default; autonomous mode (${optInList}) is opt-in on the local package only (\`${FLAG}=1\`) and is not offered on the hosted endpoint.`,
+    `\`levea-mcp-server\` ${S.version} lists ${S.defaultNames.length} tools, the same on the hosted endpoint and with npx; Levea does not plan edits from a prompt for agents (the old autonomous tools were removed).`,
   ].join('\n'),
 
   // Hermes plugin: its tools and the MCP tool each mirrors.
@@ -144,15 +130,15 @@ const BLOCKS = {
         const m = HERMES_TOOL_MAP[n];
         const t = tool(m);
         if (!t) throw new Error(`HERMES_TOOL_MAP maps ${n} to ${m}, which is not in the snapshot`);
-        return `| ${code(n)} | ${code(m)}${isOptIn(m) ? ' (autonomous mode on MCP)' : ''} | ${t.title ?? ''}: ${firstSentence(t.description)} |`;
+        return `| ${code(n)} | ${code(m)} | ${t.title ?? ''}: ${firstSentence(t.description)} |`;
       }),
       '',
-      `This plugin calls the Levea REST API with your key, so both modes are on. On the MCP server (\`levea-mcp-server\` ${S.version}) the tools marked *autonomous mode* are opt-in and are not offered on the hosted endpoint.`,
+      `This plugin calls the Levea REST API with your key and offers the same direct tools as the MCP server (\`levea-mcp-server\` ${S.version}): your agent plans the edit, the tools run it.`,
     ].join('\n');
   },
 
   // Hermes plugin.yaml description (YAML block).
-  'hermes-description': () => `description: "AI video editor and agentic video editing agent via Levea for creators, podcasters and marketing teams: turn long videos, podcasts and interviews into Shorts, Reels and TikToks (trim, 9:16 active-speaker reframe, animated captions, B-roll, multicam, audio cleanup, voiceover, music, color grading, motion graphics, MP4 export). Two ways to drive it: direct canonical actions with rendered-frame previews (the same direct tools as levea-mcp-server ${S.version}), or one natural-language brief that Levea plans, verifies on the rendered frames and exports. Includes durable queue and status polling tools."`,
+  'hermes-description': () => `description: "AI video editor and agentic video editing agent via Levea for creators, podcasters and marketing teams: turn long videos, podcasts and interviews into Shorts, Reels and TikToks (trim, 9:16 active-speaker reframe, animated captions, B-roll, multicam, audio cleanup, voiceover, music, color grading, motion graphics, MP4 export). Your agent plans the edit and drives Levea's direct canonical actions with rendered-frame previews (the same direct tools as levea-mcp-server ${S.version}), then exports. Includes job and task status polling tools."`,
 };
 
 // ── Which file carries which blocks (a missing marker fails the check) ──────
@@ -230,8 +216,8 @@ This file is generated from the tool snapshot of \`levea-mcp-server\` ${S.versio
 ${BLOCKS['surface-summary']()}
 
 ${S.allNames.map((n) => {
-  const t = tool(n, isOptIn(n) ? 'autonomous' : 'default');
-  return `- \`${n}\`${isOptIn(n) ? ' (autonomous mode, opt-in)' : ''}: ${firstSentence(t.description).replace(/\\\|/g, '|')}`;
+  const t = tool(n);
+  return `- \`${n}\`: ${firstSentence(t.description).replace(/\\\|/g, '|')}`;
 }).join('\n')}
 
 ## Agent guide

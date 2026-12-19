@@ -12,7 +12,7 @@ alpha `.mov` export), plus shader-effect, job status, brand kit, project, asset,
 skill and caption-template tools.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.12 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
+`levea-mcp-server` 0.8.12 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -29,18 +29,16 @@ skill and caption-template tools.
 | **Projects** | `list_projects`, `get_project`, `create_project`, `delete_project` |
 | **Assets** | `asset_upload_url`, `list_assets`, `delete_asset`, `transcribe_asset` |
 | **Diagnostics** | `editor_health` |
-| **Autonomous mode** (opt-in: `LEVEA_ENABLE_AUTONOMOUS=1` on the local package; not on the hosted endpoint) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
 
-37 tools by default, 41 with autonomous mode. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
+37 tools. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
 <sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.12); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
-Autonomous mode: with `LEVEA_ENABLE_AUTONOMOUS=1` in the local server's
-environment (Claude Desktop `.mcpb`: the "Enable autonomous mode" setting) the
-autonomous tools are listed after the direct ones. Without the flag, calling
-one of them returns an error naming the flag. The hosted endpoint never lists
-them.
+The agent plans the edit and the direct tools run it. Levea's former
+autonomous tools were removed; a client that still calls one gets an error
+naming the direct-tool loop (search_tools → source_map → execute_batch →
+render_preview → VERIFY_EDIT → EXPORT_VIDEO).
 
 ## Default: hosted endpoint (OAuth, nothing to install)
 Connect to the hosted Streamable HTTP endpoint. The client signs the user in to
@@ -73,7 +71,6 @@ dependencies; Node 18+) and needs an API key:
 |---|---|---|
 | `LEVEA_API_KEY` | yes (for edits) | Create one at https://livecore.ai/?openclaw=1&utm_source=cline&utm_medium=listing&utm_campaign=mcp |
 | `LEVEA_API_URL` | no | Defaults to `https://api.livecore.ai` (host only — no path) |
-| `LEVEA_ENABLE_AUTONOMOUS` | no | `1` (or `true`) lists the autonomous-mode tools; off by default |
 
 > Legacy `ADSCENE_API_URL` / `ADSCENE_API_KEY` are still accepted as a silent fallback.
 
@@ -96,10 +93,9 @@ dependencies; Node 18+) and needs an API key:
 
 ## Verify
 Call the `editor_health` tool — it should report the backend as healthy.
-`tools/list` returns the tools in the table above (the autonomous ones only with `LEVEA_ENABLE_AUTONOMOUS=1`, after the direct tools).
+`tools/list` returns the tools in the table above.
 
 ## Notes for the agent
 - Never print or log `LEVEA_API_KEY`.
 - Direct tools: `search_tools` and `get_action_schema` return the actions and their parameter schemas; `source_map` and `timeline_view` read the sources and the edit; `execute_action` / `execute_batch` run them; `render_preview` returns rendered frames; `EXPORT_VIDEO` (through `execute_action`) renders the MP4. A direct call that returns status `running` with a `dc_…` taskId is read with `check_task_status`; an identical resend waits for it and is never applied twice.
-- Autonomous mode (`LEVEA_ENABLE_AUTONOMOUS=1`, local package only): use `autonomous_edit` only when the agent cannot run its own look-and-fix loop; pass the user's goal verbatim as `prompt`. For long edits prefer `queue_edit` + `check_task_status`. If it returns status `running`, follow it with `get_active_task { project_id }`; never re-send the edit. Mutating edits auto-export.
 - Async generation returns a `jobId` to poll with `check_job_status`.

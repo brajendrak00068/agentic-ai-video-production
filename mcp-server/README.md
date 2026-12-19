@@ -1,6 +1,6 @@
 # Levea MCP Server
 
-> **The video editor for AI agents — Claude, ChatGPT, Cursor, Codex and any MCP client get a real editor: cuts, captions, vertical reframes and exports, with rendered-frame previews.** Your agent plans the edit; Levea's direct tools run each canonical action exactly as given, render real GPU frames to check it, and export the MP4. Open-source MCP server connecting AI agents (Claude, ChatGPT, Cursor, Cline, OpenClaw, Hermes) to the Levea cloud GPU editor. Prompt-to-video autonomous mode is opt-in.
+> **The video editor for AI agents — Claude, ChatGPT, Cursor, Codex and any MCP client get a real editor: cuts, captions, vertical reframes and exports, with rendered-frame previews.** Your agent plans the edit; Levea's direct tools run each canonical action exactly as given, render real GPU frames to check it, and export the MP4. Open-source MCP server connecting AI agents (Claude, ChatGPT, Cursor, Cline, OpenClaw, Hermes) to the Levea cloud GPU editor.
 
 [![npm](https://img.shields.io/npm/v/levea-mcp-server?label=npm%20levea-mcp-server)](https://www.npmjs.com/package/levea-mcp-server)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-levea--mcp--server-orange)](https://registry.modelcontextprotocol.io/v0/servers?search=levea-mcp-server)
@@ -70,7 +70,7 @@ https://api.livecore.ai/api/v1/misc/mcp
 4. `render_preview` — GPU-composited JPEG frames of the timeline at the `timestamps` you pass.
 5. `execute_action` with `action: "EXPORT_VIDEO"` — renders the MP4 and returns its `videoUrl` (or a `jobId` for `check_job_status` while it still renders).
 
-A full edit takes minutes, not seconds; see [Safety & limits](#safety--limits). For Levea to plan the edit itself from one prompt, see [Autonomous mode](#autonomous-mode-hosted-endpoint-opt-in-locally).
+A full edit takes minutes, not seconds; see [Safety & limits](#safety--limits).
 
 ### Fallback: local stdio server (`npx`) — for clients without remote-MCP support
 
@@ -118,7 +118,7 @@ Scope:  levea  (vendor-advertised in RFC 9728 & RFC 8414 metadata)
 | **Advertised OAuth Scope** | `levea` (`scopes_supported: ["levea"]`, `code_challenge_methods_supported: ["S256"]`) |
 | **Account & Pricing** | Free tier available (3 cloud edits/month, 720p export, watermark) + paid plans at https://livecore.ai/?utm_source=npm&utm_medium=listing&utm_campaign=mcp |
 
-Same backend. The hosted endpoint lists the direct tools first and the autonomous tools after them (it sets `LEVEA_ENABLE_AUTONOMOUS=1`). OAuth-capable clients (Cursor, Grok Bot, Claude.ai, ChatGPT) register dynamically and open the Levea browser sign-in flow automatically with the `levea` scope — **no API key or client ID is needed** for both listing tools and running video edits. Non-OAuth clients can pass `Authorization: Bearer <LEVEA_API_KEY>` (or `?apiKey=...`). Every request is authenticated; an unauthenticated call returns `401` with `WWW-Authenticate: Bearer realm="levea", resource_metadata="https://api.livecore.ai/.well-known/oauth-protected-resource/api/v1/misc/mcp", scope="levea"`.
+Same backend and the same tools. OAuth-capable clients (Cursor, Grok Bot, Claude.ai, ChatGPT) register dynamically and open the Levea browser sign-in flow automatically with the `levea` scope — **no API key or client ID is needed** for both listing tools and running video edits. Non-OAuth clients can pass `Authorization: Bearer <LEVEA_API_KEY>` (or `?apiKey=...`). Every request is authenticated; an unauthenticated call returns `401` with `WWW-Authenticate: Bearer realm="levea", resource_metadata="https://api.livecore.ai/.well-known/oauth-protected-resource/api/v1/misc/mcp", scope="levea"`.
 
 Every client calls the **same backend**: this MCP server, the hosted endpoint, the OpenClaw and Hermes plugins, and the ChatGPT action share one tool contract.
 
@@ -133,10 +133,10 @@ Every client calls the **same backend**: this MCP server, the hosted endpoint, t
 
 ### Tools the AI sees
 
-Your agent drives the **190+ canonical actions**, **read/inspection tools** and **100+ editing craft skills** directly, with GPU screenshot inspection, plus typed state-management and polling tools. The direct tools are listed first and are the primary path for agents: `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`. With [autonomous mode](#autonomous-mode-hosted-endpoint-opt-in-locally) on (local package only), an agent that can't run its own look-and-fix loop can instead delegate a whole brief; those tools are listed after the direct ones.
+Your agent drives the **190+ canonical actions**, **read/inspection tools** and **100+ editing craft skills** directly, with GPU screenshot inspection, plus typed state-management and polling tools. The direct tools are the way agents edit: `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`. With [autonomous mode](#autonomous-mode-hosted-endpoint-opt-in-locally) on (local package only), an agent that can't run its own look-and-fix loop can instead delegate a whole brief; those tools are listed after the direct ones.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.12 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
+`levea-mcp-server` 0.8.12 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -153,9 +153,8 @@ Your agent drives the **190+ canonical actions**, **read/inspection tools** and 
 | **Projects** | `list_projects`, `get_project`, `create_project`, `delete_project` |
 | **Assets** | `asset_upload_url`, `list_assets`, `delete_asset`, `transcribe_asset` |
 | **Diagnostics** | `editor_health` |
-| **Autonomous mode** (opt-in: `LEVEA_ENABLE_AUTONOMOUS=1` on the local package; not on the hosted endpoint) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
 
-37 tools by default, 41 with autonomous mode. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
+37 tools. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
 <sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.12); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
@@ -184,7 +183,6 @@ Your agent drives the **190+ canonical actions**, **read/inspection tools** and 
 | `delete_shader_effect` | **Delete shader effect.** Delete a saved ShaderFX effect. | destructive |
 | `check_job_status` | **Check job status.** Poll an export / async job by job_id (the numeric jobId an export returns). | read-only |
 | `check_task_status` | **Check task status.** Poll a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply's callId: waits up to ~25 s; once finished its result is that call's compact reply, detail: "full" returns its full reply — every step receipt — without running it again). | read-only |
-| `get_active_task` *(autonomous mode)* | **Get active task.** The edit currently running on a project, if any. | read-only |
 | `list_caption_templates` | **List caption templates.** List caption templates (builtin + your saved ones): slugs, names, style summaries. | read-only |
 | `apply_caption_template` | **Apply caption template.** Apply a caption template to a project directly. | — |
 | `save_caption_template` | **Save caption template.** Save a caption template you can re-apply later. | destructive |
@@ -204,9 +202,6 @@ Your agent drives the **190+ canonical actions**, **read/inspection tools** and 
 | `delete_asset` | **Delete asset.** Delete an asset by file name (the path asset_upload_url returned). | destructive |
 | `transcribe_asset` | **Transcribe asset.** Transcribe an asset (cached). | — |
 | `editor_health` | **Check editor health.** Connectivity check against the Levea API (unauthenticated). | read-only |
-| `autonomous_edit` *(autonomous mode)* | **Hand off a full edit to Levea's agent.** DELEGATE an edit when you can't run your own look-and-fix loop. | destructive, open-world |
-| `autonomous_edit_streaming` *(autonomous mode)* | **Hand off a full edit to Levea's agent (live progress).** Delegate like autonomous_edit (when you can't run your own look-and-fix loop), with live progress: same parameters (documented on autonomous_edit; send the user's script / notes in full as reference_text), per-step MCP progress notifications, waits up to 30 min. | destructive, open-world |
-| `queue_edit` *(autonomous mode)* | **Hand off a long edit to Levea's agent (queued).** Delegate a long edit like autonomous_edit (when you can't run your own look-and-fix loop): queues an autonomous edit and returns a taskId at once, so no client timeout applies. | destructive, open-world |
 
 Full input schemas: `tools/list` over MCP, or [`mcp-server/surface/default/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface/default) (one JSON file per tool).
 
@@ -217,35 +212,28 @@ Full input schemas: `tools/list` over MCP, or [`mcp-server/surface/default/`](ht
 
 Every direct tool call (`execute_action` / `execute_batch`) includes automatic parameter validation, async asset completion, safe-zone checks, timeline reconciliation, and layout de-stacking.
 
-### Autonomous mode (hosted endpoint; opt-in locally)
+### No autonomous mode
 
-Since 0.8.0 the server lists the direct tools by default: your agent plans the edit, and Levea executes each action exactly as given and reports what happened. Levea's autonomous mode, where Levea plans and executes the edit from a natural-language prompt, is four more tools that are listed only when you turn it on: `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit` and `get_active_task`.
-
-- **Turn it on:** set `LEVEA_ENABLE_AUTONOMOUS=1` (or `true`) in the MCP server's environment, e.g. `"env": { "LEVEA_API_KEY": "...", "LEVEA_ENABLE_AUTONOMOUS": "1" }` in the stdio block above, or `claude mcp add levea -e LEVEA_API_KEY=... -e LEVEA_ENABLE_AUTONOMOUS=1 -- npx -y levea-mcp-server`. In Claude Desktop (`.mcpb` bundle), switch on **Enable autonomous mode** in the extension settings.
-- **With the flag** the server lists every tool (the 0.7.x list plus `source_map` and `timeline_view`), the direct tools first and the four autonomous tools after them, and its instructions describe both modes: the direct tools as the primary path, `autonomous_edit` as the delegate for callers that can't run their own look-and-fix loop.
-- **Without it**, calling one of the four returns a tool error that names the flag.
-- **The hosted endpoint** sets the flag (since 2026-12-12): it lists the direct tools first and the four autonomous tools after them.
-- **Unchanged:** the REST API, the web app, the OpenClaw plugin, the Hermes plugin (`hermes-plugin/`) and the ChatGPT GPT Action kit (`chatgpt/`) keep autonomous mode. The ChatGPT app (`chatgpt-plugin/`), the Claude plugin and the hosted path of `hermes-levea/` connect to the hosted endpoint, so they get both.
+Your agent plans the edit and the direct tools run it, on every surface. Levea's former autonomous tools (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) were removed, along with the `LEVEA_ENABLE_AUTONOMOUS` variable; a client that still calls one of the removed tools gets a tool error that names the direct-tool loop: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 
 ### How Skills Work & How to Use Your Own Custom Skills (`SKILL.md`)
 
 1. **100+ Built-In Craft Skills (`search_skills` → `load_skill` → `read_skill_resource`):**
-   - In **Levea Harness (`autonomous_edit`, [opt-in](#autonomous-mode-hosted-endpoint-opt-in-locally))**, Levea automatically loads the right craft skills for your prompt.
-   - In **Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`)**, your agent can call `search_skills` (e.g. `query: "captions"`, `"color"`, `"podcast"`), call `load_skill` to pull the full `SKILL.md` craft playbook into its context, and call `read_skill_resource` to inspect reference guides or templates before running `execute_action` / `execute_batch`.
+   - Your agent can call `search_skills` (e.g. `query: "captions"`, `"color"`, `"podcast"`), call `load_skill` to pull the full `SKILL.md` craft playbook into its context, and call `read_skill_resource` to inspect reference guides or templates before running `execute_action` / `execute_batch`.
 2. **Installable Client Skills (`npx skills add brajendrak00068/agentic-ai-video-production`):**
    - Ready-made `SKILL.md` packages in [`skills/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/skills) (e.g. `levea-ai-video-editor`, `viral-clips-generator`, `tiktok-reels-shorts-editor`, `auto-captions-subtitles`, `multicam-podcast-video-editor`, `silence-removal-audio-cleanup`, `ai-b-roll-motion-graphics`, `after-effects-motion-graphics`, `vfx-compositing-keying`, `motion-tracking-stabilization`, `shaderfx-effects`).
 3. **Bring Your Own Custom `SKILL.md`:**
    - Drop a custom `SKILL.md` into `.claude/skills/<name>/SKILL.md` (Claude Code), `.cursor/skills/<name>/SKILL.md` (Cursor), `~/.openclaw/skills/<name>/SKILL.md` (OpenClaw), or `~/.hermes/skills/<name>/SKILL.md` (Hermes).
-   - Encode your channel's `brandId`, `captionTemplatePreset` (e.g. `hormozi`), `style_reference_url`, and either an exact `execute_batch` + `render_preview` action sequence (Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`)) or, with autonomous mode on, a house-style `autonomous_edit` prompt template (Levea Harness (`autonomous_edit`)). Your agent can even call `load_skill` inside your custom skill to combine Levea's built-in craft rules with your own house rules.
+   - Encode your channel's `brandId`, `captionTemplatePreset` (e.g. `hormozi`), `style_reference_url`, and an exact `execute_batch` + `render_preview` action sequence. Your agent can even call `load_skill` inside your custom skill to combine Levea's built-in craft rules with your own house rules.
 
 4. **Upload Your Skill to Your Levea Account (`save_skill`) — the editor edits in your style:**
    - `save_skill({ path: "~/.claude/skills/my-style" })` (local `npx levea-mcp-server`: reads `SKILL.md` and its text files such as `references/*.md`) or `save_skill({ skill_md: "---\nname: my-style\n…" })` (any client) saves it as `user/my-style`.
-   - Frontmatter: `name`, `description`, `tags`, `actions` (canonical names), `apply: always` (with autonomous mode on, applied to **every** `autonomous_edit` / `queue_edit` you run), and the style those edits default to where the request sets none: `brand_id`, `caption_template`, `style_reference_url`.
-   - Use it: in your own loop, `load_skill({ skill_id: "user/my-style" })`; with autonomous mode on, `autonomous_edit({ prompt, skills: ["user/my-style"] })` (or nothing at all with `apply: always`) — the editing agent gets your playbook in full on every step. `search_skills` lists your skills first (`mine: true`: only yours); `delete_skill` removes one. Limits: 50 skills, 48k-character playbook, 12 text resources.
+   - Frontmatter: `name`, `description`, `tags`, `actions` (canonical names), `apply: always`, and the style it stands for: `brand_id`, `caption_template`, `style_reference_url`.
+   - Use it: `load_skill({ skill_id: "user/my-style" })` puts your playbook in your agent's context, which then runs its action sequence with `execute_batch`. `search_skills` lists your skills first (`mine: true`: only yours); `delete_skill` removes one. Limits: 50 skills, 48k-character playbook, 12 text resources.
 
 5. **History, checkpoints & variants (direct tools):** every committed call is a saved version. `UNDO` / `REDO` step one version; `restore_version { revision | label }` jumps to any version or checkpoint (undoable, no confirmation); `checkpoint { label }` names one (automatic ones after assemble, after the first finishing pass and before export); `fork_variant` → edit with `variant: "<id>"` → `compare_variants { a, b, judge: true }` → `promote_variant` tries alternatives side by side without touching the main scene. Late generation jobs (`pendingJobs`) attach with `APPLY_PENDING { task_ids, wait_for_completion: true }`.
 
-→ How to call the tools well (the loop, long calls, history, errors, autonomous mode): see the **[Agent guide](#agent-guide)** below.
+→ How to call the tools well (the loop, long calls, history, errors): see the **[Agent guide](#agent-guide)** below.
 
 ---
 
@@ -254,7 +242,7 @@ Since 0.8.0 the server lists the direct tools by default: your agent plans the e
 <!-- surface:start name=agent-guide -->
 How to drive the Levea MCP server (`levea-mcp-server` 0.8.12) well. This block is generated from [`scripts/templates/agent-guide.md`](https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/scripts/templates/agent-guide.md) and the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface); the same facts reach a connected client in the server's `initialize` instructions and tool descriptions.
 
-**The surface.** The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) and `npx -y levea-mcp-server` list the same 37 tools by default: your agent plans the edit and the direct tools execute each action exactly as given. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in: only the local package lists it, with `LEVEA_ENABLE_AUTONOMOUS=1` (41 tools); the hosted endpoint never does, and a connected client cannot turn it on there. Through `execute_action` / `execute_batch` your agent reaches the canonical editing actions and read tools that `search_tools` lists.
+**The surface.** The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) and `npx -y levea-mcp-server` list the same 37 tools: your agent plans the edit and the direct tools execute each action exactly as given. Levea does not plan edits from a prompt for agents: the old autonomous tools were removed, and a call to one is answered with this loop. Through `execute_action` / `execute_batch` your agent reaches the canonical editing actions and read tools that `search_tools` lists.
 
 **The loop.** `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 - `get_action_schema` returns an action's exact parameters (`actions: [...]` for several). Inside `execute_batch` each step takes `params`; `execute_action` takes `action_params`.
@@ -286,8 +274,6 @@ How to drive the Levea MCP server (`levea-mcp-server` 0.8.12) well. This block i
 | `jobId` present | An export or render is still running | Poll `check_job_status`; never re-run the edit to check progress. |
 | `videoUrl` present | Export landed | Show the URL. Only `verificationReport.status: "verified"` means it passed its checks on the rendered frames; mention `qualityNotes`. |
 | `REMOTE_SOURCE_UNAVAILABLE` / `REMOTE_SOURCE_NOT_FOUND` / `REMOTE_SOURCE_ACCESS_DENIED` / `SOURCE_MEDIA_INVALID_DATA` | The source link or file cannot be used | Final for that link: do not retry. Ask for another link or an upload (`asset_upload_url`). `REMOTE_SOURCE_QUOTA_EXCEEDED` can clear later. |
-
-**Autonomous mode (opt-in, local package only).** With `LEVEA_ENABLE_AUTONOMOUS=1`, `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` are listed after the direct tools. Use them only when your agent cannot run its own look-and-fix loop: send the user's brief verbatim as `prompt` (one call, not one per step); a full edit takes minutes (10–20 with motion graphics, music and export) and may auto-export. A result with `status: "running"` is followed with `get_active_task { project_id }` (`queue_edit`: `check_task_status { task_id }`); never re-send the edit to check progress. `status: "awaiting_input"` means the brief needs media the project does not have yet: relay the question and send the media on the same `project_id`.
 
 **Diagnostics and safety.** `editor_health` is an unauthenticated connectivity probe, not an auth check. Shell, ffmpeg flags, raw timeline JSON and the filesystem are deliberately not exposed: the backend allowlists canonical actions server-side, and every direct tool runs through them.
 <!-- surface:end -->
@@ -411,11 +397,11 @@ The full toolset behind the prompt. Everything below is reachable from natural l
 
 ## Goals & briefs
 
-With [autonomous mode](#autonomous-mode-hosted-endpoint-opt-in-locally) on, `autonomous_edit` accepts anything from a five-word command to a five-hundred-word creative brief.
+Your agent turns anything from a five-word command to a five-hundred-word creative brief into a plan of canonical actions, then runs it with the direct tools.
 
-**1. Direct commands** — a single edit, single result. The [What it does](#what-it-does) examples above are all direct commands.
+**1. Direct commands** — a single edit: `search_tools { query }` → `get_action_schema` → one `execute_action` or a short `execute_batch`. The [What it does](#what-it-does) examples above are all direct commands.
 
-**2. Open-ended goals** — hand the agent a *goal* instead of a command; it inspects the asset, then proposes a plan:
+**2. Open-ended goals** — your agent inspects the footage first (`source_map`, `timeline_view`, `render_preview`, `measure_audio`) and proposes a plan before it edits:
 
 ```text
 "Watch this and tell me how to make it more engaging for TikTok"
@@ -423,16 +409,14 @@ With [autonomous mode](#autonomous-mode-hosted-endpoint-opt-in-locally) on, `aut
 "Review this footage and propose edits to tighten the pacing"
 ```
 
-**3. Full creative briefs** — multi-step orchestrations executed end-to-end. The agent plans the edit, executes each step, verifies the result on the rendered frames, and exports every requested format. Use SSE to watch each step land in real time.
+**3. Full creative briefs** — your agent breaks the brief into ordered `execute_batch` calls (structure and cuts → look and overlays → captions → audio), checks each with `render_preview`, runs `VERIFY_EDIT`, fixes what it finds, and exports every requested format with `EXPORT_VIDEO`. `dry_run: true` validates a batch before anything runs.
 
 <details>
-<summary>Example brief (~20 actions composed in one planned run)</summary>
+<summary>Example brief (~20 canonical actions, planned by your agent)</summary>
 
 > Transform this video into a viral social media documentary. Start by trimming the first 3 seconds and last 5 seconds to remove dead air. Apply a cinematic color grade with warm tones and high contrast. Generate auto-captions with bold yellow text and black outline, positioned bottom center. Add a dynamic zoom-in on the main subject during the first 10 seconds. Insert 3 contextual b-roll clips where the speaker mentions visual concepts. Apply face tracking to keep the subject centered when converting to vertical 9:16 for TikTok and Reels. Add an upbeat background track that matches the energy, with auto-ducking when the speaker talks. Remove all silence gaps longer than 0.5 seconds. Apply a subtle vignette. Add my logo watermark top-right at 80% opacity. Generate a custom thumbnail from the most expressive frame with bold "MUST WATCH" text. Create an animated subscribe button that appears at 5 seconds and pulses. Add whoosh SFX for transitions. Apply noise reduction. Split at 30 seconds to insert a 2-second transition. Add animated counter overlays for key statistics. Blur background faces for privacy. Export in 1080p for YouTube plus optimized TikTok, Reels, and Shorts versions with platform-specific aspect ratios.
 
 </details>
-
-No timeline UI, no per-step API calls, no glue code on your side.
 
 ---
 
@@ -448,116 +432,50 @@ All paths are under `/api/v1/misc/openclaw`.
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /v1/execute` | Run `autonomous_edit` (the main entry point) |
-| `POST /v1/queue-edit` | Fire-and-forget async edit |
-| `GET  /v1/jobs/{jobId}` · `GET /v1/task-status/{taskId}` | Poll async render / generation jobs |
-| `GET  /v1/projects/{id}/active-task` | The project's in-flight task, if any |
+| `POST /v1/execute` | Run a direct tool (`search_tools`, `get_action_schema`, `execute_action`, `execute_batch`, `render_preview`, or any canonical action / read tool) |
+| `GET  /v1/jobs/{jobId}` · `GET /v1/task-status/{taskId}` | Poll an export / render job · a direct call still running (`dc_…`) |
 | `GET  /v1/tools` · `GET /v1/health` | List tool names · health check |
 | `/v1/brands` · `/v1/projects` · `/v1/assets/*` | Brand-kit / project / asset CRUD — list · get · create · update · delete |
 | `/v1/caption-templates` (+ `/apply`, `/save-current`) | Caption-template CRUD + apply |
 
-Each management group above is also exposed as a typed MCP tool (see [Tools the AI sees](#tools-the-ai-sees)). The REST API and the hosted MCP endpoint keep autonomous mode; the local MCP server lists it as [opt-in](#autonomous-mode-hosted-endpoint-opt-in-locally).
+Each management group above is also exposed as a typed MCP tool (see [Tools the AI sees](#tools-the-ai-sees)).
 
 > `LEVEA_API_URL` is the bare host `https://api.livecore.ai` — not a full path, not `livecore.ai`, and not the in-product `/api/v1/misc/editor/` route.
 
 ### Request
 
-Every edit goes through one tool — `autonomous_edit`. Pass a natural-language description; the agent plans, executes, verifies, and exports. No tool list to memorize, no structured params to learn.
+`POST /v1/execute` runs one direct tool: `{ "tool": "<name>", "params": { … }, "project_id": "…" }`. The params are the MCP tool's own input (its schema in [`surface/default/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface/default)). A batch of canonical actions:
 
 ```bash
 curl -sS -X POST "$LEVEA_API_URL/api/v1/misc/openclaw/v1/execute" \
   -H "Authorization: Bearer $LEVEA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "tool": "autonomous_edit",
+    "tool": "execute_batch",
+    "project_id": "my-project",
     "params": {
-      "prompt": "Make this a TikTok-ready viral clip: vertical reframe, bold captions, remove silences, motion-track the speaker, and export."
-    },
-    "project_id": "my-project"
+      "project_id": "my-project",
+      "actions": [
+        { "action": "REMOVE_SILENCES", "params": { "layer_id": "@primary" } },
+        { "action": "VERTICAL_REFRAME", "params": { "mode": "track_face", "aspect_ratio": "9:16" } },
+        { "action": "GENERATE_CAPTIONS", "params": { "style": "hormozi" } }
+      ]
+    }
   }'
 ```
 
-`prompt` is the only required field. Everything else is optional:
-
-<!-- edit-contract:start (generated from contract/edit-contract.json — edit that file, then run node scripts/sync-contract.mjs) -->
-| Field | What it does |
-|---|---|
-| `prompt` | Description of the video edit to perform, in the user's own words. (**required**) |
-| `project_id` | Project identifier returned by a prior call; reuse it for every follow-up edit on the same video. |
-| `video_url` | Public source video URL when starting a new project. |
-| `assets` | Input media (video, image, audio) as public HTTP/HTTPS URLs. |
-| `reference_text` | Any script, notes, outline or document text the user gave for this video, in full (Levea cannot see your conversation). |
-| `scene` | Existing scene/timeline state to continue editing (advanced). |
-| `captionTemplatePreset` | Caption template id to apply: a builtin slug (e.g. `hormozi`, `viral-pop`, `karaoke`) or a saved template id. With the MCP server, `list_caption_templates` lists the exact ids; elsewhere, name the look in the prompt. |
-| `captionTemplateMode` | How to apply `captionTemplatePreset`: one of `add`, `recreate`, `style`, `translate`, `clear`, `remove_fillers`. |
-| `workingMemory` | `workingMemory` from an earlier edit result on this project; send it back unchanged to continue from that turn. |
-| `attachedImages` | Reference image URLs for planning (style, branding). |
-| `style_reference_url` | A reference video whose editing style the result should match (pacing, captions, framing, zooms, transitions, grade). |
-| `skills` | Your own saved skills (save_skill) to apply to this edit, as "user/<slug>" ids. Skills saved with apply: always are applied to every edit without being named. |
-| `flaggedIssues` | Specific problems the user flagged that this run must fix. |
-| `brandId` | Brand kit to apply to this call. |
-| `projectBrandId` | Default brand kit for the project; persists across calls. |
-| `core_only` | Return only rendering-essential scene fields (smaller responses). |
-<!-- edit-contract:end -->
+`get_action_schema` (`{ "tool": "get_action_schema", "params": { "actions": ["REMOVE_SILENCES"] } }`) returns each action's exact parameters.
 
 ### Response
 
-```json
-{
-  "type": "success | partial_success",
-  "tool": "autonomous_edit",
-  "success": true,
-  "partial": false,
-  "status": "completed | failed | awaiting_input",
-  "scene": { },
-  "reply": "Human-readable summary of what changed",
-  "message": "Short status message",
-  "videoUrl": "https://.../output.mp4",
-  "jobId": "12345",
-  "viral_clips": [ ],
-  "zip_url": "https://.../clips.zip",
-  "activeTasks": [ ],
-  "pendingAsyncJobs": [ ],
-  "verificationPassed": true,
-  "verificationIssues": [],
-  "verificationReport": { "status": "verified", "repairs": [], "counts": { "failedVerification": 0, "repairsAttempted": 0 } },
-  "qualityNotes": [],
-  "quality": {
-    "score": 0.94,
-    "stepsTotal": 7,
-    "stepsFailed": 0,
-    "hasExportedMedia": true,
-    "mediaReachable": true
-  },
-  "processingTime": 12.3,
-  "workingMemory": { }
-}
-```
-
-`status: "awaiting_input"` (`type: "awaiting_input"`) means the editor asked a question instead of starting a run: nothing was changed. It is returned when the brief needs media the project does not have yet (for example "reframe this to 9:16" on an empty project) or when the user says the files are still coming ("I'll share the footage and a reference"). The brief is kept for that project for up to 3 days; the next call on the same `project_id` that brings the media (`video_url` / `assets`) runs it.
-
-`jobId` is the numeric `task_id` (a string of digits), not a `task_`-prefixed value. `quality` is a calibrated post-run score block; `partial` is the top-level partial-success flag (mirrors `type: "partial_success"`).
-
-### SSE streaming
-
-Set `Accept: text/event-stream` or `?stream=true`. Notable event types:
-
-| Event | Meaning |
-|---|---|
-| `heartbeat` | 15s keepalive |
-| `status` · `phase` | Phase / status transitions |
-| `thought` · `reasoning_chunk` | Per-step reasoning visibility |
-| `tool_call` · `tool_result` | Action started / finished |
-| `background_job_completed` | Async job done |
-| `success` / `partial_success` / `awaiting_input` | Terminal payload |
-| `error` | Terminal failure |
+A direct call returns `success`, `status`, `projectId`, one receipt per step (`stepReceipts`, with `createdLayerIds`), what the structural finishing pass changed (`finishingApplied`, `structuralChanges`), and for an export `videoUrl` or a `jobId` still rendering. A call still running answers HTTP 202 with `status: "running"` and a `dc_…` `taskId`: read it with `GET /v1/task-status/{taskId}` or resend the identical call (it is never applied twice). Results are unverified until checked: `render_preview` returns the frames, `VERIFY_EDIT` lists craft problems with suggested fixes, `FINAL_DELIVERY_CHECK` measures an exported file.
 
 ### Async job lifecycle
 
-Generation actions return immediately with a `jobId`. Poll until terminal:
+An export (or a render) still running returns a `jobId`. Poll until terminal (the MCP tool `check_job_status { job_id, wait: true }` does this for you):
 
 ```bash
-JOB_ID=$(jq -r '.jobId // .activeTasks[0].intent.job_id' /tmp/result.json)
+JOB_ID=$(jq -r '.jobId' /tmp/result.json)
 while true; do
   STATUS=$(curl -sS "$LEVEA_API_URL/api/v1/misc/openclaw/v1/jobs/$JOB_ID" \
     -H "Authorization: Bearer $LEVEA_API_KEY" | jq -r '.status')
@@ -569,14 +487,6 @@ done
 curl -sS "$LEVEA_API_URL/api/v1/misc/openclaw/v1/jobs/$JOB_ID" \
   -H "Authorization: Bearer $LEVEA_API_KEY" | jq '.result'
 ```
-
-### Auto-export
-
-After any **mutating** tool call that changed the scene (including partial successes), if no export is already queued the route auto-fires one **synchronously** — so the response carries a real `videoUrl`. Read-only and conversational `autonomous_edit` calls do **not** trigger auto-export.
-
-### Verification report
-
-Every edit result carries `verificationReport`: `status` is `verified` (approved on the rendered frames), `rejected`, `unverified` (no verdict could be reached; the edit is kept but never reported as verified), or `not_applicable`, plus every task that failed its check, what the repair loop tried, and whether it was repaired. `qualityNotes` lists advisory notes.
 
 ---
 
@@ -599,18 +509,18 @@ Every edit result carries `verificationReport`: `status` is `verified` (approved
 
 | | Legacy (Premiere, DaVinci, CapCut, Descript) | Levea MCP Server |
 |---|---|---|
-| **Interface** | Drag, drop, keyframe by hand | One sentence; the agent does the rest |
+| **Interface** | Drag, drop, keyframe by hand | Your agent plans the edit; typed actions run it |
 | **Auto-analysis on upload** | Manual scene detection + subtitles | Faces, speakers, shots, on-screen text regions, mattes detected automatically |
 | **"Make this viral"** | You build the workflow | Single preset — vertical + captions + silences + tracking |
 | **Face search** | Filename search | "Find every clip where Alex appears" across the project's clips |
 | **Background replace** | Key out, find background, composite | One call |
 | **Broadcast-grade audio** | Manual loudness metering + EQ | Auto LUFS loudness-normalized + true-peak limited, music auto-ducked under speech |
 | **Editorial reasoning** | You decide the climax | Agent surfaces narrative peaks and reaction moments |
-| **Verification** | You eyeball it | Verifier runs after execution; auto-repairs on failure |
+| **Verification** | You eyeball it | Rendered frames (`render_preview`) and `VERIFY_EDIT` findings, each with a suggested fix |
 | **Multi-platform export** | One render per ratio | TikTok + Reels + Shorts + YouTube + Instagram in one pass |
 | **Extensibility** | Plugins call external binaries | Typed tools called by name |
 
-This isn't an editor with AI features bolted on — it's an autonomous agent that finishes the edit for you.
+This isn't an editor with AI features bolted on — it's an editor built for your agent to drive.
 
 ---
 
@@ -619,12 +529,11 @@ This isn't an editor with AI features bolted on — it's an autonomous agent tha
 - **Beta** — outputs can be wrong. Preview every result before sharing. Every call is saved as a new project version (`UNDO` / `restore_version`); to check a plan before it runs, send it to `execute_batch` with `dry_run: true`.
 - OAuth or API-key authentication on every request.
 - Destructive actions (mass deletes, clears) require explicit confirmation params.
-- Direct calls are validated before they run. In autonomous mode, output is verified after execution; auto-repairs on failure.
+- Direct calls are validated before they run; check the result with `render_preview` and `VERIFY_EDIT`.
 - Concurrent identical requests are deduplicated server-side.
-- Rate-limited per account. Read-only questions take seconds; a simple edit with export takes a few minutes; a full edit with motion graphics, music, and export can take 10–20 minutes.
+- Rate-limited per account. Most direct edits apply in about a second; generation steps and exports take from seconds to a few minutes.
 - Long calls outlive a single MCP request: a direct call (`execute_action` / `execute_batch` / `render_preview`) waits up to 5 minutes (`LEVEA_REQUEST_TIMEOUT_MS`); one still running then answers status `running` with a `dc_…` taskId that `check_task_status` reads, and an identical resend waits for it (it is never run twice).
 - A waiting status check (`check_job_status` / `check_task_status` with `wait: true`) waits up to 25 s (`LEVEA_STATUS_WAIT_MS`); a job still running then answers with its status and percent and a "still running" line, so one check never outlasts an MCP host's tool timeout. `check_task_status { task_id: "dc_…", detail: "full" }` returns a finished direct call's full reply (every step receipt).
-- In autonomous mode, `autonomous_edit` waits up to 5 minutes (`LEVEA_REQUEST_TIMEOUT_MS`) and `autonomous_edit_streaming` up to 30 (`LEVEA_STREAM_TIMEOUT_MS`), then return `status: "running"` with the `project_id`; the edit keeps running, and `get_active_task` follows it. For full edits, `queue_edit` + `check_task_status` is the most robust path.
 
 ---
 

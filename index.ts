@@ -1,33 +1,14 @@
-import { buildEditBody, editInputSchema } from './contract/editContract';
 import axios from 'axios';
-import { randomUUID } from 'node:crypto';
 import { definePluginEntry } from 'openclaw/plugin-sdk/core';
 
 /**
  * Levea Agentic Video Editor — OpenClaw plugin.
  *
- * Editing remains a single high-level tool. Queue and polling tools expose the
- * durable backend state needed to operate that edit safely; they do not bypass
- * the backend planner or expose low-level scene mutation.
+ * The calling agent plans the edit; Levea's direct tools (search_tools,
+ * get_action_schema, execute_action, execute_batch, render_preview) run each
+ * canonical action exactly as given. Job and task status tools follow exports
+ * and direct calls that are still running.
  */
-
-export interface EditorRequest {
-  prompt: string;
-  video_url?: string;
-  assets?: any[];
-  project_id?: string;
-  scene?: any;
-  workingMemory?: Record<string, any>;
-  attachedImages?: string[];
-  flaggedIssues?: string[];
-  captionTemplatePreset?: string;
-  captionTemplateMode?: string;
-  core_only?: boolean;
-  brandId?: string;
-  projectBrandId?: string;
-  platforms?: string[];
-  autoExport?: boolean;
-}
 
 export interface EditorResponse extends Record<string, any> {
   success: boolean;
@@ -54,7 +35,6 @@ interface NormalizeOptions {
   requireMessage?: boolean;
   requireVerification?: boolean;
   fallbackProjectId?: string;
-  acceptActiveContract?: boolean;
 }
 
 /** How long one call waits (LEVEA_REQUEST_TIMEOUT_MS; default 10 min). */
@@ -257,11 +237,8 @@ export function normalizeBackendResponse(
     };
   }
 
-  // The active-task endpoint's established contract uses an explicit `active`
-  // boolean rather than success. Treat only that typed boolean as authoritative;
-  // a generic object with no outcome signal remains a contract failure.
-  const hasActiveContract = options.acceptActiveContract && typeof data.active === 'boolean';
-  if (typeof data.success !== 'boolean' && !hasActiveContract) {
+  // A generic object with no outcome signal is a contract failure.
+  if (typeof data.success !== 'boolean') {
     return contractFailure(
       `${options.label} returned HTTP ${httpStatus} without an explicit success outcome.`,
       payload,
@@ -270,7 +247,7 @@ export function normalizeBackendResponse(
     );
   }
 
-  const explicitSuccess = hasActiveContract ? true : data.success === true;
+  const explicitSuccess = data.success === true;
   if (explicitSuccess && data.partial === true) {
     return contractFailure(
       `${options.label} returned contradictory success and partial outcomes.`,
@@ -299,13 +276,7 @@ export function normalizeBackendResponse(
     );
   }
   if (!message) {
-    if (hasActiveContract) {
-      message = data.active
-        ? `${options.label}: active task ${String(data.taskId ?? '')} is ${String(data.status || 'running')}.`
-        : `${options.label}: no active task.`;
-    } else {
-      message = `${options.label}: ${String(data.status || (explicitSuccess ? 'accepted' : 'failed'))}.`;
-    }
+    message = `${options.label}: ${String(data.status || (explicitSuccess ? 'accepted' : 'failed'))}.`;
   }
 
   // The backend sets videoUrl only when the export finished before the response
@@ -472,7 +443,7 @@ function cancelledResult(label: string, projectId: string | undefined, toolCallI
   const clientRequestId = sanitizeRequestId(toolCallId);
   const how = [
     taskId ? `check_task_status { task_id: "${taskId}" }` : '',
-    projectId ? `get_active_task { project_id: "${projectId}" }` : '',
+    projectId ? `execute_action { project_id: "${projectId}", action: "timeline_view" }` : '',
   ].filter(Boolean).join(' or ');
   return {
     success: false,
@@ -486,69 +457,21 @@ function cancelledResult(label: string, projectId: string | undefined, toolCallI
   };
 }
 
-/**
- * The plugin stopped waiting, but the edit keeps running on Levea: a full edit
- * with motion graphics and an export can take 10-20 minutes.
- */
+/** The plugin stopped waiting, but the call keeps running on Levea. */
 function stillRunning(projectId: string | undefined, toolCallId?: string): EditorResponse {
   const clientRequestId = sanitizeRequestId(toolCallId);
   return {
     success: false,
     status: 'running',
     code: 'STILL_RUNNING',
-    message: `The edit is still running on Levea after ${Math.round(REQUEST_TIMEOUT_MS / 60_000)} min (full edits with motion graphics and export can take 10-20 minutes). `
-      + `Call get_active_task with project_id "${projectId || ''}" to see whether it is still running and which task it is; `
-      + 'check_task_status with that taskId returns its result (and video URL) once it completes. Do not start the edit again.',
+    message: `The call is still running on Levea after ${Math.round(REQUEST_TIMEOUT_MS / 60_000)} min. `
+      + 'Resend the identical call to wait for it (it is never applied twice), or read the project with '
+      + `execute_action { project_id: "${projectId || ''}", action: "timeline_view" }. Do not change its params meanwhile.`,
     ...(projectId ? { projectId, project_id: projectId } : {}),
     ...(clientRequestId ? { clientRequestId } : {}),
   };
 }
 
-
-export async function handleEditorOperation(
-  request: EditorRequest,
-  context: OperationContext = {},
-): Promise<EditorResponse> {
-  const prompt = firstString(request?.prompt);
-  if (!prompt) {
-    return { success: false, message: 'Missing required parameter: prompt.', code: 'MISSING_PROMPT' };
-  }
-
-  // A first call without project_id gets one here, before the request, so an
-  // edit that outlives the wait can still be found (get_active_task).
-  const projectId = firstString(request.project_id) || `openclaw_${randomUUID()}`;
-  // Every field comes from the edit contract (contract/edit-contract.json).
-  const body = buildEditBody({ ...request, prompt, project_id: projectId }, 'all');
-
-  return callBackend('POST', '/execute', body, context, {
-    label: 'ai-video-editor',
-    requireMessage: true,
-    requireVerification: true,
-    fallbackProjectId: projectId,
-  });
-}
-
-export async function handleQueueEditOperation(
-  request: EditorRequest,
-  context: OperationContext = {},
-): Promise<EditorResponse> {
-  const prompt = firstString(request?.prompt);
-  const projectId = firstString(request?.project_id);
-  if (!prompt) return { success: false, message: 'Missing required parameter: prompt.', code: 'MISSING_PROMPT' };
-  if (!projectId) {
-    return {
-      success: false,
-      message: 'queue_edit requires a stable project_id so the queued edit cannot attach to a shared default project.',
-      code: 'MISSING_PROJECT_ID',
-    };
-  }
-
-  return callBackend('POST', '/queue-edit', buildEditBody({ ...request, prompt, project_id: projectId }, 'queue'), context, {
-    label: 'queue_edit',
-    requireMessage: true,
-    fallbackProjectId: projectId,
-  });
-}
 
 function failedStateAsFailure(result: EditorResponse, label: string): EditorResponse {
   const status = String(result.status || '').toLowerCase();
@@ -566,12 +489,11 @@ async function pollOperation(
   path: string,
   label: string,
   context: OperationContext,
-  options: { fallbackProjectId?: string; acceptActiveContract?: boolean; query?: Record<string, string> } = {},
+  options: { fallbackProjectId?: string; query?: Record<string, string> } = {},
 ): Promise<EditorResponse> {
   const result = await callBackend('GET', path, undefined, context, {
     label,
     fallbackProjectId: options.fallbackProjectId,
-    acceptActiveContract: options.acceptActiveContract,
   }, { query: options.query, limitMs: STATUS_READ_LIMIT_MS });
   return failedStateAsFailure(result, label);
 }
@@ -651,22 +573,6 @@ export function handleTaskStatusOperation(
   const id = firstString(taskId);
   if (!id) return Promise.resolve({ success: false, message: 'Missing required parameter: task_id.', code: 'MISSING_TASK_ID' });
   return pollOperation(`/task-status/${encodeURIComponent(id)}`, `task ${id}`, context, { query: { wait: 'true' } });
-}
-
-export function handleActiveTaskOperation(
-  projectIdValue: string,
-  context: OperationContext = {},
-): Promise<EditorResponse> {
-  const projectId = firstString(projectIdValue);
-  if (!projectId) {
-    return Promise.resolve({ success: false, message: 'Missing required parameter: project_id.', code: 'MISSING_PROJECT_ID' });
-  }
-  return pollOperation(
-    `/projects/${encodeURIComponent(projectId)}/active-task`,
-    `active task for ${projectId}`,
-    context,
-    { fallbackProjectId: projectId, acceptActiveContract: true },
-  );
 }
 
 function waitForDelay(ms: number, signal?: AbortSignal): Promise<void> {
@@ -1086,16 +992,6 @@ function withoutAttachedImages(value: unknown, depth = 0): unknown {
   return out;
 }
 
-// Tool input schemas come from the edit contract (contract/edit-contract.json).
-const TOOL_PARAMETERS = { ...editInputSchema('all'), additionalProperties: false };
-
-const QUEUE_PARAMETERS = {
-  ...editInputSchema('queue'),
-  // A queued edit must attach to a known project, never a shared default.
-  required: ['prompt', 'project_id'],
-  additionalProperties: false,
-};
-
 const JOB_STATUS_PARAMETERS = {
   type: 'object',
   properties: {
@@ -1112,7 +1008,7 @@ const TASK_STATUS_PARAMETERS = {
     task_id: {
       type: 'string',
       minLength: 1,
-      description: 'Task id: the taskId returned by queue_edit (numeric, sent as a string), or a "dc_…" id from a direct call (execute_action / execute_batch / render_preview) that answered status "running".',
+      description: 'Task id: the "dc_…" id of a direct call (execute_action / execute_batch / render_preview) that answered status "running".',
     },
   },
   required: ['task_id'],
@@ -1127,19 +1023,12 @@ const DIRECT_CALL_OPTION_PROPERTIES = {
   allow_unknown_params: { type: 'boolean', description: 'true runs the call even with parameters an action does not take (they are ignored and listed). Default false: any parameter problem refuses the call with INVALID_PARAMS before anything runs.' },
 } as const;
 
-const ACTIVE_TASK_PARAMETERS = {
-  type: 'object',
-  properties: { project_id: { type: 'string', minLength: 1, description: 'Stable project identifier.' } },
-  required: ['project_id'],
-  additionalProperties: false,
-} as const;
-
 /** OpenClaw plugin registration (2026.5.x contract). */
 export default definePluginEntry({
   id: 'openclaw-ai-video-editor',
   name: 'OpenClaw AI Video Editor',
   description:
-    'Agentic video editing through one high-level edit tool plus durable queue and polling state.',
+    'Agentic video editing: your agent plans the edit and Levea\'s direct tools run each canonical action, with rendered-frame previews and MP4 export.',
   register(api) {
     // This plugin's own config (configSchema: apiUrl, apiKey). api.config is the
     // whole OpenClaw config in current SDKs, so it is read only as a legacy
@@ -1159,25 +1048,6 @@ export default definePluginEntry({
     }
 
     api.registerTool({
-      name: 'ai-video-editor',
-      label: 'AI Video Editor',
-      description:
-        'Run a natural-language video edit. Read the complete structured details: success is true only after authoritative verification, while partial/pending/failure remain explicit.',
-      parameters: TOOL_PARAMETERS,
-      execute: async (toolCallId: string, params: any, signal?: AbortSignal) =>
-        toOpenClawToolResult(await handleEditorOperation(params as EditorRequest, { toolCallId, signal })),
-    });
-
-    api.registerTool({
-      name: 'queue_edit',
-      label: 'Queue Video Edit',
-      description: 'Queue a long-running edit against a required stable project_id; poll the returned taskId.',
-      parameters: QUEUE_PARAMETERS,
-      execute: async (toolCallId: string, params: any, signal?: AbortSignal) =>
-        toOpenClawToolResult(await handleQueueEditOperation(params as EditorRequest, { toolCallId, signal })),
-    });
-
-    api.registerTool({
       name: 'check_job_status',
       label: 'Check Video Job',
       description: 'Read an export/async job by job_id. wait=true polls until the job finishes or fails (up to the plugin request timeout; rate limits and temporary server errors are retried, not reported as failure).',
@@ -1188,20 +1058,11 @@ export default definePluginEntry({
 
     api.registerTool({
       name: 'check_task_status',
-      label: 'Check Queued Edit',
-      description: 'Read a task: a queued edit (taskId from queue_edit) or a direct call that answered status "running" (taskId "dc_…" from execute_action / execute_batch / render_preview). The server holds the read up to ~25 s for a change; a finished "dc_…" call returns that call\'s full response under result. If the status is still running, call again. Separate from job_id (exports: check_job_status).',
+      label: 'Check Direct Call',
+      description: 'Read a direct call that answered status "running" (taskId "dc_…" from execute_action / execute_batch / render_preview). The server holds the read up to ~25 s for a change; a finished "dc_…" call returns that call\'s full response under result. If the status is still running, call again. Separate from job_id (exports: check_job_status).',
       parameters: TASK_STATUS_PARAMETERS,
       execute: async (toolCallId: string, params: any, signal?: AbortSignal) =>
         toOpenClawToolResult(await handleTaskStatusOperation(String(params?.task_id || ''), { toolCallId, signal })),
-    });
-
-    api.registerTool({
-      name: 'get_active_task',
-      label: 'Get Active Project Edit',
-      description: 'Return the currently running edit task for a project_id, if any (one read; it does not wait). Use the returned taskId with check_task_status for the result; once no task is active the edit has finished.',
-      parameters: ACTIVE_TASK_PARAMETERS,
-      execute: async (toolCallId: string, params: any, signal?: AbortSignal) =>
-        toOpenClawToolResult(await handleActiveTaskOperation(String(params?.project_id || ''), { toolCallId, signal })),
     });
 
     api.registerTool({
@@ -1265,7 +1126,7 @@ export default definePluginEntry({
     api.registerTool({
       name: 'execute_action',
       label: 'Execute Canonical Editor Action',
-      description: 'Execute any single canonical editor action or read tool directly on a project scene, without the ai-video-editor tool\'s planner. Long calls (FACE_RETOUCH, generation, EXPORT_VIDEO) wait for their own result, including a queued export job, up to the plugin request timeout; if still running, the result names a taskId for check_task_status. dry_run: true checks params without running. For several edits use execute_batch.',
+      description: 'Execute any single canonical editor action or read tool directly on a project scene. Long calls (FACE_RETOUCH, generation, EXPORT_VIDEO) wait for their own result, including a queued export job, up to the plugin request timeout; if still running, the result names a taskId for check_task_status. dry_run: true checks params without running. For several edits use execute_batch.',
       parameters: {
         type: 'object',
         properties: {

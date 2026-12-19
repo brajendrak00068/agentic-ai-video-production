@@ -18,8 +18,7 @@
       ],
       "env": {
         "LEVEA_API_URL": "${user_config.levea_api_url}",
-        "LEVEA_API_KEY": "${user_config.levea_api_key}",
-        "LEVEA_ENABLE_AUTONOMOUS": "${user_config.enable_autonomous}"
+        "LEVEA_API_KEY": "${user_config.levea_api_key}"
       }
     }
   },
@@ -36,12 +35,6 @@
       "description": "Your Levea API key generated from https://livecore.ai/?openclaw=1&utm_source=claude-desktop&utm_medium=listing&utm_campaign=mcp (optional for discovery/health, required to execute edits)",
       "default": "",
       "sensitive": true
-    },
-    "enable_autonomous": {
-      "type": "boolean",
-      "title": "Enable autonomous mode",
-      "description": "List autonomous_edit, autonomous_edit_streaming, queue_edit and get_active_task (Levea plans the edit from a prompt). Off by default: the direct tools execute what your agent plans.",
-      "default": false
     }
   },
   "_meta": {

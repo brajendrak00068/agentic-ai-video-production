@@ -22,11 +22,8 @@
   },
   "contracts": {
     "tools": [
-      "ai-video-editor",
-      "queue_edit",
       "check_job_status",
       "check_task_status",
-      "get_active_task",
       "search_tools",
       "get_action_schema",
       "execute_action",

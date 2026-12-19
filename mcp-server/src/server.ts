@@ -1,17 +1,14 @@
 /**
  * Levea AI Video Editor — MCP server.
  *
- * Exposes the autonomous video editor + its surrounding management APIs
- * (caption templates, brand kits, projects, assets, async queue) to any MCP
+ * Exposes the Levea video editor's direct tools + its surrounding management
+ * APIs (caption templates, brand kits, projects, assets) to any MCP
  * client (Claude Desktop, Claude Code, Cursor, Cline, OpenClaw, Hermes, …)
  * over stdio (`index.ts`) or a hosted Streamable HTTP endpoint
  * (`createLeveaMcpServer` + `runWithLeveaConfig`).
  *
- * Architectural posture — **one agentic edit tool, a direct canonical suite,
- * management tools**:
- *   - `autonomous_edit` is the editing entry point for anything that needs
- *     judgment. The backend planner owns intent decomposition, action
- *     selection, verification, and export.
+ * Architectural posture — **the calling agent plans; a direct canonical
+ * suite executes; management tools**:
  *   - `search_tools` / `get_action_schema` / `execute_action` / `execute_batch`
  *     / `render_preview` let a calling agent drive canonical actions itself.
  *   - `create_shader_effect`, `list_shader_effects`, `apply_shader_effect`,
@@ -33,12 +30,9 @@ import {
   type Tool,
   type ToolAnnotations,
 } from '@modelcontextprotocol/sdk/types.js';
-import { buildEditBody, editInputSchema } from './editContract';
 import {
   importHostFile,
   type HostFile,
-  execute,
-  executeStreaming,
   getJobStatus,
   waitForJob,
   STATUS_WAIT_MAX_MS,
@@ -48,9 +42,7 @@ import {
   saveCurrentCaptionTemplate,
   applyCaptionTemplate,
   deleteCaptionTemplate,
-  queueEdit,
   getTaskStatus,
-  getActiveTask,
   listBrandKits,
   getBrandKit,
   createBrandKit,
@@ -65,7 +57,6 @@ import {
   deleteAsset,
   transcribeAsset,
   executeDeterministicTool,
-  type ExecuteResult,
   type ProgressFn,
 } from './client';
 
@@ -84,28 +75,6 @@ export const PKG_VERSION: string =
 // ───────────────────────────────────────────────────────────────────────────
 
 type JsonSchema = Record<string, unknown>;
-
-// Input schemas come from the edit contract (see editContract.ts).
-const AUTONOMOUS_EDIT_SCHEMA = editInputSchema('all');
-const QUEUE_EDIT_SCHEMA = editInputSchema('queue');
-
-/**
- * autonomous_edit_streaming and queue_edit take autonomous_edit's fields; their
- * copies drop the per-field docs autonomous_edit already carries (fields of
- * their own keep theirs) to keep tools/list small.
- */
-function withoutFieldDocs(schema: JsonSchema, keep: ReadonlySet<string> = new Set()): JsonSchema {
-  const props = (schema.properties || {}) as Record<string, JsonSchema>;
-  const documented = (AUTONOMOUS_EDIT_SCHEMA.properties || {}) as Record<string, JsonSchema>;
-  return {
-    ...schema,
-    properties: Object.fromEntries(Object.entries(props).map(([k, v]) => {
-      if (keep.has(k) || !documented[k]) return [k, v];
-      const { description: _d, ...rest } = v;
-      return [k, rest];
-    })),
-  };
-}
 
 // ShaderFX ABI v3 inputs shared by create_shader_effect and apply_shader_effect.
 const SHADER_V3_PROPS: Record<string, JsonSchema> = {
@@ -153,12 +122,7 @@ const FILES_PROP: Record<string, JsonSchema> = {
   },
 };
 /** Tools that take chat-attached files (`openai/fileParams`). */
-const FILE_PARAM_TOOLS = new Set(['autonomous_edit', 'autonomous_edit_streaming', 'queue_edit', 'execute_action', 'execute_batch']);
-
-/** The tool's input schema with the `files` field added. */
-function withFiles(schema: Record<string, unknown>): Record<string, unknown> {
-  return { ...schema, properties: { ...((schema.properties as Record<string, unknown>) || {}), ...FILES_PROP } };
-}
+const FILE_PARAM_TOOLS = new Set(['execute_action', 'execute_batch']);
 
 // Fields shared by execute_action and execute_batch.
 const DIRECT_COMMON_PROPS: Record<string, JsonSchema> = {
@@ -368,7 +332,7 @@ const TOOL_DEFS: Tool[] = [
   {
     name: 'save_skill',
     description:
-      'Save (or update) your own SKILL.md playbook as "user/<slug>" so the editor edits your way. search_skills lists it first, load_skill loads it, and autonomous_edit / queue_edit apply it when named in `skills` (or always, with frontmatter apply: always). Frontmatter: name, description, tags, categories, actions, apply, brand_id, caption_template, style_reference_url. Saving under a slug you already use replaces that skill; its previous playbook is not kept. Pass skill_md, or with the local npx server a path. Limits: 50 skills, 48k-character playbook, 12 resources.',
+      'Save (or update) your own SKILL.md playbook as "user/<slug>". search_skills lists it first and load_skill loads it. Frontmatter: name, description, tags, categories, actions, apply, brand_id, caption_template, style_reference_url. Saving under a slug you already use replaces that skill; its previous playbook is not kept. Pass skill_md, or with the local npx server a path. Limits: 50 skills, 48k-character playbook, 12 resources.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -376,7 +340,7 @@ const TOOL_DEFS: Tool[] = [
         path: { type: 'string', description: 'Local npx server only: a SKILL.md file or its folder (other text files upload as resources).' },
         resources: { type: 'object', description: 'Bundled text files, { "references/look.md": "…" }.', additionalProperties: { type: 'string' } },
         skill_id: { type: 'string', description: 'Slug to save under (default: frontmatter name).' },
-        apply_by_default: { type: 'boolean', description: 'Apply to every autonomous_edit (overrides frontmatter).' },
+        apply_by_default: { type: 'boolean', description: 'Save it with apply: always (overrides frontmatter).' },
       },
       required: [],
     },
@@ -491,26 +455,16 @@ const TOOL_DEFS: Tool[] = [
   },
   {
     name: 'check_task_status',
-    description: 'Poll a queued edit by taskId (from queue_edit), or a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply\'s callId: waits up to ~25 s; once finished its result is that call\'s compact reply, detail: "full" returns its full reply — every step receipt — without running it again). Exports use check_job_status.',
+    description: 'Poll a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply\'s callId: waits up to ~25 s; once finished its result is that call\'s compact reply, detail: "full" returns its full reply — every step receipt — without running it again). Exports use check_job_status.',
     inputSchema: {
       type: 'object',
       properties: {
-        task_id: { type: 'string', description: 'Task id from queue_edit, or a "dc_…" id.' },
+        task_id: { type: 'string', description: 'The "dc_…" taskId of a direct call that answered status "running".' },
         detail: { type: 'string', enum: ['compact', 'full'], description: 'A direct call ("dc_…"): full returns its full reply (every step receipt, structuralChanges, step outputs, polish); default compact.' },
       },
       required: ['task_id'],
     },
   },
-  {
-    name: 'get_active_task',
-    description: 'The edit currently running on a project, if any. Use it to follow an edit whose call returned status "running" or whose client stopped waiting.',
-    inputSchema: {
-      type: 'object',
-      properties: { project_id: { type: 'string', description: 'Project id.' } },
-      required: ['project_id'],
-    },
-  },
-
   // ── Caption templates ────────────────────────────────────────────────────
   {
     name: 'list_caption_templates',
@@ -519,7 +473,7 @@ const TOOL_DEFS: Tool[] = [
   },
   {
     name: 'apply_caption_template',
-    description: 'Apply a caption template to a project directly (without autonomous_edit).',
+    description: 'Apply a caption template to a project directly.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -570,7 +524,7 @@ const TOOL_DEFS: Tool[] = [
   // ── Brand kits ───────────────────────────────────────────────────────────
   {
     name: 'list_brand_kits',
-    description: 'List your brand profiles (palette, fonts, logo, voice, gradeBias); pass an id as autonomous_edit brandId / projectBrandId.',
+    description: 'List your brand profiles (palette, fonts, logo, voice, gradeBias); get_brand_kit returns one.',
     inputSchema: { type: 'object', properties: {}, required: [] },
   },
   {
@@ -673,7 +627,7 @@ const TOOL_DEFS: Tool[] = [
   // ── Assets ───────────────────────────────────────────────────────────────
   {
     name: 'asset_upload_url',
-    description: 'Signed upload URL for a file on the caller\'s own disk. Returns { uploadUrl, fileUrl }: PUT the bytes to uploadUrl, then pass fileUrl as video_url / in assets[]. A file the user attached in a chat (ChatGPT) needs no upload: pass it in `files` on autonomous_edit / queue_edit / execute_batch / execute_action.',
+    description: 'Signed upload URL for a file on the caller\'s own disk. Returns { uploadUrl, fileUrl }: PUT the bytes to uploadUrl, then pass fileUrl as video_url / in assets[]. A file the user attached in a chat (ChatGPT) needs no upload: pass it in `files` on execute_batch / execute_action.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -729,33 +683,13 @@ const TOOL_DEFS: Tool[] = [
     inputSchema: { type: 'object', properties: {}, required: [] },
   },
 
-  // ── Delegation (autonomous mode, opt-in) — for callers that can't run their own look-and-fix loop ──
-  {
-    name: 'autonomous_edit',
-    description:
-      'DELEGATE an edit when you can\'t run your own look-and-fix loop. Agents that can should use the direct tools instead (search_tools → source_map → execute_batch → render_preview → VERIFY_EDIT → EXPORT_VIDEO). Runs a natural-language video edit end-to-end: Levea\'s editing agent plans, edits, checks the rendered frames and exports. Send the user\'s brief verbatim, from one line to a multi-paragraph creative brief. Levea cannot see your conversation: put any script, notes, outline or document text the user gave (now or earlier) in reference_text, in full and as written — a brief that refers to material that did not arrive is reported (qualityNotes referenced_material_missing), never invented. Waits up to 5 min, but a full edit can take 10-20 min: prefer queue_edit for long edits. The first progress notification names the project_id; if the wait ends first the result is status "running" — follow it with get_active_task, never re-send the edit.',
-    inputSchema: withFiles(AUTONOMOUS_EDIT_SCHEMA) as Tool['inputSchema'],
-  },
-  {
-    name: 'autonomous_edit_streaming',
-    description:
-      'Delegate like autonomous_edit (when you can\'t run your own look-and-fix loop), with live progress: same parameters (documented on autonomous_edit; send the user\'s script / notes in full as reference_text), per-step MCP progress notifications, waits up to 30 min. Returns the final result.',
-    inputSchema: withFiles(withoutFieldDocs(AUTONOMOUS_EDIT_SCHEMA)) as Tool['inputSchema'],
-  },
-  {
-    name: 'queue_edit',
-    description:
-      'Delegate a long edit like autonomous_edit (when you can\'t run your own look-and-fix loop): queues an autonomous edit and returns a taskId at once, so no client timeout applies. Same fields as autonomous_edit (documented there; send the user\'s script / notes in full as reference_text) plus platforms / autoExport. Poll check_task_status { task_id } or get_active_task { project_id }.',
-    inputSchema: withFiles(withoutFieldDocs(QUEUE_EDIT_SCHEMA, new Set(['prompt']))) as Tool['inputSchema'],
-  },
 ];
 
 // Human-readable titles + safety hints for every tool (MCP tool annotations).
 // Keyed by tool name; `satisfies` keeps this exhaustive against TOOL_DEFS.
 type ToolName =
-  | 'autonomous_edit' | 'autonomous_edit_streaming' | 'queue_edit'
   | 'create_shader_effect' | 'list_shader_effects' | 'apply_shader_effect' | 'delete_shader_effect'
-  | 'check_job_status' | 'check_task_status' | 'get_active_task'
+  | 'check_job_status' | 'check_task_status'
   | 'list_caption_templates' | 'apply_caption_template' | 'save_caption_template'
   | 'save_current_caption_template' | 'delete_caption_template'
   | 'list_brand_kits' | 'get_brand_kit' | 'create_brand_kit' | 'update_brand_kit' | 'delete_brand_kit'
@@ -776,10 +710,6 @@ const edit = (title: string): ToolAnnotations => ({ title, readOnlyHint: false, 
 const seedingRead = (title: string): ToolAnnotations => ({ title, readOnlyHint: false, destructiveHint: false, openWorldHint: true });
 
 const TOOL_ANNOTATIONS = {
-  // Edits can cut, replace, or remove content in the project, so they are marked destructive.
-  autonomous_edit: edit('Hand off a full edit to Levea\'s agent'),
-  autonomous_edit_streaming: edit('Hand off a full edit to Levea\'s agent (live progress)'),
-  queue_edit: edit('Hand off a long edit to Levea\'s agent (queued)'),
   // Deterministic edits touch only the project's own scene (no URL fetching).
   create_shader_effect: write('Create shader effect'),
   list_shader_effects: read('List shader effects'),
@@ -787,7 +717,6 @@ const TOOL_ANNOTATIONS = {
   delete_shader_effect: destructive('Delete shader effect'),
   check_job_status: read('Check job status'),
   check_task_status: read('Check task status'),
-  get_active_task: read('Get active task'),
   list_caption_templates: read('List caption templates'),
   apply_caption_template: write('Apply caption template'),
   // Saving under a name already used replaces that template (the backend upserts by name): destructive.
@@ -879,17 +808,6 @@ function str(v: unknown): string | undefined {
   return typeof v === 'string' ? v : undefined;
 }
 
-
-function summarizeExec(r: ExecuteResult): string {
-  const head = r.success ? '✅' : r.status === 'running' ? '⏳' : '❌';
-  const lines = [`${head} ${r.message || r.reply || (r.success ? 'Done' : 'Failed')}`];
-  if (r.videoUrl) lines.push(`📹 ${r.videoUrl}`);
-  if (r.jobId !== undefined) lines.push(`🆔 job ${r.jobId}`);
-  const pid = r.projectId || r.project_id;
-  if (pid) lines.push(`project_id: ${pid}`);
-  if (r.status) lines.push(`status: ${r.status}`);
-  return lines.join('\n');
-}
 
 // Edit outcomes that carry success:false but are not errors: the client is
 // expected to continue (answer a question, poll pending work,
@@ -1167,40 +1085,6 @@ async function resolveHostFiles(a: Record<string, unknown>, ctx: DispatchCtx): P
 async function dispatch(name: string, input: Record<string, unknown>, ctx: DispatchCtx) {
   const a = FILE_PARAM_TOOLS.has(name) ? await resolveHostFiles(input, ctx) : input;
   switch (name) {
-    case 'autonomous_edit': {
-      if (!str(a.prompt)) return fail('❌ `prompt` is required for autonomous_edit.');
-      const r = await execute(buildEditBody(a, 'all'), ctx.signal, ctx.progress);
-      return ok(summarizeExec(r), r);
-    }
-
-    case 'autonomous_edit_streaming': {
-      if (!str(a.prompt)) return fail('❌ `prompt` is required for autonomous_edit_streaming.');
-      let eventCount = 0;
-      const t0 = Date.now();
-      const r = await executeStreaming(buildEditBody(a, 'all'), (ev) => {
-        const dataObj = (typeof ev.data === 'object' ? ev.data : { text: ev.data }) as Record<string, unknown>;
-        const typeStr = String(ev.event || dataObj.type || 'event');
-        if (typeStr === 'heartbeat') {
-          ctx.progress?.(`still working (${Math.round((Date.now() - t0) / 1000)} s elapsed)`);
-          return;
-        }
-        eventCount++;
-        const msg =
-          (dataObj.message as string | undefined) ||
-          (dataObj.phase as string | undefined) ||
-          (dataObj.summary as string | undefined) ||
-          typeStr;
-        ctx.progress?.(`${typeStr}: ${msg}`);
-      }, ctx.signal, ctx.progress);
-      return ok(summarizeExec(r), { ...r, eventCount });
-    }
-
-    case 'queue_edit': {
-      if (!str(a.prompt)) return fail('❌ `prompt` is required for queue_edit.');
-      const r = await queueEdit(buildEditBody(a, 'queue'));
-      return ok(summarizeAny('queue_edit', r), r);
-    }
-
     case 'create_shader_effect':
     case 'list_shader_effects':
     case 'apply_shader_effect':
@@ -1240,13 +1124,6 @@ async function dispatch(name: string, input: Record<string, unknown>, ctx: Dispa
       const detail = str(a.detail);
       const r = await getTaskStatus(id, id.startsWith('dc_'), ctx.signal, detail || undefined);
       return ok(summarizeAny(`task ${id}`, r), r);
-    }
-
-    case 'get_active_task': {
-      const pid = str(a.project_id);
-      if (!pid) return fail('❌ `project_id` is required.');
-      const r = await getActiveTask(pid);
-      return ok(summarizeAny(`active task for ${pid}`, r), r);
     }
 
     // Caption templates
@@ -1594,94 +1471,45 @@ function directResult(name: string, r: Record<string, unknown>, fallback: string
  * fresh instance per HTTP request inside `runWithLeveaConfig`.
  */
 /**
- * Levea's autonomous mode (Levea plans the edit itself) is opt-in on this
- * server since 0.8.0: by default the calling agent plans and the direct tools
- * execute. LEVEA_ENABLE_AUTONOMOUS=1 (or "true", as an MCPB boolean setting
- * sends it) lists these tools again, exactly as before. The backend, the web
- * app and the OpenClaw / Hermes / ChatGPT clients keep autonomous mode.
+ * The tools of Levea's former autonomous mode (Levea planned the edit from one
+ * prompt). Removed from this package: agents plan the edit and the direct tools
+ * run it. A client that still calls one gets the direct-tool path, not
+ * "unknown tool".
  */
-export const AUTONOMOUS_FLAG = 'LEVEA_ENABLE_AUTONOMOUS';
-export const AUTONOMOUS_TOOL_NAMES: ReadonlySet<string> = new Set(['autonomous_edit', 'autonomous_edit_streaming', 'queue_edit', 'get_active_task']);
+export const REMOVED_AUTONOMOUS_TOOL_NAMES: ReadonlySet<string> = new Set(['autonomous_edit', 'autonomous_edit_streaming', 'queue_edit', 'get_active_task']);
 
-export function autonomousEnabled(env: Record<string, string | undefined> = process.env): boolean {
-  const v = String(env[AUTONOMOUS_FLAG] ?? '').trim().toLowerCase();
-  return v === '1' || v === 'true';
+/** The direct-tool path, named in every answer to a removed tool. */
+export const DIRECT_TOOL_PATH = 'search_tools → source_map → execute_batch → render_preview → VERIFY_EDIT → EXPORT_VIDEO';
+
+/** The answer to a call of a removed autonomous tool: what to call instead. */
+export function removedAutonomousToolMessage(name: string): string {
+  return `❌ ${name} was removed: Levea no longer plans edits from a prompt for agents. You plan the edit and the direct tools run it: ${DIRECT_TOOL_PATH}. `
+    + 'Start with search_tools {} (or search_tools { query: "<what the user wants>" }); source_map { video_url } creates the project and shows the footage; '
+    + 'execute_batch runs the planned canonical actions on that project_id; render_preview shows the frames; VERIFY_EDIT checks the edit; EXPORT_VIDEO renders the MP4 (poll check_job_status). '
+    + 'A direct call that answered status "running" is followed with check_task_status { task_id: "dc_…" }.';
 }
 
-/** With autonomous mode off, the listed tools that name a hidden tool say the same without it. */
-const DIRECT_ONLY_TEXT: Readonly<Record<string, ReadonlyArray<readonly [string, string]>>> = {
-  check_task_status: [
-    ['Poll a queued edit by taskId (from queue_edit), or a direct call', 'Poll a direct call'],
-    ['Task id from queue_edit, or a "dc_…" id.', 'The "dc_…" taskId of a direct call that answered status "running".'],
-  ],
-  apply_caption_template: [[' (without autonomous_edit)', '']],
-  list_brand_kits: [['; pass an id as autonomous_edit brandId / projectBrandId', '; get_brand_kit returns one']],
-  asset_upload_url: [['on autonomous_edit / queue_edit / execute_batch / execute_action', 'on execute_batch / execute_action']],
-  save_skill: [
-    [
-      ' so the editor edits your way. search_skills lists it first, load_skill loads it, and autonomous_edit / queue_edit apply it when named in `skills` (or always, with frontmatter apply: always).',
-      '. search_skills lists it first and load_skill loads it.',
-    ],
-    ['Apply to every autonomous_edit (overrides frontmatter).', 'Save it with apply: always (overrides frontmatter).'],
-  ],
-};
-
-function withTextEdits(v: unknown, edits: ReadonlyArray<readonly [string, string]>): unknown {
-  if (typeof v === 'string') return edits.reduce((s, [from, to]) => s.split(from).join(to), v);
-  if (Array.isArray(v)) return v.map((x) => withTextEdits(x, edits));
-  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withTextEdits(x, edits)]));
-  return v;
-}
-
-/** The tools tools/list offers: every tool with autonomous mode on; without it, all but AUTONOMOUS_TOOL_NAMES. */
-export function listedTools(autonomous: boolean): typeof TOOLS {
-  if (autonomous) return TOOLS;
-  return TOOLS
-    .filter((t) => !AUTONOMOUS_TOOL_NAMES.has(t.name))
-    .map((t) => (DIRECT_ONLY_TEXT[t.name] ? withTextEdits(t, DIRECT_ONLY_TEXT[t.name]!) as (typeof TOOLS)[number] : t));
-}
-
-/**
- * The answer to a call of a hidden tool: what it is and who can list it, not
- * "unknown tool". A hosted server's caller does not run the process, so it is
- * told that it cannot turn the mode on there and where it can.
- */
-export function autonomousOffMessage(name: string, hosted: boolean): string {
-  const mode = `Levea's autonomous mode (${[...AUTONOMOUS_TOOL_NAMES].join(', ')})`;
-  const direct = 'The direct tools (search_tools, get_action_schema, execute_action, execute_batch, render_preview) are on.';
-  if (hosted) {
-    return `❌ ${name} is not offered on this hosted MCP server: ${mode} is off here, and a connected client cannot turn it on (${AUTONOMOUS_FLAG}=1 goes in the server's own environment, set by whoever runs it). The local package lists it with that variable set: npx -y levea-mcp-server, with ${AUTONOMOUS_FLAG}=1 and LEVEA_API_KEY in its env. ${direct}`;
-  }
-  return `❌ ${name} is off by default since levea-mcp-server 0.8.0: ${mode} is opt-in on this server. ${AUTONOMOUS_FLAG}=1 in the MCP server's environment turns it on. ${direct}`;
+/** The tools tools/list offers. */
+export function listedTools(): typeof TOOLS {
+  return TOOLS;
 }
 
 /**
  * Sent in the MCP `initialize` result: what the surface is and how it behaves,
  * so every client (Claude, Cursor, Codex, OpenClaw, Hermes, …) knows before its
- * first call. Facts only — the calling agent decides how to edit. Without
- * autonomous mode it describes only the tools the server lists.
+ * first call. Facts only — the calling agent decides how to edit.
  */
-export function mcpInstructions(autonomous: boolean, firstStep?: string): string {
+export function mcpInstructions(firstStep?: string): string {
   const first = typeof firstStep === 'string' ? firstStep.trim() : '';
   return [
-    ...(autonomous
-      ? [
-          'Levea is a cloud video editor with two modes:',
-          `- Direct tools (the primary path for agents; execute_action, execute_batch, render_preview, the shader-effect tools): you plan; Levea executes each action exactly as given and reports what happened. ${DIRECT_LOOP}`,
-          '- autonomous_edit (also autonomous_edit_streaming, queue_edit): delegate when you can\'t run your own look-and-fix loop. Levea plans and executes an edit from a natural-language prompt; it cannot see your conversation, so any script, notes or document text the user gave goes in reference_text, in full. Calling it again does not report progress: an edit that answers status "running" is polled with get_active_task { project_id } (queue_edit: check_task_status { task_id }).',
-        ]
-      : [
-          `Levea is a cloud video editor. You plan the edit; the direct tools (execute_action, execute_batch, render_preview, the shader-effect tools) execute each action exactly as given and report what happened. ${DIRECT_LOOP}`,
-        ]),
+    `Levea is a cloud video editor. You plan the edit; the direct tools (execute_action, execute_batch, render_preview, the shader-effect tools) execute each action exactly as given and report what happened. ${DIRECT_LOOP}`,
     ...(first ? [first] : []),
     ...SHARED_INSTRUCTIONS,
-    autonomous
-      ? 'The user\'s own skills: save_skill stores a SKILL.md (skill_md, or path with the local server) as "user/<slug>"; search_skills lists them first; autonomous_edit / queue_edit apply one via skills: ["user/<slug>"], or on every edit when its frontmatter says apply: always; load_skill returns it; delete_skill removes it.'
-      : 'The user\'s own skills: save_skill stores a SKILL.md (skill_md, or path with the local server) as "user/<slug>"; search_skills lists them first; load_skill returns it; delete_skill removes it.',
+    'The user\'s own skills: save_skill stores a SKILL.md (skill_md, or path with the local server) as "user/<slug>"; search_skills lists them first; load_skill returns it; delete_skill removes it.',
   ].join('\n');
 }
 
-/** The direct tools' look-and-fix loop, named in the instructions in both modes. */
+/** The direct tools' look-and-fix loop, named in the instructions. */
 const DIRECT_LOOP = 'Start with search_tools {}. Inspect the current project with timeline_view and source_map. Review source frames and dialogue before choosing cuts. Plan picture edits before timing captions and audio. Inspect changes with render_preview at cuts and titles, check the mix, then run VERIFY_EDIT. Repair findings and recheck before EXPORT_VIDEO. After export run FINAL_DELIVERY_CHECK. Report what remains unmeasured.';
 
 const SHARED_INSTRUCTIONS: readonly string[] = [
@@ -1711,24 +1539,23 @@ export interface LeveaMcpServer {
  * (LeveaClientConfig.firstStep), added to the instructions after the loop.
  */
 export function createLeveaMcpServer(opts: { localFiles?: boolean; hosted?: boolean; firstStep?: string | undefined } = {}): LeveaMcpServer {
-  const autonomous = autonomousEnabled();
-  const tools = listedTools(autonomous);
+  const tools = listedTools();
   const server = new Server(
     { name: 'levea-mcp-server', version: PKG_VERSION },
-    { capabilities: { tools: {} }, instructions: mcpInstructions(autonomous, opts.firstStep) }
+    { capabilities: { tools: {} }, instructions: mcpInstructions(opts.firstStep) }
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: tools as Tool[] }));
 
   server.setRequestHandler(CallToolRequestSchema, async (req: any, extra: any) => {
     const name = req.params.name;
+    if (typeof name === 'string' && REMOVED_AUTONOMOUS_TOOL_NAMES.has(name)) return fail(removedAutonomousToolMessage(name));
     if (typeof name !== 'string' || !TOOL_NAMES.has(name)) {
       throw new McpError(
         ErrorCode.InvalidParams,
         `Unknown tool "${String(name)}". tools/list has the ${tools.length} Levea tools; run a canonical action with execute_action { action: "${String(name)}" } (search_tools lists them).`,
       );
     }
-    if (!autonomous && AUTONOMOUS_TOOL_NAMES.has(name)) return fail(autonomousOffMessage(name, opts.hosted === true));
     const args = (req.params.arguments || {}) as Record<string, unknown>;
     const progressToken = req.params._meta?.progressToken;
     const ctx: DispatchCtx = {
