@@ -795,15 +795,31 @@ def handle_asset_upload_url(args: dict, **kwargs) -> str:
     try:
         args = args or {}
         file_name = _first_string(args.get("fileName"), args.get("filename"))
-        if not file_name:
+        action = _first_string(args.get("action"))
+        # The multipart steps name the upload by uploadId + key; only a start needs a file name.
+        if not file_name and (not action or action == "create"):
             return json.dumps({"success": False, "status": "error", "code": "MISSING_FILE_NAME",
                                "message": "Missing required parameter: fileName."})
-        body: dict = {"fileName": file_name}
+        body: dict = {}
+        if file_name:
+            body["fileName"] = file_name
         if args.get("contentType"):
             body["contentType"] = str(args["contentType"])
         project_id = _first_string(args.get("projectId"), args.get("project_id"))
         if project_id:
             body["projectId"] = project_id
+        file_size = args.get("fileSize")
+        if isinstance(file_size, int) and not isinstance(file_size, bool) and file_size > 0:
+            body["fileSize"] = file_size
+        if action:
+            body["action"] = action
+        for name in ("uploadId", "key"):
+            value = _first_string(args.get(name))
+            if value:
+                body[name] = value
+        for name in ("partNumbers", "parts"):
+            if isinstance(args.get(name), list):
+                body[name] = args[name]
         return _to_tool_result(_call_backend(
             "POST", "/assets/upload-url", body, label="asset_upload_url",
             require_message=False, require_verification=False, fallback_project_id=project_id))
@@ -1015,15 +1031,30 @@ READ_SKILL_RESOURCE_SCHEMA = {
 
 ASSET_UPLOAD_URL_SCHEMA = {
     "name": "levea_asset_upload_url",
-    "description": "Generate a presigned PUT upload URL to upload a local video, audio, or image file to Levea cloud storage, then pass the returned fileUrl as video_url or assets.",
+    "description": ("Upload a local video, audio, or image file to Levea cloud storage, then pass the returned fileUrl as "
+                    "video_url or assets. Pass fileSize: up to 5 GB the answer is one presigned PUT URL; over 5 GB (up to "
+                    "5 TiB) it is a multipart plan (uploadType 's3_multipart': uploadId, key, partSize, parts [{ partNumber, "
+                    "url, offset, length }]): PUT each part's bytes to its url, keep each ETag response header, sign more "
+                    "parts with action 'sign_parts', then call action 'complete' with every { partNumber, etag }."),
     "parameters": {
         "type": "object",
         "properties": {
-            "fileName": {"type": "string", "minLength": 1, "description": "File name (e.g. 'clip.mp4')."},
+            "fileName": {"type": "string", "minLength": 1, "description": "File name (e.g. 'clip.mp4'). Required to start an upload."},
             "contentType": {"type": "string", "description": "Optional MIME type (e.g. 'video/mp4')."},
             "projectId": {"type": "string", "description": "Optional project identifier."},
+            "fileSize": {"type": "integer", "minimum": 1, "description": "The file's exact size in bytes. Over 5 GB the answer is a multipart plan; also required by sign_parts and complete."},
+            "action": {"type": "string", "enum": ["create", "sign_parts", "list_parts", "complete", "abort"],
+                       "description": "Omit (or 'create') to start an upload. The other steps continue a multipart upload by uploadId + key."},
+            "uploadId": {"type": "string", "description": "The multipart upload id the start returned."},
+            "key": {"type": "string", "description": "The storage key the start returned."},
+            "partNumbers": {"type": "array", "items": {"type": "integer", "minimum": 1}, "maxItems": 100,
+                            "description": "sign_parts: the parts to sign (at most 100); without it the next parts storage does not hold yet are signed."},
+            "parts": {"type": "array",
+                      "items": {"type": "object", "properties": {"partNumber": {"type": "integer", "minimum": 1}, "etag": {"type": "string"}},
+                                "required": ["partNumber", "etag"], "additionalProperties": False},
+                      "description": "complete: every part with the ETag response header its PUT returned."},
         },
-        "required": ["fileName"],
+        "required": [],
         "additionalProperties": False,
     },
 }

@@ -627,16 +627,30 @@ const TOOL_DEFS: Tool[] = [
   // ── Assets ───────────────────────────────────────────────────────────────
   {
     name: 'asset_upload_url',
-    description: 'Signed upload URL for a file on the caller\'s own disk. Returns { uploadUrl, fileUrl }: PUT the bytes to uploadUrl, then pass fileUrl as video_url / in assets[]. A file the user attached in a chat (ChatGPT) needs no upload: pass it in `files` on execute_batch / execute_action.',
+    description: 'Signed upload URL for a file on the caller\'s own disk. Pass fileSize (bytes). Up to 5 GB it returns { uploadUrl, fileUrl }: PUT the bytes to uploadUrl, then pass fileUrl as video_url / in assets[]. Over 5 GB (any size up to 5 TiB) it returns a multipart plan { uploadType: "s3_multipart", uploadId, key, partSize, partCount, parts: [{ partNumber, url, offset, length }] }: PUT exactly bytes offset..offset+length-1 of the file to each part url (Content-Length = length) and keep each ETag response header; get more part URLs with { action: "sign_parts", uploadId, key, fileSize }; finish with { action: "complete", uploadId, key, fileSize, parts: [{ partNumber, etag }] }, then use fileUrl. A file the user attached in a chat (ChatGPT) needs no upload: pass it in `files` on execute_batch / execute_action.',
     inputSchema: {
       type: 'object',
       properties: {
-        fileName: { type: 'string' },
+        fileName: { type: 'string', description: 'File name (e.g. clip.mp4). Required to start an upload.' },
         fileType: { type: 'string', description: 'video | image | audio (from the extension if omitted).' },
         contentType: { type: 'string', description: 'MIME type, e.g. video/mp4.' },
         projectId: { type: 'string', description: 'Optional project to associate the asset with.' },
+        fileSize: { type: 'integer', minimum: 1, description: 'The file\'s exact size in bytes. Over 5 GB the answer is a multipart plan; sign_parts and complete need it again.' },
+        action: { type: 'string', enum: ['create', 'sign_parts', 'list_parts', 'complete', 'abort'], description: 'Omit (or "create") to start an upload. The other steps continue a multipart upload, named by uploadId + key: sign_parts (more part URLs, at most 100 per call), list_parts (what storage holds, to resume), complete, abort.' },
+        uploadId: { type: 'string', description: 'The multipart upload id the start returned.' },
+        key: { type: 'string', description: 'The storage key the start returned.' },
+        partNumbers: { type: 'array', items: { type: 'integer', minimum: 1 }, maxItems: 100, description: 'sign_parts: the parts to sign (at most 100). Without it the next parts storage does not hold yet are signed.' },
+        parts: {
+          type: 'array',
+          description: 'complete: every part with the ETag response header its PUT returned.',
+          items: {
+            type: 'object',
+            properties: { partNumber: { type: 'integer', minimum: 1 }, etag: { type: 'string' } },
+            required: ['partNumber', 'etag'],
+          },
+        },
       },
-      required: ['fileName'],
+      required: [],
     },
   },
   {
@@ -881,8 +895,12 @@ function resultContent(text: string, structured: unknown): McpContentBlock[] {
         ? { first_result: obj.first_result, ...compact }
         : compact;
       if (obj && typeof obj === 'object' && obj.workingMemory !== undefined) digest.workingMemory = obj.workingMemory;
+      // A multipart upload plan's part URLs are what the caller acts on: kept whole (a text-only client
+      // could not upload a part whose URL was dropped).
+      const keepParts = obj && typeof obj === 'object' && obj.uploadType === 's3_multipart' && Array.isArray(obj.parts);
+      if (keepParts) digest.parts = obj.parts;
       let d = JSON.stringify(digest);
-      if (d.length > TEXT_DATA_MAX_CHARS * 2 && obj.workingMemory === undefined) d = `${d.slice(0, TEXT_DATA_MAX_CHARS * 2)}…`;
+      if (d.length > TEXT_DATA_MAX_CHARS * 2 && obj.workingMemory === undefined && !keepParts) d = `${d.slice(0, TEXT_DATA_MAX_CHARS * 2)}…`;
       json = `${d}\n(digest of a ${json.length}-character result; the complete result is in structuredContent)`;
     }
   } catch (err) {
@@ -1234,12 +1252,21 @@ async function dispatch(name: string, input: Record<string, unknown>, ctx: Dispa
     // Assets
     case 'asset_upload_url': {
       const fn = str(a.fileName);
-      if (!fn) return fail('❌ `fileName` is required.');
+      const action = str(a.action);
+      // The multipart steps name the upload by uploadId + key; only a start needs a file name.
+      if (!fn && (!action || action === 'create')) return fail('❌ `fileName` is required.');
+      const fileSize = Number(a.fileSize);
       const r = await assetUploadUrl({
         fileName: fn,
         fileType: str(a.fileType),
         contentType: str(a.contentType),
         projectId: str(a.projectId),
+        ...(Number.isSafeInteger(fileSize) && fileSize > 0 ? { fileSize } : {}),
+        ...(action ? { action } : {}),
+        ...(str(a.uploadId) ? { uploadId: str(a.uploadId) } : {}),
+        ...(str(a.key) ? { key: str(a.key) } : {}),
+        ...(Array.isArray(a.partNumbers) ? { partNumbers: a.partNumbers } : {}),
+        ...(Array.isArray(a.parts) ? { parts: a.parts } : {}),
       });
       return ok(summarizeAny('asset_upload_url', r), r);
     }
