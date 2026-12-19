@@ -1,5 +1,14 @@
 # Changelog — levea-mcp-server
 
+## Unreleased
+
+### `asset_upload_url`: files of any size (multipart uploads over 5 GB)
+- New params: `fileSize` (the file's exact size in bytes), `action` (`create` default, `sign_parts`, `list_parts`, `complete`, `abort`), `uploadId`, `key`, `partNumbers`, `parts`. `fileName` is required only to start an upload (`required` is now empty in the schema; the tool still refuses a start without it).
+- Up to 5 GB the answer is unchanged: one signed PUT (`uploadType: "signed_put"`). Over 5 GB (any size up to the storage's 5 TiB ceiling) the backend answers with a multipart plan instead of `UPLOAD_REQUIRES_MULTIPART`: `{ uploadType: "s3_multipart", uploadId, key, fileUrl, partSize, partCount, parts: [{ partNumber, url, offset, length }], expiresInSec, signMore?, complete, abort, instructions }`. Parts are 64 MiB up to 625 GiB, then the smallest whole-MiB size that keeps the file within 10,000 parts (525 MiB at 5 TiB). The first 100 part URLs come with the plan; `{ action: "sign_parts", uploadId, key, fileSize, partNumbers? }` signs more (without `partNumbers`, the next parts storage does not hold yet). `{ action: "complete", uploadId, key, fileSize, parts: [{ partNumber, etag }] }` finishes it after checking every part against storage (`MULTIPART_PARTS_MISMATCH` otherwise); `list_parts` shows what storage holds (resume), `abort` drops the upload. Then pass `fileUrl` as `video_url` / `assets[].url` as before.
+- The text copy of a multipart plan keeps every part URL whole, so a client that reads only text can upload every part.
+- The OpenClaw plugin (`index.ts`) and the Hermes plugin (`levea_asset_upload_url`) take and forward the same params.
+- Needs the matching Levea backend (editor PR "uncapped source size"); an older backend ignores the new params and still answers `UPLOAD_REQUIRES_MULTIPART` over 5 GB.
+
 ## 0.8.13
 
 ### Removed: `run_script` (never published) and new call params on the direct tools

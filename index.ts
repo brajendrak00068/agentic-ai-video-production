@@ -707,17 +707,26 @@ export async function handleUniversalToolOperation(
   context: OperationContext = {},
 ): Promise<EditorResponse> {
   if (toolName === 'asset_upload_url') {
+    const action = firstString(params?.action);
     const fileName = firstString(params?.fileName, params?.filename);
-    if (!fileName) {
+    // The multipart steps (sign_parts / list_parts / complete / abort) name the upload by uploadId + key, not a file name.
+    if (!fileName && (!action || action === 'create')) {
       return { success: false, message: 'Missing required parameter: fileName.', code: 'MISSING_FILE_NAME' };
     }
+    const fileSize = Number(params?.fileSize ?? params?.file_size);
     return callBackend(
       'POST',
       '/assets/upload-url',
       {
-        fileName,
+        ...(fileName ? { fileName } : {}),
         ...(params?.contentType ? { contentType: String(params.contentType) } : {}),
         ...(params?.projectId || params?.project_id ? { projectId: String(params.projectId || params.project_id) } : {}),
+        ...(Number.isSafeInteger(fileSize) && fileSize > 0 ? { fileSize } : {}),
+        ...(action ? { action } : {}),
+        ...(params?.uploadId ? { uploadId: String(params.uploadId) } : {}),
+        ...(params?.key ? { key: String(params.key) } : {}),
+        ...(Array.isArray(params?.partNumbers) ? { partNumbers: params.partNumbers } : {}),
+        ...(Array.isArray(params?.parts) ? { parts: params.parts } : {}),
       },
       context,
       { label: 'asset_upload_url', requireMessage: false, requireVerification: false },
@@ -1256,15 +1265,20 @@ export default definePluginEntry({
     api.registerTool({
       name: 'asset_upload_url',
       label: 'Get Asset Upload URL',
-      description: 'Generate a presigned PUT upload URL to upload a local video, audio, or image file to Levea cloud storage, then pass the returned fileUrl as video_url or assets.',
+      description: 'Upload a local video, audio, or image file to Levea cloud storage, then pass the returned fileUrl as video_url or assets. Pass fileSize: up to 5 GB the answer is one presigned PUT URL; over 5 GB (any size the storage holds, up to 5 TiB) it is a multipart plan (uploadType "s3_multipart": uploadId, key, partSize, parts [{ partNumber, url, offset, length }]): PUT each part\'s bytes to its url, keep each ETag response header, sign more parts with action "sign_parts", then call action "complete" with every { partNumber, etag }.',
       parameters: {
         type: 'object',
         properties: {
-          fileName: { type: 'string', minLength: 1, description: 'File name (e.g. "clip.mp4").' },
+          fileName: { type: 'string', minLength: 1, description: 'File name (e.g. "clip.mp4"). Required to start an upload.' },
           contentType: { type: 'string', description: 'Optional MIME type (e.g. "video/mp4").' },
           projectId: { type: 'string', description: 'Optional project identifier.' },
+          fileSize: { type: 'integer', minimum: 1, description: 'The file\'s exact size in bytes. Over 5 GB the answer is a multipart plan; also required by sign_parts and complete.' },
+          action: { type: 'string', enum: ['create', 'sign_parts', 'list_parts', 'complete', 'abort'], description: 'Omit (or "create") to start an upload. The other steps continue a multipart upload by uploadId + key: sign_parts (more part URLs; partNumbers optional), list_parts (what storage holds, to resume), complete (with parts), abort.' },
+          uploadId: { type: 'string', description: 'The multipart upload id the start returned (sign_parts / list_parts / complete / abort).' },
+          key: { type: 'string', description: 'The storage key the start returned (sign_parts / list_parts / complete / abort).' },
+          partNumbers: { type: 'array', items: { type: 'integer', minimum: 1 }, maxItems: 100, description: 'sign_parts: the part numbers to sign (at most 100); without it the next parts storage does not hold yet are signed.' },
+          parts: { type: 'array', items: { type: 'object', properties: { partNumber: { type: 'integer', minimum: 1 }, etag: { type: 'string' } }, required: ['partNumber', 'etag'], additionalProperties: false }, description: 'complete: every part with the ETag response header its PUT returned.' },
         },
-        required: ['fileName'],
         additionalProperties: false,
       },
       execute: async (toolCallId: string, params: any, signal?: AbortSignal) =>
