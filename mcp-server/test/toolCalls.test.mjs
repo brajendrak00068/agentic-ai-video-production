@@ -61,6 +61,35 @@ test('a tool result carries its data as text too, so a client that reads only te
   assert.ok(r.content.length >= 2, 'summary and data should be separate text blocks');
 });
 
+test('asset_upload_url forwards fileSize and the multipart steps, and keeps every part URL in the text', async () => {
+  const bodies = [];
+  const parts = Array.from({ length: 100 }, (_, i) => ({ partNumber: i + 1, url: `https://s3.example/part/${i + 1}?X-Amz-Signature=${'f'.repeat(64)}`, offset: i * 67108864, length: 67108864 }));
+  const server = await backend((req, res) => {
+    let raw = '';
+    req.on('data', (d) => { raw += d; });
+    req.on('end', () => {
+      const body = JSON.parse(raw || '{}');
+      bodies.push({ path: req.url, body });
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(body.action === 'complete'
+        ? { success: true, uploaded: true, fileUrl: 'https://cdn.example/big.mov' }
+        : { success: true, uploadType: 's3_multipart', uploadId: 'up-1', key: 'me/p/1_big.mov', fileUrl: 'https://cdn.example/big.mov', partSize: 67108864, partCount: 320, parts, instructions: 'x'.repeat(2000) }));
+    });
+  });
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const started = await callTool(url, 'asset_upload_url', { fileName: 'big.mov', fileSize: 21474836480 });
+  const done = await callTool(url, 'asset_upload_url', { action: 'complete', uploadId: 'up-1', key: 'me/p/1_big.mov', fileSize: 21474836480, parts: [{ partNumber: 1, etag: 'e1' }] });
+  server.closeAllConnections(); server.close();
+  assert.ok(bodies[0].path.endsWith('/assets/upload-url'));
+  assert.equal(bodies[0].body.fileName, 'big.mov');
+  assert.equal(bodies[0].body.fileSize, 21474836480);
+  assert.deepEqual(bodies[1].body, { action: 'complete', uploadId: 'up-1', key: 'me/p/1_big.mov', fileSize: 21474836480, parts: [{ partNumber: 1, etag: 'e1' }] });
+  assert.equal(done.isError, undefined);
+  // A text-only client gets every part URL whole, even when the result is digested.
+  const text = started.content.slice(1).map((c) => c.text).join('\n');
+  for (const p of [parts[0], parts[57], parts[99]]) assert.ok(text.includes(p.url), `part ${p.partNumber} URL missing from the text`);
+});
+
 test('a finished export link stays whole in the text when the result is digested', async () => {
   // A presigned link is ~600 chars; cut short it loses its signature and does not open.
   const link = `https://bucket.example/exports/out_mastered.mp4?X-Amz-Credential=${'c'.repeat(300)}&X-Amz-Signature=${'f'.repeat(64)}`;
