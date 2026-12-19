@@ -1,6 +1,10 @@
 # Changelog — levea-mcp-server
 
-## Unreleased
+## 0.8.13
+
+### Removed: `run_script` (never published) and new call params on the direct tools
+- `run_script` and its scripting surface (added on main in #101, never published to npm) are removed (#104), matching the hosted backend (editor#2983): every script lowered into canonical actions `execute_batch` already takes.
+- `execute_action` / `execute_batch` declare the call-level params the server already accepted but the schemas did not list: `brand_kit_id` (edit under a brand kit: it fills only style params a step leaves unset; the reply's `brandKit` lists what it applied and what it kept as you set it), `brief` (the brief checklist; `VERIFY_EDIT` depth "program" judges the rendered program against it), `preview_timestamps`, `preview_region`, `style_package`.
 
 ### Removed: autonomous mode (agents always use the direct tools)
 - Owner decision (2026-12-19): agents edit with the direct tools only. Removed the four autonomous tools, `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit` and `get_active_task`, and the `LEVEA_ENABLE_AUTONOMOUS` variable that listed them (the `.mcpb` "Enable autonomous mode" setting and the MCP Registry `server.json` variable are gone too). Setting the variable no longer changes anything. The hosted endpoint has not offered these tools since 2026-12-16.
