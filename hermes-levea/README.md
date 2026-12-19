@@ -46,7 +46,7 @@ stdio instead (Node 18+):
 mcp_servers:
   levea:
     command: npx
-    args: ["-y", "levea-mcp-server@^0.8.12"]
+    args: ["-y", "levea-mcp-server@^0.8.13"]
     env:
       LEVEA_API_URL: "https://api.livecore.ai"
       LEVEA_API_KEY: "${LEVEA_API_KEY}"
@@ -65,7 +65,7 @@ Your agent plans the edit and the direct tools run it; Levea does not plan edits
 The `levea-mcp-server` surface (the hosted endpoint and the stdio fallback list the same tools by default):
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.12 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
+`levea-mcp-server` 0.8.13 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -85,7 +85,7 @@ The `levea-mcp-server` surface (the hosted endpoint and the stdio fallback list 
 
 37 tools. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
-<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.12); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
+<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.13); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
 See the
