@@ -7,14 +7,14 @@ For AI coding agents (and people) changing the code and docs in this repo: the o
 ## The tool surface has one source
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.12 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
+`levea-mcp-server` 0.8.12 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 <!-- surface:end -->
 
-- **Code:** `mcp-server/src/server.ts` — `TOOL_DEFS` (name, description, inputSchema), `TOOL_ANNOTATIONS` (title and hints, exhaustive over `TOOL_DEFS`), `AUTONOMOUS_TOOL_NAMES` + `listedTools(autonomous)` (what `tools/list` offers without / with `LEVEA_ENABLE_AUTONOMOUS`), `DIRECT_ONLY_TEXT` (description edits in the default list) and `mcpInstructions` (the `initialize` instructions).
-- **Snapshot:** `mcp-server/surface/` — what the built server actually answers to `initialize` + `tools/list`, in process (SDK in-memory transport, no network), in both modes: `index.json` (version, per mode: tool names in list order, title, annotations, description and schema hashes, instructions) and one JSON file per tool in `default/` and `autonomous/`. A snapshot diff in a PR is the review of a tool-surface change.
+- **Code:** `mcp-server/src/server.ts` — `TOOL_DEFS` (name, description, inputSchema), `TOOL_ANNOTATIONS` (title and hints, exhaustive over `TOOL_DEFS`), `listedTools()` (what `tools/list` offers), `mcpInstructions` (the `initialize` instructions) and `REMOVED_AUTONOMOUS_TOOL_NAMES` + `removedAutonomousToolMessage` (the answer to a call of a tool of the removed autonomous mode: the direct-tool path, not "unknown tool").
+- **Snapshot:** `mcp-server/surface/` — what the built server actually answers to `initialize` + `tools/list`, in process (SDK in-memory transport, no network): `index.json` (version, tool names in list order, title, annotations, description and schema hashes, instructions) and one JSON file per tool in `default/`. A snapshot diff in a PR is the review of a tool-surface change.
 - **Docs and manifests** read only the snapshot. Never type a tool name list, a tool table or a tool count into a doc by hand; put a generated block there instead.
 
-The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) serves the published npm package with the default list: autonomous mode is never on there (owner decision), so docs and plugin manifests that point at the hosted endpoint describe the direct tools first and autonomous mode as an opt-in of the local package.
+The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) serves the published npm package, so it lists exactly the snapshot. Agents always use the direct tools (owner decision, 2026-12-19): no agent-facing surface in this repo offers or documents Levea planning an edit from a prompt. The one exception is the ChatGPT GPT Action kit (`chatgpt/openapi.json`, `LEVEA_CHATGPT_ACTION_SPEC.json`), which has no direct-tool operation yet.
 
 ## Changing a tool
 
@@ -24,7 +24,7 @@ The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) serves the publi
 4. Renamed or removed a tool? Add it to `TOOL_ALIASES` in `scripts/surface-config.mjs` with a note and the replacement; the docs test then fails on any doc that still names it without saying it was removed or renamed.
 5. `npm test`, and add a `mcp-server/CHANGELOG.md` entry. `npm run surface:changelog` prints the tool-surface diff against `origin/main` (added / removed tools, changed descriptions, schemas, annotations, instructions) to paste in.
 
-Edit request fields of `autonomous_edit` have their own source, `contract/edit-contract.json`, propagated by `node scripts/sync-contract.mjs` (see [CONTRIBUTING.md](./CONTRIBUTING.md)).
+The natural-language request fields of the ChatGPT GPT Action kit have their own source, `contract/edit-contract.json`, propagated to `chatgpt/openapi.json` and `LEVEA_CHATGPT_ACTION_SPEC.json` by `node scripts/sync-contract.mjs` (see [CONTRIBUTING.md](./CONTRIBUTING.md)).
 
 ## Generated vs. hand-written
 

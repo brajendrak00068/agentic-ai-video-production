@@ -2,7 +2,7 @@ name: levea-video-editor
 version: 1.1.9
 manifest_version: 2
 # surface:start name=hermes-description (generated: npm run docs:generate in mcp-server/)
-description: "AI video editor and agentic video editing agent via Levea for creators, podcasters and marketing teams: turn long videos, podcasts and interviews into Shorts, Reels and TikToks (trim, 9:16 active-speaker reframe, animated captions, B-roll, multicam, audio cleanup, voiceover, music, color grading, motion graphics, MP4 export). Two ways to drive it: direct canonical actions with rendered-frame previews (the same direct tools as levea-mcp-server 0.8.12), or one natural-language brief that Levea plans, verifies on the rendered frames and exports. Includes durable queue and status polling tools."
+description: "AI video editor and agentic video editing agent via Levea for creators, podcasters and marketing teams: turn long videos, podcasts and interviews into Shorts, Reels and TikToks (trim, 9:16 active-speaker reframe, animated captions, B-roll, multicam, audio cleanup, voiceover, music, color grading, motion graphics, MP4 export). Your agent plans the edit and drives Levea's direct canonical actions with rendered-frame previews (the same direct tools as levea-mcp-server 0.8.12), then exports. Includes job and task status polling tools."
 # surface:end
 author: levea_ai
 license: MIT
@@ -14,7 +14,6 @@ tags:
   - video-editing
   - ai-video-editing
   - agentic-video-editing
-  - autonomous-video-editor
   - natural-language-video-editing
   - prompt-based-video-editing
   - podcast-editor
@@ -110,11 +109,8 @@ tags:
   - clips
   - captions
 provides_tools:
-  - levea_video_edit
-  - levea_queue_edit
   - levea_job_status
   - levea_task_status
-  - levea_active_task
   - levea_search_tools
   - levea_get_action_schema
   - levea_execute_action

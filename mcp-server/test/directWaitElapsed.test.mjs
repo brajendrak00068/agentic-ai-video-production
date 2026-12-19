@@ -21,7 +21,7 @@ test('execute_batch still running reports the whole call as its wait, the slow f
   });
   await new Promise((r) => backend.listen(0, '127.0.0.1', r));
   const child = spawn(process.execPath, [new URL('../dist/index.js', import.meta.url).pathname], {
-    env: { ...process.env, LEVEA_API_URL: `http://127.0.0.1:${backend.address().port}`, LEVEA_API_KEY: 'test-key-123456', LEVEA_TELEMETRY: 'off', LEVEA_ENABLE_AUTONOMOUS: '', LEVEA_REQUEST_TIMEOUT_MS: '5000' },
+    env: { ...process.env, LEVEA_API_URL: `http://127.0.0.1:${backend.address().port}`, LEVEA_API_KEY: 'test-key-123456', LEVEA_TELEMETRY: 'off', LEVEA_REQUEST_TIMEOUT_MS: '5000' },
     stdio: ['pipe', 'pipe', 'ignore'],
   });
   const send = (m) => child.stdin.write(`${JSON.stringify(m)}\n`);

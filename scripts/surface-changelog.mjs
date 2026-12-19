@@ -19,7 +19,7 @@ const show = (rel) => { try { return git('show', `${ref}:mcp-server/surface/${re
 const now = loadSurface();
 const beforeText = show('index.json');
 if (!beforeText) {
-  console.log(`No tool snapshot at ${ref} (mcp-server/surface/index.json); nothing to compare. Current: levea-mcp-server ${now.version}, ${now.defaultNames.length} tools by default, ${now.allNames.length} with autonomous mode.`);
+  console.log(`No tool snapshot at ${ref} (mcp-server/surface/index.json); nothing to compare. Current: levea-mcp-server ${now.version}, ${now.defaultNames.length} tools.`);
   process.exit(0);
 }
 const before = JSON.parse(beforeText);
@@ -27,6 +27,14 @@ const out = [`### Tool surface: ${before.version} (${ref}) → ${now.version}`];
 let changes = 0;
 for (const [mode, m] of Object.entries(now.index.modes)) {
   const b = before.modes?.[mode];
+  // Tools only an older snapshot's opt-in mode listed are gone too.
+  if (b && mode === 'default') {
+    const listed = new Set(m.tools.map((t) => t.name));
+    for (const [om, ov] of Object.entries(before.modes ?? {})) {
+      if (om === mode) continue;
+      for (const t of ov.tools ?? []) if (!listed.has(t.name) && !b.tools.some((x) => x.name === t.name)) b.tools.push(t);
+    }
+  }
   const lines = [];
   const bTools = new Map((b?.tools ?? []).map((t) => [t.name, t]));
   const nTools = new Map(m.tools.map((t) => [t.name, t]));
@@ -48,7 +56,7 @@ for (const [mode, m] of Object.entries(now.index.modes)) {
   if (b && b.count !== m.count) lines.push(`- ${b.count} → ${m.count} tools.`);
   if (lines.length) {
     changes += lines.length;
-    out.push('', `**${mode === 'default' ? 'Default (hosted endpoint and npx)' : 'With LEVEA_ENABLE_AUTONOMOUS=1'}**`, ...lines);
+    out.push('', `**${mode === 'default' ? 'Hosted endpoint and npx' : mode}**`, ...lines);
   }
 }
 if (!changes) out.push('', 'No tool-surface changes.');

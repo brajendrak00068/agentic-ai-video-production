@@ -20,8 +20,8 @@ This skill calls the Levea (`livecore.ai`) cloud GPU video editing service. Pick
 - **Option B — OpenClaw Plugin or Local stdio MCP (`LEVEA_API_KEY`):**
   1. Install the tool plugin if not already installed: `openclaw plugins install clawhub:openclaw-ai-video-editor` (OpenClaw) or `npx -y levea-mcp-server` (local stdio MCP).
   2. Sign up and generate a free API key at https://livecore.ai/?openclaw=1&utm_source=clawhub&utm_medium=skill&utm_campaign=after-effects-motion-graphics
-  3. Provide the key: set `apiKey` in the OpenClaw plugin config, or set `LEVEA_API_KEY` in the MCP server config (`LEVEA_API_URL` is optional and defaults to `https://api.livecore.ai`; set `LEVEA_ENABLE_AUTONOMOUS=1` on the local stdio server to also list `autonomous_edit`).
-  4. Describe the edit you want in plain language; the tool returns a project ID and, after export, an MP4 URL.
+  3. Provide the key: set `apiKey` in the OpenClaw plugin config, or set `LEVEA_API_KEY` in the MCP server config (`LEVEA_API_URL` is optional and defaults to `https://api.livecore.ai`).
+  4. Call `source_map` with your `video_url`: it creates a project and returns its project ID (pass it as `project_id` on every later call); `EXPORT_VIDEO` returns the MP4 URL.
 
 ## When to use
 
@@ -34,40 +34,27 @@ This skill calls the Levea (`livecore.ai`) cloud GPU video editing service. Pick
 
 <!-- surface:start name=skill-surface -->
 **On the Levea MCP server** (`https://api.livecore.ai/api/v1/misc/mcp`, or `npx -y levea-mcp-server`): your agent plans the edit and the direct tools run it — `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`, with `get_action_schema` for exact params and `search_skills` / `load_skill` for craft playbooks.
-`levea-mcp-server` 0.8.12 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`) and is not offered on the hosted endpoint.
+`levea-mcp-server` 0.8.12 lists 37 tools, the same on the hosted endpoint and with npx; Levea does not plan edits from a prompt for agents (the old autonomous tools were removed).
 <!-- surface:end -->
 
-Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_skills` / `load_skill` + `execute_action` / `execute_batch` for direct canonical control (the MCP server's default). On the MCP server, `autonomous_edit` is listed only when its environment sets `LEVEA_ENABLE_AUTONOMOUS=1`.
-
-### Tool parameters
-
-<!-- edit-contract:start (generated from contract/edit-contract.json — edit that file, then run node scripts/sync-contract.mjs) -->
-- `prompt` (string, required): Description of the video edit to perform, in the user's own words.
-- `project_id` (string, optional): Project identifier returned by a prior call; reuse it for every follow-up edit on the same video.
-- `video_url` (string, optional): Public source video URL when starting a new project.
-- `assets` (array, optional): Input media (video, image, audio) as public HTTP/HTTPS URLs.
-- `reference_text` (string, optional): Any script, notes, outline or document text the user gave for this video, in full (Levea cannot see your conversation).
-- `scene` (object, optional): Existing scene/timeline state to continue editing (advanced).
-- `captionTemplatePreset` (string, optional): Caption template id to apply: a builtin slug (e.g. `hormozi`, `viral-pop`, `karaoke`) or a saved template id. With the MCP server, `list_caption_templates` lists the exact ids; elsewhere, name the look in the prompt.
-- `captionTemplateMode` (string, optional): How to apply `captionTemplatePreset`: one of `add`, `recreate`, `style`, `translate`, `clear`, `remove_fillers`.
-- `workingMemory` (object, optional): `workingMemory` from an earlier edit result on this project; send it back unchanged to continue from that turn.
-- `attachedImages` (array, optional): Reference image URLs for planning (style, branding).
-- `style_reference_url` (string, optional): A reference video whose editing style the result should match (pacing, captions, framing, zooms, transitions, grade).
-- `skills` (array, optional): Your own saved skills (save_skill) to apply to this edit, as "user/<slug>" ids. Skills saved with apply: always are applied to every edit without being named.
-- `flaggedIssues` (array, optional): Specific problems the user flagged that this run must fix.
-- `brandId` (string, optional): Brand kit to apply to this call.
-- `projectBrandId` (string, optional): Default brand kit for the project; persists across calls.
-- `core_only` (boolean, optional): Return only rendering-essential scene fields (smaller responses).
-<!-- edit-contract:end -->
+Plan the edit yourself and drive Levea's direct tools: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO` (the same tools on the MCP server and in the OpenClaw plugin). Call `search_skills` / `load_skill` for this craft's playbook, `get_action_schema` for exact params, then run the planned canonical actions with `execute_batch` and check them with `render_preview`.
 
 ### Example tool input
 
+For "Open with a 3D extruded chrome title that says LAUNCH DAY with a dolly-in camera move, then a gold stroked circle with a 5-copy repeater that draws on via trim_end from 0 to 1 over 2 seconds", plan the edit as canonical actions:
+
 ```json
 {
-  "prompt": "Open with a 3D extruded chrome title that says LAUNCH DAY with a dolly-in camera move, add a gold stroked circle with a 5-copy repeater that draws in via trim_end from 0 to 1 over 2 seconds, and export as MP4.",
-  "project_id": "project_example_01"
+  "project_id": "project_example_01",
+  "actions": [
+    { "action": "PLAN_MOTION_GRAPHICS", "params": { "intent": "Open on the launch title", "start_time": 0, "duration": 4, "title_3d": { "text": "LAUNCH DAY", "material": "chrome", "camera_move": "dolly_in" } } },
+    { "action": "CREATE_LAYER", "params": { "type": "shape", "shape": "circle", "stroke_only": true, "border_width": 6, "border_color": "#D4AF37", "repeater_count": 5, "repeater_scale": 1.15, "trim_end": 0, "width": 320, "height": 320, "start_time": 4, "duration": 4 } },
+    { "action": "SET_KEYFRAME", "params": { "layer_id": "@last", "property": "trim_end", "t": 6, "value": 1, "easing": "easy_ease" } }
+  ]
 }
 ```
+
+(An `execute_batch` call; check each action's params with `get_action_schema`.)
 
 ## Capabilities
 
@@ -82,13 +69,14 @@ Use the registered `ai-video-editor` (OpenClaw plugin) tool, or call `search_ski
 - Lottie: `EXPORT_LOTTIE { format: "json" | "lottie" }` writes the timeline's shape, text, solid, image, null and group layers with their keyframes, eases, motion paths, masks and mattes as Bodymovin JSON or dotLottie; `IMPORT_LOTTIE { lottie_url | lottie_json }` turns a Lottie file into editable layers in one group. Both list what did not convert in `outputs.unconverted` (video, audio, effects and 3D do not export).
 - Keyframe references: `@kf:<layer>.<property>[<index> | <seconds>s]` names a keyframe in `MOVE_KEYFRAME`, `REMOVE_KEYFRAME` or `SET_KEYFRAME` (negative index counts from the end) and fills `layer_id` / `property` when the step leaves them out.
 
-## Response fields
+## Response fields (direct calls)
 
-- `success` (boolean): True when the edit and verification passed.
-- `status` (string): One of `completed`, `waiting`, `awaiting_input`, or `failed`.
-- `projectId` (string): Active project identifier for subsequent edits.
-- `projectRevision` (number): Committed project revision number.
-- `videoUrl` (string, optional): Rendered MP4 download URL when export completes.
-- `verificationReport` (object): `status` is `verified`, `rejected`, `unverified`, or `not_applicable`, with each failed check and what repair tried.
-- `qualityNotes` (array, optional): Advisory notes about the result.
-- `jobId` (string, optional): Async render job identifier for status polling via `check_job_status`.
+- `success` (boolean): every step ran (a batch is atomic unless `allow_partial` is set).
+- `status` (string): `completed`; `running` (the call outlived the wait and keeps running: follow its `dc_…` `taskId` with `check_task_status`, or resend the identical call, which is never applied twice); or a failure with `failureCode` (`INVALID_PARAMS` lists every bad param before anything runs; `BATCH_STEP_FAILED` names `failedStepIndex`, nothing saved).
+- `projectId` (string): the project; pass it as `project_id` on every later call.
+- `stepReceipts` (array): one receipt per step, listing `createdLayerIds`.
+- `finishingApplied` / `structuralChanges`: what the structural finishing pass (safe zones, timeline reconcile, layout) changed after the steps.
+- `jobId` (string, optional): an export still rendering; poll `check_job_status` with `wait: true`.
+- `videoUrl` (string, optional): the exported file.
+
+Results are unverified until you look: check them with `render_preview` and `VERIFY_EDIT` before `EXPORT_VIDEO`.

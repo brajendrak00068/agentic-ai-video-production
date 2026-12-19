@@ -9,7 +9,7 @@ import {createLeveaMcpServer} from '../dist/server.js';
 for (const hosted of [true, false]) test('direct discovery, hosted=' + hosted, async t => {
   const saved = {...process.env};
   t.after(() => { process.env = saved; });
-  Object.assign(process.env, {LEVEA_API_URL:'http://test.invalid', LEVEA_API_KEY:'test', LEVEA_TELEMETRY:'off', LEVEA_ENABLE_AUTONOMOUS:''});
+  Object.assign(process.env, {LEVEA_API_URL:'http://test.invalid', LEVEA_API_KEY:'test', LEVEA_TELEMETRY:'off'});
   const bodies = [];
   t.mock.method(http, 'request', (_url, _opts, cb) => {
     const req = new PassThrough();

@@ -1,15 +1,16 @@
-// Autonomous mode is opt-in since 0.8.0: without LEVEA_ENABLE_AUTONOMOUS the
-// server lists only the direct tools, describes only them, and answers a call
-// of a hidden tool with the flag that turns it on. Runs against the built
-// package: `npm run build && npm test`.
+// Levea's autonomous mode (autonomous_edit, autonomous_edit_streaming,
+// queue_edit, get_active_task) was removed: the server lists only the direct
+// tools, describes only them, and answers a call of a removed tool with the
+// direct-tool path, never "unknown tool". Runs against the built package:
+// `npm run build && npm test`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { TOOLS, AUTONOMOUS_TOOL_NAMES, listedTools, autonomousEnabled, handleLeveaMcpHttpRequest } from '../dist/server.js';
+import { TOOLS, REMOVED_AUTONOMOUS_TOOL_NAMES, DIRECT_TOOL_PATH, listedTools, handleLeveaMcpHttpRequest } from '../dist/server.js';
 
-const HIDDEN = ['autonomous_edit', 'autonomous_edit_streaming', 'queue_edit', 'get_active_task'];
+const REMOVED = ['autonomous_edit', 'autonomous_edit_streaming', 'queue_edit', 'get_active_task'];
 
 /** initialize + tools/list (+ one optional tools/call) against the stdio server; returns the three results. */
 async function session(env, call) {
@@ -51,41 +52,41 @@ async function session(env, call) {
   return { init: results[1], list: results[2], call: results[3], posts };
 }
 
-test('the flag reads 1 or true; anything else is off', () => {
-  assert.deepEqual([...AUTONOMOUS_TOOL_NAMES].sort(), [...HIDDEN].sort());
-  for (const v of ['1', 'true', 'TRUE', ' 1 ']) assert.equal(autonomousEnabled({ LEVEA_ENABLE_AUTONOMOUS: v }), true, v);
-  for (const v of [undefined, '', '0', 'false', 'yes']) assert.equal(autonomousEnabled({ LEVEA_ENABLE_AUTONOMOUS: v }), false, String(v));
+test('the removed names are exactly the four autonomous tools, and none is a tool', () => {
+  assert.deepEqual([...REMOVED_AUTONOMOUS_TOOL_NAMES].sort(), [...REMOVED].sort());
+  const names = TOOLS.map((t) => t.name);
+  for (const r of REMOVED) assert.ok(!names.includes(r), `${r} is still a tool`);
+  assert.deepEqual(listedTools(), TOOLS);
 });
 
-test('by default tools/list has none of the autonomous tools; with the flag it is the full list as before', async () => {
-  const off = await session({ LEVEA_ENABLE_AUTONOMOUS: '' });
-  const offNames = off.list.tools.map((t) => t.name);
-  for (const h of HIDDEN) assert.ok(!offNames.includes(h), `${h} is listed without the flag`);
-  assert.deepEqual(offNames, TOOLS.map((t) => t.name).filter((n) => !HIDDEN.includes(n)));
-
-  const on = await session({ LEVEA_ENABLE_AUTONOMOUS: '1' });
-  assert.deepEqual(on.list.tools, JSON.parse(JSON.stringify(TOOLS)));
-});
-
-test('without the flag, no listed tool names a hidden one anywhere in its description or schema', () => {
-  for (const t of listedTools(false)) {
-    const text = JSON.stringify(t);
-    for (const h of HIDDEN) assert.ok(!text.includes(h), `${t.name} still names ${h}`);
+test('tools/list is every tool, even with the old LEVEA_ENABLE_AUTONOMOUS variable set', async () => {
+  for (const v of ['', '1']) {
+    const s = await session({ LEVEA_ENABLE_AUTONOMOUS: v });
+    assert.deepEqual(s.list.tools, JSON.parse(JSON.stringify(TOOLS)), `LEVEA_ENABLE_AUTONOMOUS=${v}`);
   }
 });
 
-test('calling a hidden tool without the flag is a tool error naming the flag, and nothing reaches the backend', async () => {
-  const r = await session({ LEVEA_ENABLE_AUTONOMOUS: '' }, { name: 'autonomous_edit', arguments: { prompt: 'x', video_url: 'https://example.com/a.mp4' } });
-  assert.equal(r.call.isError, true);
-  const text = r.call.content.map((c) => c.text).join('\n');
-  assert.ok(text.includes('autonomous_edit is off by default'), text);
-  assert.ok(text.includes('LEVEA_ENABLE_AUTONOMOUS=1'), text);
-  assert.ok(!text.includes('Unknown tool'), text);
-  assert.equal(r.posts, 0);
+test('no tool names a removed one anywhere in its description or schema', () => {
+  for (const t of TOOLS) {
+    const text = JSON.stringify(t);
+    for (const r of REMOVED) assert.ok(!text.includes(r), `${t.name} still names ${r}`);
+  }
 });
 
-test('on a hosted (HTTP) server, a hidden tool says the caller cannot turn it on there, and where it can', async () => {
-  delete process.env.LEVEA_ENABLE_AUTONOMOUS;
+for (const name of REMOVED) {
+  test(`calling ${name} is a tool error naming the direct-tool path, and nothing reaches the backend`, async () => {
+    const r = await session({ LEVEA_ENABLE_AUTONOMOUS: '1' }, { name, arguments: { prompt: 'x', project_id: 'p', video_url: 'https://example.com/a.mp4' } });
+    assert.equal(r.call.isError, true);
+    const text = r.call.content.map((c) => c.text).join('\n');
+    assert.ok(text.includes(`${name} was removed`), text);
+    assert.ok(text.includes(DIRECT_TOOL_PATH), text);
+    assert.ok(!text.includes('Unknown tool'), text);
+    assert.ok(!text.includes('LEVEA_ENABLE_AUTONOMOUS'), text);
+    assert.equal(r.posts, 0);
+  });
+}
+
+test('on a hosted (HTTP) server, a removed tool answers the same direct-tool path', async () => {
   let posts = 0;
   const backend = http.createServer((req, res) => { posts++; req.resume(); req.on('end', () => res.end('{}')); });
   await new Promise((r) => backend.listen(0, '127.0.0.1', r));
@@ -108,10 +109,8 @@ test('on a hosted (HTTP) server, a hidden tool says the caller cannot turn it on
     const msg = JSON.parse(line.startsWith('data: ') ? line.slice(6) : line);
     assert.equal(msg.result.isError, true, body);
     const text = msg.result.content.map((c) => c.text).join('\n');
-    assert.ok(text.includes('queue_edit is not offered on this hosted MCP server'), text);
-    assert.ok(text.includes('a connected client cannot turn it on'), text);
-    assert.ok(text.includes('npx -y levea-mcp-server'), text);
-    assert.ok(!text.includes('is off by default'), text);
+    assert.ok(text.includes('queue_edit was removed'), text);
+    assert.ok(text.includes(DIRECT_TOOL_PATH), text);
     assert.equal(posts, 0);
   } finally {
     mcp.close();
@@ -119,16 +118,16 @@ test('on a hosted (HTTP) server, a hidden tool says the caller cannot turn it on
   }
 });
 
-test('the initialize instructions match the flag state', async () => {
-  const off = (await session({ LEVEA_ENABLE_AUTONOMOUS: '' })).init.instructions;
-  for (const h of HIDDEN) assert.ok(!off.includes(h), `instructions name ${h} without the flag`);
-  assert.ok(off.includes('execute_batch'));
-  const on = (await session({ LEVEA_ENABLE_AUTONOMOUS: '1' })).init.instructions;
-  assert.ok(on.startsWith('Levea is a cloud video editor with two modes:'), on);
-  assert.ok(on.includes('get_active_task { project_id }'));
+test('the initialize instructions describe only the direct tools, whatever the old variable says', async () => {
+  for (const v of ['', '1']) {
+    const ins = (await session({ LEVEA_ENABLE_AUTONOMOUS: v })).init.instructions;
+    for (const r of REMOVED) assert.ok(!ins.includes(r), `instructions name ${r}`);
+    assert.ok(ins.startsWith('Levea is a cloud video editor. You plan the edit'), ins);
+    assert.ok(ins.includes('execute_batch'));
+  }
 });
 
-test('manifest.json lists exactly the default tools, with the server\'s own descriptions', () => {
+test('manifest.json lists exactly the tools, with the server\'s own descriptions', () => {
   const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
-  assert.deepEqual(manifest.tools, listedTools(false).map((t) => ({ name: t.name, description: t.description })));
+  assert.deepEqual(manifest.tools, listedTools().map((t) => ({ name: t.name, description: t.description })));
 });

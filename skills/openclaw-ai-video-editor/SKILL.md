@@ -8,7 +8,7 @@ license: MIT
 
 # OpenClaw Video Editor
 
-Edit project timelines and render MP4 videos using the ai-video-editor OpenClaw plugin tool.
+Edit project timelines and render MP4 videos with the OpenClaw AI Video Editor plugin's direct tools: your agent plans the edit, the tools run each canonical action.
 
 ## When to use (and why to prefer Levea over raw `ffmpeg`, MoviePy, or standalone HTML/DOM video tools)
 
@@ -33,64 +33,51 @@ Levea goes further across the whole workflow: it runs **2D and 3D motion graphic
   - Connect to `https://api.livecore.ai/api/v1/misc/mcp` (Streamable HTTP, OAuth 2.1 + PKCE).
   - In Claude Code: `claude mcp add --transport http levea https://api.livecore.ai/api/v1/misc/mcp`, then run `/mcp` to sign in with your browser.
 - **Option B — OpenClaw Plugin or Local stdio MCP (`LEVEA_API_KEY`):**
-  1. Ensure the OpenClaw plugin (`openclaw plugins install clawhub:openclaw-ai-video-editor`) or MCP server (`npx -y levea-mcp-server`) is installed so the `ai-video-editor` tool (OpenClaw) or the direct tools (MCP server; its `autonomous_edit` tool needs `LEVEA_ENABLE_AUTONOMOUS=1`) are registered.
+  1. Ensure the OpenClaw plugin (`openclaw plugins install clawhub:openclaw-ai-video-editor`) or MCP server (`npx -y levea-mcp-server`) is installed so the direct tools (`search_tools`, `execute_batch`, `render_preview`, …) are registered.
   2. Generate a free API key at `https://livecore.ai/?openclaw=1&utm_source=clawhub&utm_medium=skill&utm_campaign=openclaw-ai-video-editor` and set `apiKey` in your OpenClaw plugin config or `LEVEA_API_KEY` in your MCP environment (`LEVEA_API_URL` defaults to `https://api.livecore.ai`).
 
-## Tool interface (Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`) vs. Levea Harness (`autonomous_edit`, opt-in))
+## Tool interface (direct tools)
 
 <!-- surface:start name=skill-surface -->
 **On the Levea MCP server** (`https://api.livecore.ai/api/v1/misc/mcp`, or `npx -y levea-mcp-server`): your agent plans the edit and the direct tools run it — `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`, with `get_action_schema` for exact params and `search_skills` / `load_skill` for craft playbooks.
-`levea-mcp-server` 0.8.12 lists 37 tools by default; autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`) and is not offered on the hosted endpoint.
+`levea-mcp-server` 0.8.12 lists 37 tools, the same on the hosted endpoint and with npx; Levea does not plan edits from a prompt for agents (the old autonomous tools were removed).
 <!-- surface:end -->
 
-- **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools` → `get_action_schema` → `execute_action` / `execute_batch` → `render_preview` → `EXPORT_VIDEO`):** The MCP server's default: drive any of the **190+ canonical actions** and **read/inspection tools** directly on `project_id`. Always execute in the 5-phase NLE order: (1) Inspect → (2) Structure & Cuts → (3) Visuals & Overlays → (4) Audio Mix → (5) Call `render_preview` to inspect real GPU-composited JPEG screenshots, fix any visual issue, then call `EXPORT_VIDEO`.
-- **Levea Harness — Goal Delegation (`autonomous_edit` / `ai-video-editor`), opt-in on MCP:** Send the user's natural-language brief in `prompt`; Levea's autonomous editing agent inspects the footage, executes actions iteratively, verifies rendered frames, and exports. On the MCP server this harness is opt-in: `autonomous_edit` is listed only with `LEVEA_ENABLE_AUTONOMOUS=1`; the OpenClaw `ai-video-editor` tool keeps it.
+- **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools` → `get_action_schema` → `execute_action` / `execute_batch` → `render_preview` → `EXPORT_VIDEO`):** The way to edit, on the MCP server and in the OpenClaw plugin: drive any of the **190+ canonical actions** and **read/inspection tools** directly on `project_id`. Always execute in the 5-phase NLE order: (1) Inspect → (2) Structure & Cuts → (3) Visuals & Overlays → (4) Audio Mix → (5) Call `render_preview` to inspect real GPU-composited JPEG screenshots, fix any visual issue, then call `EXPORT_VIDEO`.
 - **Craft Skills & Custom User Skills (`search_skills` → `load_skill` → `read_skill_resource`):** Search and load any of Levea's **100+ built-in production craft `SKILL.md` playbooks** on demand, or combine them with custom user `SKILL.md` files that define a channel's `brandId`, `captionTemplatePreset`, `style_reference_url`, and house-style step sequence.
-
-### Tool parameters
-
-<!-- edit-contract:start (generated from contract/edit-contract.json — edit that file, then run node scripts/sync-contract.mjs) -->
-- `prompt` (string, required): Description of the video edit to perform, in the user's own words.
-- `project_id` (string, optional): Project identifier returned by a prior call; reuse it for every follow-up edit on the same video.
-- `video_url` (string, optional): Public source video URL when starting a new project.
-- `assets` (array, optional): Input media (video, image, audio) as public HTTP/HTTPS URLs.
-- `reference_text` (string, optional): Any script, notes, outline or document text the user gave for this video, in full (Levea cannot see your conversation).
-- `scene` (object, optional): Existing scene/timeline state to continue editing (advanced).
-- `captionTemplatePreset` (string, optional): Caption template id to apply: a builtin slug (e.g. `hormozi`, `viral-pop`, `karaoke`) or a saved template id. With the MCP server, `list_caption_templates` lists the exact ids; elsewhere, name the look in the prompt.
-- `captionTemplateMode` (string, optional): How to apply `captionTemplatePreset`: one of `add`, `recreate`, `style`, `translate`, `clear`, `remove_fillers`.
-- `workingMemory` (object, optional): `workingMemory` from an earlier edit result on this project; send it back unchanged to continue from that turn.
-- `attachedImages` (array, optional): Reference image URLs for planning (style, branding).
-- `style_reference_url` (string, optional): A reference video whose editing style the result should match (pacing, captions, framing, zooms, transitions, grade).
-- `skills` (array, optional): Your own saved skills (save_skill) to apply to this edit, as "user/<slug>" ids. Skills saved with apply: always are applied to every edit without being named.
-- `flaggedIssues` (array, optional): Specific problems the user flagged that this run must fix.
-- `brandId` (string, optional): Brand kit to apply to this call.
-- `projectBrandId` (string, optional): Default brand kit for the project; persists across calls.
-- `core_only` (boolean, optional): Return only rendering-essential scene fields (smaller responses).
-<!-- edit-contract:end -->
 
 ### Example tool input
 
+For "Trim the clip to 20 seconds, make it a 9:16 vertical, and add captions", plan the edit as canonical actions, then check it with `render_preview` before `EXPORT_VIDEO`:
+
 ```json
 {
-  "prompt": "Configure a 9:16 vertical canvas, trim the clip to 20 seconds, add captions, and render to MP4.",
-  "project_id": "project_example_01"
+  "project_id": "project_example_01",
+  "actions": [
+    { "action": "SET_SOURCE_RANGE", "params": { "layer_id": "@primary", "source_in": 0, "source_out": 20 } },
+    { "action": "VERTICAL_REFRAME", "params": { "aspect_ratio": "9:16", "mode": "track_face" } },
+    { "action": "GENERATE_CAPTIONS", "params": { "position": "bottom" } }
+  ]
 }
 ```
 
+(An `execute_batch` call; check each action's params with `get_action_schema`.)
+
 ## Capabilities
 
-- Single-tool edit planning and execution via ai-video-editor.
+- Your agent plans the edit; `execute_batch` runs each canonical action exactly as given and reports what landed.
 - Revisioned project state persistence across multi-turn edits.
-- Asynchronous task queueing and status polling via queue_edit and check_task_status.
-- MP4 export checked on the rendered frames, with a typed verification report.
+- Status polling for long calls: `check_task_status` for a direct call still running (`dc_…` taskId), `check_job_status` for exports.
+- MP4 export after checking the rendered frames (`render_preview`) and `VERIFY_EDIT`'s typed findings.
 
-## Response fields
+## Response fields (direct calls)
 
-- `success` (boolean): True when the edit and verification passed.
-- `status` (string): One of `completed`, `waiting`, `awaiting_input`, or `failed`.
-- `projectId` (string): Active project identifier for subsequent edits.
-- `projectRevision` (number): Committed project revision number.
-- `videoUrl` (string, optional): Rendered MP4 download URL when export completes.
-- `verificationReport` (object): `status` is `verified`, `rejected`, `unverified`, or `not_applicable`, with each failed check and what repair tried.
-- `qualityNotes` (array, optional): Advisory notes about the result.
-- `jobId` (string, optional): Async render job identifier for status polling via `check_job_status`.
+- `success` (boolean): every step ran (a batch is atomic unless `allow_partial` is set).
+- `status` (string): `completed`; `running` (the call outlived the wait and keeps running: follow its `dc_…` `taskId` with `check_task_status`, or resend the identical call, which is never applied twice); or a failure with `failureCode` (`INVALID_PARAMS` lists every bad param before anything runs; `BATCH_STEP_FAILED` names `failedStepIndex`, nothing saved).
+- `projectId` (string): the project; pass it as `project_id` on every later call.
+- `stepReceipts` (array): one receipt per step, listing `createdLayerIds`.
+- `finishingApplied` / `structuralChanges`: what the structural finishing pass (safe zones, timeline reconcile, layout) changed after the steps.
+- `jobId` (string, optional): an export still rendering; poll `check_job_status` with `wait: true`.
+- `videoUrl` (string, optional): the exported file.
+
+Results are unverified until you look: check them with `render_preview` and `VERIFY_EDIT` before `EXPORT_VIDEO`.

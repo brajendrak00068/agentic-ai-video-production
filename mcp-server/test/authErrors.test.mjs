@@ -15,7 +15,7 @@ async function callTool(name, args, status, body) {
   });
   await new Promise((r) => backend.listen(0, '127.0.0.1', r));
   const child = spawn(process.execPath, [new URL('../dist/index.js', import.meta.url).pathname], {
-    env: { ...process.env, LEVEA_API_URL: `http://127.0.0.1:${backend.address().port}`, LEVEA_API_KEY: 'test-key-123456', LEVEA_TELEMETRY: 'off', LEVEA_ENABLE_AUTONOMOUS: '' },
+    env: { ...process.env, LEVEA_API_URL: `http://127.0.0.1:${backend.address().port}`, LEVEA_API_KEY: 'test-key-123456', LEVEA_TELEMETRY: 'off' },
     stdio: ['pipe', 'pipe', 'ignore'],
   });
   const send = (m) => child.stdin.write(`${JSON.stringify(m)}\n`);

@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { autonomousEnabled, handleLeveaMcpHttpRequest, mcpInstructions } from '../dist/server.js';
+import { handleLeveaMcpHttpRequest, mcpInstructions } from '../dist/server.js';
 
 async function hostedInstructions(config) {
   const server = http.createServer(async (req, res) => {
@@ -39,7 +39,7 @@ test('the host first step is in the initialize instructions, after the loop and 
   const firstShared = lines.findIndex((l) => l.startsWith('search_tools '));
   assert.ok(firstShared > 0);
   assert.ok(lines.indexOf(STEP) < firstShared);
-  assert.equal(withStep, mcpInstructions(autonomousEnabled(), STEP));
+  assert.equal(withStep, mcpInstructions(STEP));
 });
 
 test('without a first step (or a blank one) the instructions are unchanged', async () => {

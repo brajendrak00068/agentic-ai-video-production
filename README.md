@@ -93,7 +93,7 @@ Server-side changes reach every client without an update. The full list, with ed
 - **VFX and motion:** `REMOVE_OBJECT` (tracked content-aware fill), `ROTO_OBJECT` (AI roto with tracked effects), keyframed mask paths, path keyframes with morph, layer-wide character animators, new GPU effect families (`search_tools { catalog: "vfx" }`), squash-and-stretch and kinetic-type physics.
 - **Reels and rhythm:** the `reel-styles` craft skill, one-call reel layouts (beat-built grids, sticker collage, nested photo zoom), measured music beats and energy in `source_map`, and a rhythm check in `VERIFY_EDIT`.
 
-**In the next hosted release:** `reference_text` reaching the edit (0.8.12), image generation for API-key and OAuth callers, multi-GB sources analysed through stand-ins, dry runs that execute on a copy of the scene, autonomous edits that withhold an export with a face cut off, and faster exports.
+**In the next hosted release:** image generation for API-key and OAuth callers, multi-GB sources analysed through stand-ins, dry runs that execute on a copy of the scene, and faster exports.
 
 ---
 
@@ -103,22 +103,19 @@ Editing software was built for a person dragging clips on a timeline. More and m
 
 ---
 
-## 🧠 How it works: two ways to drive it
+## 🧠 How it works: your agent edits, Levea executes
 
-Levea is a cloud non-linear editor (multi-track timeline, GPU compositor, vision and audio models) exposed as MCP tools. Your agent can drive it two ways:
+Levea is a cloud non-linear editor (multi-track timeline, GPU compositor, vision and audio models) exposed as MCP tools. Your agent (Claude, GPT, …) plans the edit and drives Levea's direct tools; Levea runs each canonical action exactly as given and reports what happened.
 
-| | **Direct tools** (default) | **Autonomous mode** (opt-in) |
-| --- | --- | --- |
-| **Who plans the edit** | Your agent (Claude, GPT, …) | Levea's own editing agent |
-| **Main tools** | `execute_batch` / `execute_action` (edits, plus read tools like `timeline_view` and `source_map`), `render_preview`, `search_tools` | `autonomous_edit`, `queue_edit` |
-| **Best for** | Precise control, step-by-step review, your own house style | "Here's the footage and a brief — just make it" |
-| **Speed** | Most edits apply in about a second; generation, judging and export take longer | Minutes (10–20 for a full edit with motion graphics, music and export) |
-| **Checking** | Your agent looks at `render_preview` frames and runs `VERIFY_EDIT` | Levea checks the rendered frames, repairs failures and returns a `verificationReport` |
+| | **Direct tools** |
+| --- | --- |
+| **Who plans the edit** | Your agent |
+| **Main tools** | `search_tools`, `execute_batch` / `execute_action` (edits, plus read tools like `timeline_view` and `source_map`), `render_preview` |
+| **The loop** | `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO` |
+| **Speed** | Most edits apply in about a second; generation, judging and export take longer |
+| **Checking** | Your agent looks at `render_preview` frames and runs `VERIFY_EDIT` |
 
-**Turning on autonomous mode:**
-- **Hosted endpoint:** not offered; it lists the direct tools only.
-- **Local `levea-mcp-server` (0.8.0+):** set `LEVEA_ENABLE_AUTONOMOUS=1`. In the Claude Desktop `.mcpb` (0.8.0+), switch on **Enable autonomous mode**.
-- **OpenClaw plugin and Hermes plugin (`hermes-plugin/`):** both modes are always on. The Hermes MCP registration (`hermes-levea/`) gets what the server it points at lists.
+The same direct tools are on the hosted endpoint, the local `levea-mcp-server`, the OpenClaw plugin and the Hermes plugin. Levea no longer plans edits from a prompt for agents: the old autonomous tools were removed, and a client that still calls one gets this loop back as the answer.
 
 ### What a direct-tools edit looks like
 
@@ -165,7 +162,7 @@ Useful things to know:
 Through the direct tools your agent reaches **190+ editing actions**, **read and inspection tools**, and **100+ craft skills**.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.12 lists **37 tools** by default — on the hosted endpoint and with `npx -y levea-mcp-server`. Autonomous mode (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task`) is opt-in on the local package only (`LEVEA_ENABLE_AUTONOMOUS=1`, 41 tools); the hosted endpoint does not offer it.
+`levea-mcp-server` 0.8.12 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -182,14 +179,13 @@ Through the direct tools your agent reaches **190+ editing actions**, **read and
 | **Projects** | `list_projects`, `get_project`, `create_project`, `delete_project` |
 | **Assets** | `asset_upload_url`, `list_assets`, `delete_asset`, `transcribe_asset` |
 | **Diagnostics** | `editor_health` |
-| **Autonomous mode** (opt-in: `LEVEA_ENABLE_AUTONOMOUS=1` on the local package; not on the hosted endpoint) | `autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`, `get_active_task` |
 
-37 tools by default, 41 with autonomous mode. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
+37 tools. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
 <sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.12); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
-How to call them well (the loop, long calls, history, errors, autonomous mode): the [Agent guide](./mcp-server/README.md#agent-guide), also in [`llms.txt`](./llms.txt).
+How to call them well (the loop, long calls, history, errors): the [Agent guide](./mcp-server/README.md#agent-guide), also in [`llms.txt`](./llms.txt).
 
 **Read tools** (run inside `execute_batch` / `execute_action`):
 - **Timeline:** `timeline_view`, `list_layers`, `inspect_layer`
@@ -220,7 +216,7 @@ clawhub install levea-ai-video-editor                         # OpenClaw
 
 | Skill | Focus |
 |---|---|
-| [`levea-ai-video-editor`](./skills/levea-ai-video-editor/SKILL.md) | Full end-to-end editing, both modes (start here) |
+| [`levea-ai-video-editor`](./skills/levea-ai-video-editor/SKILL.md) | Full end-to-end editing with the direct tools (start here) |
 | [`ai-video-editor`](./skills/ai-video-editor/SKILL.md) · [`ai-agentic-video-editor`](./skills/ai-agentic-video-editor/SKILL.md) · [`openclaw-ai-video-editor`](./skills/openclaw-ai-video-editor/SKILL.md) | General editing entry points for different hosts |
 | [`viral-clips-generator`](./skills/viral-clips-generator/SKILL.md) | Multi-clip highlights from long recordings |
 | [`tiktok-reels-shorts-editor`](./skills/tiktok-reels-shorts-editor/SKILL.md) | 16:9 → 9:16 multi-genre subject reframing (talking head, cooking, dance, wedding, sports, pets) & hooks |
@@ -252,14 +248,14 @@ Unlike basic face-crop tools that fail when a shot has no talking face (or cut o
 | **Pets & Animals** | `animal` | Tracks the detected animal and expands the 9:16 crop box to include the owner/person beside the pet whenever both fit inside one 9:16 frame. |
 | **Burned-In Source Text / Slides / UI** | `text_safe` | Detects burned-in subtitles, scoreboards, or slides on every shot and shifts the 9:16 crop so text lines are either 100% inside the 9:16 frame or cleanly outside — never sliced mid-word. |
 
-**Your own house style.** Write a `SKILL.md` with your rules: brand kit, caption template, reference video, and an exact `execute_batch` recipe or an autonomous brief. Then save it to your Levea account so it works from every client:
+**Your own house style.** Write a `SKILL.md` with your rules: brand kit, caption template, reference video, and an exact `execute_batch` recipe. Then save it to your Levea account so it works from every client:
 
 ```
 save_skill { "path": "~/.claude/skills/my-show-style" }      // local server
 save_skill { "skill_md": "---\nname: my-show-style\n…" }      // hosted clients
 ```
 
-It becomes `user/my-show-style`, shows up first in `search_skills`, and with `apply: always` in its frontmatter it applies to every autonomous edit. Limits: 50 skills, 48k characters each, 12 bundled files. After that you can just say *"Edit episode12.mp4 using my-show-style."*
+It becomes `user/my-show-style`, shows up first in `search_skills`, and `load_skill` puts it in your agent's context. Limits: 50 skills, 48k characters each, 12 bundled files. After that you can just say *"Edit episode12.mp4 using my-show-style."*
 
 ---
 
@@ -300,7 +296,6 @@ It becomes `user/my-show-style`, shows up first in `search_skills`, and with `ap
   - `VERIFY_EDIT` lists craft problems, each with a suggested fix action: faces covered, words cut mid-way, black frames, unreadable text.
   - `measure_audio` and `measure_color` give the numbers.
   - `EXPORT_VIDEO` fixes safe defects first and reports the rest in `polish`; `FINAL_DELIVERY_CHECK` measures the exported file itself.
-- **Autonomous mode:** every result carries a `verificationReport`. `verified` means the final review of the rendered frames passed; `unverified` means no verdict was reached, and the report lists what failed and what repair tried.
 - **Corrections:** send a follow-up with the same `project_id`. Nothing is lost; every version is saved.
 
 ---
@@ -315,7 +310,7 @@ Only needed if your client can't connect to a remote MCP server. It's a thin pro
     "levea": {
       "command": "npx",
       "args": ["-y", "levea-mcp-server"],
-      "env": { "LEVEA_API_KEY": "your-key-from-livecore.ai" }   // add "LEVEA_ENABLE_AUTONOMOUS": "1" for autonomous mode
+      "env": { "LEVEA_API_KEY": "your-key-from-livecore.ai" }
     }
   }
 }
@@ -339,10 +334,9 @@ Every change runs through a typed, allow-listed action engine, and every version
 **How long does an edit take?**
 - Direct edits: about a second.
 - Previews: a few seconds.
-- A simple autonomous edit with export: a few minutes.
-- A full edit with motion graphics and music: 10–20 minutes.
+- Generation steps (music, voice, B-roll) and exports: from seconds to a few minutes.
 
-Long calls return `status: "running"`; poll `check_task_status` or `get_active_task` rather than re-sending.
+A long direct call returns `status: "running"` with a `dc_…` taskId; poll `check_task_status` (or resend the identical call, which is never applied twice). Exports return a `jobId` for `check_job_status`.
 
 **Can I use my brand fonts, colors and logo?**
 Yes. Create a brand kit (`create_brand_kit`) and pass its id. Off-palette colors fail the check and are repaired.
@@ -497,9 +491,7 @@ When the user asks to edit a clip in our house style:
 4. render_preview at 3 timestamps; fix anything covering a face.
 5. execute_action EXPORT_VIDEO with action_params { quality: "high" }.
 
-Autonomous alternative (when enabled): autonomous_edit with this brief plus
-brandId: "<your brand kit id>", captionTemplatePreset: "hormozi",
-style_reference_url: "<a reel whose style to match>".
+Brand: pass brand_kit_id: "<your brand kit id>" on the execute_batch call.
 ````
 
 `padding` is in milliseconds. Every step above was checked against the live action schemas with `dry_run`.
@@ -511,7 +503,7 @@ style_reference_url: "<a reel whose style to match>".
 
 <br/>
 
-- **The plugin** (`openclaw-ai-video-editor`, `levea-video-editor` for Hermes) is the **tools**: the natural-language editor, the direct actions and batches, previews, skill discovery, queueing, status and uploads, with your API key and streamed progress.
+- **The plugin** (`openclaw-ai-video-editor`, `levea-video-editor` for Hermes) is the **tools**: the direct actions and batches, previews, skill discovery, job / task status and uploads, with your API key and streamed progress.
 - **The skill** (`levea-ai-video-editor`, or your own `SKILL.md`) is the **instructions**: when to use Levea, which parameters and house rules to pass, and how to handle approvals, preview checks and long-running edits.
 
 Install both: the plugin makes Levea callable, and the skill makes your agent use it well.
