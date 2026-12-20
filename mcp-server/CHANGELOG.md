@@ -9,6 +9,10 @@
 - The OpenClaw plugin (`index.ts`) and the Hermes plugin (`levea_asset_upload_url`) take and forward the same params.
 - Needs the matching Levea backend (editor #3017, "uncapped source size"); an older backend ignores the new params and still answers `UPLOAD_REQUIRES_MULTIPART` over 5 GB.
 
+### `initialize` instructions: brief first, and a named platform is the format
+- The `initialize` instructions now open with a brief-first rule. Before the first edit, the agent settles in one short message only what the user has not said, each item with a default: format, length, narration language and voice / accent, mood, type (cinematic, documentary, educational / informational, promo) and any reference image or video. It never asks the user for resolution, frame rate, bitrate or safe area. A named platform ("make a reel") is the format: the agent sets it first with `CONFIGURE_CANVAS { platform }` (needs the matching Levea backend: `platform` on `CONFIGURE_CANVAS`) and passes `brief` so `EXPORT_VIDEO` is held while the reel's 9:16 frame is unmet. Seen on the hosted endpoint (ChatGPT, 2026-12-19): a reel request was configured 1920x1080 and exported landscape, and agents asked users for technical specs instead of the creative brief.
+- No tool name, description or schema changed; the snapshot diff is `surface/index.json` (instructions hash and text).
+
 ## 0.8.13
 
 ### Removed: `run_script` (never published) and new call params on the direct tools
