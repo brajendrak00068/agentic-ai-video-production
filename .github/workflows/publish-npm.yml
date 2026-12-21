@@ -1,0 +1,48 @@
+name: Publish to npm
+
+# Publishes levea-mcp-server when a release PR changes mcp-server/package.json's version on main.
+# npm trusted publishing (OIDC): no token or one-time code is stored anywhere. It needs, once, on npmjs.com:
+# levea-mcp-server → Settings → Trusted publishing → GitHub Actions: owner brajendrak00068,
+# repository agentic-ai-video-production, workflow publish-npm.yml.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mcp-server/package.json'
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish-npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Skip when this version is already on npm
+        id: check
+        working-directory: mcp-server
+        run: |
+          v=$(node -p "require('./package.json').version")
+          if npm view "levea-mcp-server@$v" version >/dev/null 2>&1; then
+            echo "levea-mcp-server@$v is already published"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install, check and publish (prepublishOnly runs the release checks)
+        if: steps.check.outputs.publish == 'true'
+        working-directory: mcp-server
+        run: |
+          npm install -g npm@latest
+          npm ci
+          npm test
+          npm publish --provenance --access public

@@ -37,7 +37,7 @@ Optional: `LEVEA_API_URL` (defaults to `https://api.livecore.ai`).
 | `levea_read_skill_resource` | `read_skill_resource` | Read skill reference resource: Read a bundled reference or template file ("references/…", "templates/…") of a skill. |
 | `levea_asset_upload_url` | `asset_upload_url` | Get asset upload URL: Signed upload URL for a file on the caller's own disk. |
 
-This plugin calls the Levea REST API with your key and offers the same direct tools as the MCP server (`levea-mcp-server` 0.8.14): your agent plans the edit, the tools run it.
+This plugin calls the Levea REST API with your key and offers the same direct tools as the MCP server (`levea-mcp-server` 0.8.15): your agent plans the edit, the tools run it.
 <!-- surface:end -->
 
 A bundled skill, `levea-video-editor:levea-video-editing`, teaches the agent the direct-tool loop: `levea_search_tools` → `levea_execute_batch` → `levea_render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
