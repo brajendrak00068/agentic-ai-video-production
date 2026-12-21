@@ -1406,6 +1406,11 @@ function directHead(name: string, r: Record<string, unknown>, fallback: string):
     const where = pd && pd.stepsTotal ? ` Step ${Math.min(pd.stepsTotal, (pd.stepsDone ?? 0) + 1)} of ${pd.stepsTotal}${pd.currentAction ? ` (${pd.currentAction})` : ''}.` : '';
     return `⏳ ${name} is still running on Levea${waited}; nothing lost, never run twice.${where} To keep waiting, resend the identical call (it waits again and returns the full result when done) or call check_task_status { task_id: "${taskId}" }. Do not change the params while it runs.`;
   }
+  // This call's own deadline ended before Levea's first answer (no task id yet): still running, not failed.
+  if (r.status === 'running' && r.type === 'still_running') {
+    const waited = typeof r.waitedSec === 'number' ? ` (waited ${r.waitedSec} s for it)` : '';
+    return `⏳ ${name} is still running on Levea${waited}: no answer within this call's limit, nothing lost. To keep waiting, resend the identical call (it returns the running call, or its full result once finished, and never applies it twice). Do not change the params while it runs.`;
+  }
   const receipts: any[] = Array.isArray(r.stepReceipts) ? r.stepReceipts : [];
   const head = (receipts.length > 0 ? stepsReport(name, r, receipts) : (r.success === false
     ? `❌ ${name} failed: ${r.error || r.message || 'unknown'}`
