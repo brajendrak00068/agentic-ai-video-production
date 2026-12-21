@@ -656,6 +656,11 @@ export async function executeDeterministicTool(
     return out;
   } catch (err) {
     if (hostSignal?.aborted) return { success: false, status: 'cancelled', error: `Cancelled by the client; ${tool} may still have been applied.`, ...(resolvedProjectId ? { projectId: resolvedProjectId } : {}) };
+    // This call's own deadline (LEVEA_REQUEST_TIMEOUT_MS) ended the wait before Levea answered: the call is not
+    // aborted on Levea, it keeps running and may commit. It used to surface as "The request was aborted" on calls that
+    // had committed (prod 2026-12-15: a STYLE_CAPTIONS and an EXPORT_VIDEO on a 25-min project, hosted MCP with a
+    // 52 s deadline). It is an in-progress answer: the identical resend waits for the call, or gets its result.
+    if (call_.timedOut()) return stillRunningPastDeadline(tool, resolvedProjectId, Math.round((Date.now() - callStart) / 1000));
     // A gateway 504 is the proxy giving up on the reply, not Levea failing the
     // call: the call itself can still be running and commit.
     if ((err as { httpStatus?: unknown })?.httpStatus === 504) {
@@ -669,6 +674,25 @@ export async function executeDeterministicTool(
   } finally {
     call_.dispose();
   }
+}
+
+/**
+ * The answer of a direct call whose own deadline ended before Levea answered (no task id came back yet): still
+ * running as far as the caller can know, an in-progress result (type still_running), never an error. The identical
+ * resend is the way back to it: Levea's call ledger answers it with the running call, or with the finished call's
+ * result, instead of running it again.
+ */
+export function stillRunningPastDeadline(tool: string, projectId: string | undefined, waitedSec: number): Record<string, unknown> {
+  return {
+    success: false,
+    status: 'running',
+    type: 'still_running',
+    failureCode: 'STILL_RUNNING',
+    waitedSec,
+    retryAfterSec: 5,
+    ...(projectId ? { projectId } : {}),
+    message: `${tool} did not answer within this call's ${Math.round(DEFAULT_TIMEOUT_MS / 1000)} s limit; it keeps running on Levea and may commit. Resend the identical call to wait for it (an identical resend returns the running call, or its result once finished, and never applies it twice).`,
+  };
 }
 
 /** Poll one async job. */
