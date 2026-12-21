@@ -7,6 +7,10 @@ on:
       - 'mcp-server/server.json'
       - 'mcp-server/package.json'
       - '.github/workflows/publish-mcp-registry.yml'
+  # Again once the npm release is out, so the registry lists the version just published.
+  workflow_run:
+    workflows: ['Publish to npm']
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -15,6 +19,8 @@ permissions:
 
 jobs:
   publish-mcp:
+    # After an npm publish run, only when it succeeded.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

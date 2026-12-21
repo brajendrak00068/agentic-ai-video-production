@@ -1,6 +1,6 @@
 # Changelog — levea-mcp-server
 
-## Unreleased
+## 0.8.15
 
 ### `initialize` instructions: the brief is one short checklist with defaults
 - The brief-first rule now has a fixed shape so users get one quick list, not a flood of questions: the agent first reads what the user attached (and never asks for it), then sends at most 4 lines, each pre-filled with a default the user can accept with "ok": (1) from scratch or from their material, (2) script / characters / voiceover / music-OST / B-roll / motion graphics / on-screen text / captions — the ones the video needs — each "yours" or "I'll make it", (3) platform and length, (4) type, mood, narration language and voice / accent. Answered lines are left out; it asks once, with no follow-ups, and lists the defaults it used.

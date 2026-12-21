@@ -136,7 +136,7 @@ Every client calls the **same backend**: this MCP server, the hosted endpoint, t
 Your agent drives the **190+ canonical actions**, **read/inspection tools** and **100+ editing craft skills** directly, with GPU screenshot inspection, plus typed state-management and polling tools. The direct tools are the way agents edit: `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`. With [autonomous mode](#autonomous-mode-hosted-endpoint-opt-in-locally) on (local package only), an agent that can't run its own look-and-fix loop can instead delegate a whole brief; those tools are listed after the direct ones.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.14 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
+`levea-mcp-server` 0.8.15 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -156,7 +156,7 @@ Your agent drives the **190+ canonical actions**, **read/inspection tools** and 
 
 37 tools. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
-<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.14); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
+<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.15); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
 <details>
@@ -205,7 +205,7 @@ Your agent drives the **190+ canonical actions**, **read/inspection tools** and 
 
 Full input schemas: `tools/list` over MCP, or [`mcp-server/surface/default/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface/default) (one JSON file per tool).
 
-<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.14); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
+<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.15); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
 </details>
@@ -240,7 +240,7 @@ Your agent plans the edit and the direct tools run it, on every surface. Levea's
 ## Agent guide
 
 <!-- surface:start name=agent-guide -->
-How to drive the Levea MCP server (`levea-mcp-server` 0.8.14) well. This block is generated from [`scripts/templates/agent-guide.md`](https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/scripts/templates/agent-guide.md) and the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface); the same facts reach a connected client in the server's `initialize` instructions and tool descriptions.
+How to drive the Levea MCP server (`levea-mcp-server` 0.8.15) well. This block is generated from [`scripts/templates/agent-guide.md`](https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/scripts/templates/agent-guide.md) and the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface); the same facts reach a connected client in the server's `initialize` instructions and tool descriptions.
 
 **The surface.** The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) and `npx -y levea-mcp-server` list the same 37 tools: your agent plans the edit and the direct tools execute each action exactly as given. Levea does not plan edits from a prompt for agents: the old autonomous tools were removed, and a call to one is answered with this loop. Through `execute_action` / `execute_batch` your agent reaches the canonical editing actions and read tools that `search_tools` lists.
 

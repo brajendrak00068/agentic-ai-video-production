@@ -7,7 +7,7 @@ For AI coding agents (and people) changing the code and docs in this repo: the o
 ## The tool surface has one source
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.14 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
+`levea-mcp-server` 0.8.15 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 <!-- surface:end -->
 
 - **Code:** `mcp-server/src/server.ts` — `TOOL_DEFS` (name, description, inputSchema), `TOOL_ANNOTATIONS` (title and hints, exhaustive over `TOOL_DEFS`), `listedTools()` (what `tools/list` offers), `mcpInstructions` (the `initialize` instructions) and `REMOVED_AUTONOMOUS_TOOL_NAMES` + `removedAutonomousToolMessage` (the answer to a call of a tool of the removed autonomous mode: the direct-tool path, not "unknown tool").
