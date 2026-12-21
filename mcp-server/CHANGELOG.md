@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### `execute_action` / `execute_batch` declare `preview`
+- Levea now checks the render after every call that changes the scene and reports `render_check { status: ok | broken | unavailable, frames, findings }` (backend editor #3062); `preview: false` on the call skips it. The input schemas did not declare `preview`, so clients that validate tool inputs against the schema dropped it and the opt-out never reached Levea.
+- `preview` (boolean, default true) is now in both tools' input schemas. Snapshot diff: `surface/default/execute_action.json`, `surface/default/execute_batch.json`, their schema hashes in `surface/index.json`, and `manifest.json`.
+
 ### A direct call past this call's own deadline is still running, not "request was aborted"
 - When Levea had not answered a direct call (`execute_action`, `execute_batch`, `render_preview`, …) by the end of this call's own deadline (`LEVEA_REQUEST_TIMEOUT_MS`; 52 s on the hosted endpoint), the call failed with "The request was aborted", though it kept running on Levea and often committed. Prod 2026-12-15: a `STYLE_CAPTIONS` and an `EXPORT_VIDEO` on a 25-minute project.
 - It now answers an in-progress result (`type: "still_running"`, `status: "running"`, `failureCode: "STILL_RUNNING"`, `waitedSec`, not `isError`) whose first line says to resend the identical call. An identical resend returns the running call, or the finished call's result, and never applies it twice. A replay of a finished call whose answer never reached the client needs the matching Levea backend (editor, "an answer that never reached its caller is replayed").
