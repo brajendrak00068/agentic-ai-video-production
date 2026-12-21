@@ -144,3 +144,18 @@ test('an export step that answered "still rendering" is followed by the job outc
   assert.ok(text.includes('↳ export job 77: completed after that receipt (this call waited for it)'), text);
   assert.ok(text.includes('📹 https://cdn.example/out.mp4'), text);
 });
+
+test('execute_action and execute_batch declare preview, and preview: false reaches Levea', async () => {
+  const { TOOLS } = await import('../dist/server.js');
+  for (const name of ['execute_action', 'execute_batch']) {
+    assert.equal(TOOLS.find((x) => x.name === name).inputSchema.properties.preview?.type, 'boolean', `${name} declares preview`);
+  }
+  let body = '';
+  const server = await backend((req, res) => {
+    req.on('data', (d) => { body += d; });
+    req.on('end', () => { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"success":true}'); });
+  });
+  await callTool(`http://127.0.0.1:${server.address().port}`, 'execute_batch', { project_id: 'p1', actions: [{ action: 'UNDO' }], preview: false });
+  server.closeAllConnections(); server.close();
+  assert.equal(JSON.parse(body).params.preview, false);
+});

@@ -123,6 +123,10 @@
         "description": "Zoom region { x, y, width, height } in 0..1 frame coordinates for preview_timestamps.",
         "additionalProperties": true
       },
+      "preview": {
+        "type": "boolean",
+        "description": "Default true: after a call that commits a changed scene (not a read-only, failed, dry-run or exporting call), the server renders a few small frames of what changed and reports render_check { status: ok | broken | unavailable, frames, findings: [{ code, layerId?, time?, detail, fix }] }: a video that did not decode, a shader that did not build, a black frame, a changed layer nobody can see. It only reports; the edit is committed as sent. false skips it."
+      },
       "style_package": {
         "type": "string",
         "description": "Bind a content-family style package across the call."
