@@ -38,11 +38,21 @@ jobs:
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Install, check and publish (prepublishOnly runs the release checks)
+      # Install and test with the npm that ships with Node (it runs esbuild's install script; a newer npm blocks it),
+      # build before the tests (they load dist/), each step bounded so a hang fails instead of holding the job.
+      - name: Install, build and test
         if: steps.check.outputs.publish == 'true'
         working-directory: mcp-server
+        timeout-minutes: 10
         run: |
-          npm install -g npm@latest
           npm ci
+          npm run build
           npm test
-          npm publish --provenance --access public
+
+      # Trusted publishing (OIDC) needs npm 11.5.1 or newer, only for the publish itself. prepublishOnly runs the
+      # release checks again. Without the trusted publisher set on npmjs.com this fails (it never waits for a login).
+      - name: Publish (trusted publishing)
+        if: steps.check.outputs.publish == 'true'
+        working-directory: mcp-server
+        timeout-minutes: 10
+        run: npx -y npm@latest publish --provenance --access public
