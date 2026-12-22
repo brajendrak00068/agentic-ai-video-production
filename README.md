@@ -44,6 +44,7 @@
 | **Claude Code** | `claude mcp add --transport http levea https://api.livecore.ai/api/v1/misc/mcp` → run `/mcp` → sign in |
 | **Claude Code (plugin + skill)** | `claude plugin marketplace add brajendrak00068/agentic-ai-video-production` then `claude plugin install levea-video-editor@levea` |
 | **Cursor** | `~/.cursor/mcp.json` → `{"mcpServers":{"levea":{"url":"https://api.livecore.ai/api/v1/misc/mcp"}}}` |
+| **Kiro** | [Add to Kiro](https://kiro.dev/launch/mcp/add?name=levea&config=%7B%22url%22%3A%22https%3A%2F%2Fapi.livecore.ai%2Fapi%2Fv1%2Fmisc%2Fmcp%22%7D) (one click), or `.kiro/settings/mcp.json` → `{"mcpServers":{"levea":{"url":"https://api.livecore.ai/api/v1/misc/mcp"}}}` |
 | **Windsurf** | `mcp_config.json` → `{"mcpServers":{"levea":{"serverUrl":"https://api.livecore.ai/api/v1/misc/mcp"}}}` |
 | **Cline** | `{"mcpServers":{"levea":{"type":"streamableHttp","url":"https://api.livecore.ai/api/v1/misc/mcp"}}}` |
 | **Gemini CLI** | `gemini extensions install https://github.com/brajendrak00068/agentic-ai-video-production` |
