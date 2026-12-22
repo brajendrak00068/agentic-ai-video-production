@@ -70,13 +70,13 @@
             },
             {
               "description": "Edit a video from a public URL",
-              "prompt": "Make a 15-second vertical clip with bold word-by-word captions from https://www.youtube.com/watch?v=jNQXAC9IVRw and export it.",
+              "prompt": "Make a 15-second vertical clip with bold word-by-word captions from https://assets.livecore.ai/landing/gallery-v2/gallery-01-source.mp4?v=20261105a and export it.",
               "tools_triggered": "source_map, execute_batch, render_preview, check_job_status",
               "expected_behavior": "Load the video into a new project with source_map, trim it to 15 seconds, reframe it to 9:16 and add word-by-word captions (execute_batch with SET_SOURCE_RANGE, VERTICAL_REFRAME, GENERATE_CAPTIONS), check frames with render_preview, then run EXPORT_VIDEO and return the MP4 link, or the export job id while it is still rendering."
             },
             {
               "description": "Track a long render",
-              "prompt": "Remove the silences from https://www.youtube.com/watch?v=jNQXAC9IVRw, export it, and tell me when the export is done.",
+              "prompt": "Remove the silences from https://assets.livecore.ai/landing/gallery-v2/gallery-01-source.mp4?v=20261105a, export it, and tell me when the export is done.",
               "tools_triggered": "source_map, execute_action, check_job_status",
               "expected_behavior": "Load the video with source_map, run REMOVE_SILENCES and then EXPORT_VIDEO with execute_action, poll check_job_status with the export's job id until it finishes, and report the final status and the MP4 link."
             },

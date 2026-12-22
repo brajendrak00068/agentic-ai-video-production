@@ -3,7 +3,20 @@
   "mcpServers": {
     "levea": {
       "type": "streamable-http",
-      "url": "https://api.livecore.ai/api/v1/misc/mcp"
+      "url": "https://api.livecore.ai/api/v1/misc/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://api.livecore.ai/api/v1/misc/oauth/authorize",
+            "tokenUrl": "https://api.livecore.ai/api/v1/misc/oauth/token",
+            "registrationUrl": "https://api.livecore.ai/api/v1/misc/oauth/register",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
     }
   }
 }
