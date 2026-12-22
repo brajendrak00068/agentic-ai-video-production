@@ -518,6 +518,7 @@ Install both: the plugin makes Levea callable, and the skill makes your agent us
 ## 🔗 Links
 
 - **Studio & API keys:** [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=github&utm_medium=listing&utm_campaign=mcp)
+- **Guide:** [How to edit videos with Claude](./docs/edit-videos-with-claude.md)
 - **Guide for AI agents:** [AGENTS.md](./AGENTS.md)
 - **MCP server reference & HTTP API:** [mcp-server/README.md](./mcp-server/README.md)
 - **npm:** [`levea-mcp-server`](https://www.npmjs.com/package/levea-mcp-server)
