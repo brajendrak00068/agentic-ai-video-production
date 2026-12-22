@@ -22,12 +22,11 @@
     "dev": "tsc --watch --noEmit",
     "publish-sync": "node mcp-publish-sync.js",
     "scan-leaks": "bash ../scripts/scan-leaks.sh README.md server.json src/index.ts src/server.ts src/http.ts src/http-server.ts src/client.ts",
-    "prepublishOnly": "node ../scripts/sync-contract.mjs --check && npm run scan-leaks && npm run build && node scripts/surface-snapshot.mjs --check && node ../scripts/generate-docs.mjs --check",
+    "prepublishOnly": "npm run scan-leaks && npm run build && node scripts/surface-snapshot.mjs --check && node ../scripts/generate-docs.mjs --check",
     "test": "node --test test/*.test.mjs",
-    "sync-contract": "node ../scripts/sync-contract.mjs",
     "surface:snapshot": "npm run build && node scripts/surface-snapshot.mjs",
     "docs:generate": "node ../scripts/generate-docs.mjs",
-    "docs:check": "npm run build && node scripts/surface-snapshot.mjs --check && node ../scripts/generate-docs.mjs --check && node ../scripts/sync-contract.mjs --check",
+    "docs:check": "npm run build && node scripts/surface-snapshot.mjs --check && node ../scripts/generate-docs.mjs --check",
     "surface:changelog": "node ../scripts/surface-changelog.mjs"
   },
   "keywords": [
@@ -46,8 +45,6 @@
     "ai-video-editing",
     "agentic-video-editor",
     "agentic-video-editing",
-    "autonomous-video-editor",
-    "autonomous-video-editing",
     "natural-language-video-editing",
     "openclaw",
     "openclaw-skill",

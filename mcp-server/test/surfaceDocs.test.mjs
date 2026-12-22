@@ -76,7 +76,7 @@ test('a removed tool is caught unless the line says so; read tools and plugin to
 test('tool counts in docs are the snapshot\'s, and no doc puts a number on the caption template library', () => {
   const counts = new Set([S.defaultNames.length, S.allNames.length]);
   const problems = [];
-  const files = [...docFiles(), 'chatgpt/.well-known/ai-plugin.json', 'chatgpt-plugin/plugin.json', 'mcp-server/package.json', 'mcp-server/manifest.json',
+  const files = [...docFiles(), 'chatgpt-plugin/plugin.json', 'mcp-server/package.json', 'mcp-server/manifest.json',
     'mcp-server/server.json', 'gemini-extension.json', '.claude-plugin/marketplace.json', '.cursor-plugin/marketplace.json',
     'claude-plugin/.claude-plugin/plugin.json', 'hermes-plugin/plugin.yaml', 'hermes-levea/hermes.plugin.json', 'openclaw.plugin.json'];
   for (const file of files) {

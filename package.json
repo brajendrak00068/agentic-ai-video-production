@@ -14,9 +14,8 @@
   "scripts": {
     "build": "tsc",
     "scan-leaks": "bash scripts/scan-leaks.sh README.md skills/openclaw-ai-video-editor/SKILL.md openclaw.plugin.json",
-    "prepublishOnly": "node scripts/sync-contract.mjs --check && npm run scan-leaks && npm run build",
-    "test": "echo \"No tests yet\" && exit 0",
-    "sync-contract": "node scripts/sync-contract.mjs"
+    "prepublishOnly": "npm run scan-leaks && npm run build",
+    "test": "echo \"No tests yet\" && exit 0"
   },
   "keywords": [
     "openclaw",
@@ -37,8 +36,6 @@
     "ai-video-editing",
     "agentic-video-editor",
     "agentic-video-editing",
-    "autonomous-video-editor",
-    "autonomous-video-editing",
     "natural-language-video-editing",
     "video-editing",
     "video-automation",

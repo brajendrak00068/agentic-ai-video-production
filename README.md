@@ -85,9 +85,16 @@
 
 ## 🆕 What's new
 
-Server-side changes reach every client without an update. The full list, with editor PR numbers, is in the [changelog](./mcp-server/CHANGELOG.md#server-side-hosted-changes-2026-12-07-to-2026-12-15).
+Server-side changes reach every client without an update. The full list, with editor PR numbers, is in the [changelog](./mcp-server/CHANGELOG.md#server-side-hosted-changes-2026-12-07-to-2026-12-17).
 
-**Live on the hosted endpoint (2026-12-15):**
+**Live on the hosted endpoint (2026-12-17):**
+- **Cut out several objects at once:** `ROTO_SUBJECT` tracks up to 8 named objects (the speaker, the desk and the laptop) into one soft-edged cut-out, with B-roll placed behind them in the same call. `INSPECT_MATTES` checks every cut-out before you export.
+- **Screen replacement:** `SCREEN_REPLACE` puts an image, video or layer on a phone, laptop or TV screen in the footage and keeps it in perspective as the camera moves; `keep_reflections` keeps the glare.
+- **Handwriting that writes itself:** `PEN_WRITE_ON` draws text in a handwriting font, or an SVG line drawing, stroke by stroke.
+- **HDR and ACES delivery:** `EXPORT_VIDEO { color_space }` writes HDR10 (PQ), HLG, or an ACES2065-1 OpenEXR sequence.
+- **Audio stems:** `deliver_stems` exports one WAV per mix bus (`CONFIGURE_AUDIO_BUS`, `ROUTE_AUDIO_TRACK`), and `deliver_m_and_e` a music-and-effects mix.
+- **Image generation** works for API-key and OAuth callers, **multi-GB sources** are analysed through stand-ins, and **exports start sooner**.
+- **Dry runs execute:** `dry_run: true` runs the call on a copy of the scene and returns what would change.
 - **Direct calls keep what you set.** Placements, clip edges and keyframes your agent set are never silently rewritten by finishing or export polish; what a pass would have changed is reported (`polish.kept_for_caller`).
 - **Reference parts of the edit by name:** `@track:A2`, `@marker:"Key moment"+0.5`, `@word:"so"#3.start`, `@caption_word:<group>#12`, `@kf:title_1.opacity[1]`, `@mask:<layer>[0]`.
 - **Smaller schemas** from `get_action_schema` (`params_for_fx`, `params_for_template`, `params_for_category`), and typed time budgets per action with honest progress.
@@ -95,8 +102,6 @@ Server-side changes reach every client without an update. The full list, with ed
 - **Delivery:** ProRes Proxy to 4444 XQ, animated GIF, OpenEXR sequences, alpha kept through effects, opt-in `frame_rate_mode: "ultra_smooth"` (interpolated 50–60 fps), camera-log input profiles (`COLOR_SPACE_TRANSFORM`) and `broadcast_safe` legal-range delivery.
 - **VFX and motion:** `REMOVE_OBJECT` (tracked content-aware fill), `ROTO_OBJECT` (AI roto with tracked effects), keyframed mask paths, path keyframes with morph, layer-wide character animators, new GPU effect families (`search_tools { catalog: "vfx" }`), squash-and-stretch and kinetic-type physics.
 - **Reels and rhythm:** the `reel-styles` craft skill, one-call reel layouts (beat-built grids, sticker collage, nested photo zoom), measured music beats and energy in `source_map`, and a rhythm check in `VERIFY_EDIT`.
-
-**In the next hosted release:** image generation for API-key and OAuth callers, multi-GB sources analysed through stand-ins, dry runs that execute on a copy of the scene, and faster exports.
 
 ---
 
@@ -162,7 +167,7 @@ Useful things to know:
 
 ## 🧰 The tool surface
 
-Through the direct tools your agent reaches **190+ editing actions**, **read and inspection tools**, and **100+ craft skills**.
+Through the direct tools your agent reaches **190+ editing actions**, **read and inspection tools**, and **200+ craft skills**.
 
 <!-- surface:start name=surface-summary -->
 `levea-mcp-server` 0.8.15 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
@@ -524,7 +529,7 @@ Install both: the plugin makes Levea callable, and the skill makes your agent us
 - **npm:** [`levea-mcp-server`](https://www.npmjs.com/package/levea-mcp-server)
 - **MCP Registry:** [`io.github.brajendrak00068/levea-mcp-server`](https://registry.modelcontextprotocol.io/v0/servers?search=levea-mcp-server)
 - **ClawHub:** [plugin](https://clawhub.ai/brajendrak00068/plugins/openclaw-ai-video-editor) · [skill](https://clawhub.ai/brajendrak00068/skills/levea-ai-video-editor)
-- **Other packages in this repo:** [`claude-plugin/`](./claude-plugin) · [`chatgpt-plugin/`](./chatgpt-plugin) · [`chatgpt/`](./chatgpt) (Custom GPT OpenAPI) · [`.cursor-plugin/`](./.cursor-plugin) · [`gemini-extension.json`](./gemini-extension.json) · [`hermes-plugin/`](./hermes-plugin) · [`hermes-levea/`](./hermes-levea)
+- **Other packages in this repo:** [`claude-plugin/`](./claude-plugin) · [`chatgpt-plugin/`](./chatgpt-plugin) · [`.cursor-plugin/`](./.cursor-plugin) · [`gemini-extension.json`](./gemini-extension.json) · [`hermes-plugin/`](./hermes-plugin) · [`hermes-levea/`](./hermes-levea)
 
 **Privacy:** edits send your prompt, source links and project ids to the Levea API ([privacy](https://www.livecore.ai/privacy) · [terms](https://www.livecore.ai/terms)). The local stdio MCP server also sends a tiny anonymous usage ping (event name, client version, whether a key is set). Turn it off with `LEVEA_TELEMETRY=off`.
 

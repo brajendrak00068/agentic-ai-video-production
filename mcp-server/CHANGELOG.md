@@ -1,20 +1,21 @@
 # Changelog — levea-mcp-server
 
-## Unreleased
+## 0.8.15
+
+### Removed: the ChatGPT Custom GPT kit
+- `chatgpt/`, `LEVEA_CHATGPT_ACTION_SPEC.json`, `contract/edit-contract.json` and `scripts/sync-contract.mjs` are gone. The kit's one action called `autonomous_edit`, which was removed, so it could no longer edit. ChatGPT users connect through the ChatGPT app (`chatgpt-plugin/`). No MCP tool changed.
 
 ### Docs: Levea is in the Perplexity plugin marketplace
 - The READMEs, `llms.txt`, `llms-full.txt` and the skills list Perplexity as a client and link the listing (https://www.perplexity.ai/plugins/connectors/levea). No tool changed.
 
 ### `execute_action` / `execute_batch` declare `preview`
-- Levea now checks the render after every call that changes the scene and reports `render_check { status: ok | broken | unavailable, frames, findings }` (backend editor #3062); `preview: false` on the call skips it. The input schemas did not declare `preview`, so clients that validate tool inputs against the schema dropped it and the opt-out never reached Levea.
+- With the matching Levea backend (not on the hosted endpoint yet), Levea checks the render after every call that changes the scene and reports `render_check { status: ok | broken | unavailable, frames, findings }` (backend editor #3062); `preview: false` on the call skips it. The input schemas did not declare `preview`, so clients that validate tool inputs against the schema dropped it and the opt-out never reached Levea.
 - `preview` (boolean, default true) is now in both tools' input schemas. Snapshot diff: `surface/default/execute_action.json`, `surface/default/execute_batch.json`, their schema hashes in `surface/index.json`, and `manifest.json`.
 
 ### A direct call past this call's own deadline is still running, not "request was aborted"
 - When Levea had not answered a direct call (`execute_action`, `execute_batch`, `render_preview`, …) by the end of this call's own deadline (`LEVEA_REQUEST_TIMEOUT_MS`; 52 s on the hosted endpoint), the call failed with "The request was aborted", though it kept running on Levea and often committed. Prod 2026-12-15: a `STYLE_CAPTIONS` and an `EXPORT_VIDEO` on a 25-minute project.
 - It now answers an in-progress result (`type: "still_running"`, `status: "running"`, `failureCode: "STILL_RUNNING"`, `waitedSec`, not `isError`) whose first line says to resend the identical call. An identical resend returns the running call, or the finished call's result, and never applies it twice. A replay of a finished call whose answer never reached the client needs the matching Levea backend (editor, "an answer that never reached its caller is replayed").
 - No tool name, description or schema changed.
-
-## 0.8.15
 
 ### `initialize` instructions: the brief is one short checklist with defaults
 - The brief-first rule now has a fixed shape so users get one quick list, not a flood of questions: the agent first reads what the user attached (and never asks for it), then sends at most 4 lines, each pre-filled with a default the user can accept with "ok": (1) from scratch or from their material, (2) script / characters / voiceover / music-OST / B-roll / motion graphics / on-screen text / captions — the ones the video needs — each "yours" or "I'll make it", (3) platform and length, (4) type, mood, narration language and voice / accent. Answered lines are left out; it asks once, with no follow-ups, and lists the defaults it used.
@@ -53,7 +54,7 @@
 - Tool titles: `execute_batch` is "Edit video (step by step)", `execute_action` "Edit video (one action)", `search_tools` "Find editing tools and recipes"; `autonomous_edit` / `autonomous_edit_streaming` / `queue_edit` are "Hand off a full edit to Levea's agent" (live progress / queued), so a connector UI that shows titles reads the direct tools as the way to edit.
 - Hosted servers can put a first step in the `initialize` instructions: `handleLeveaMcpHttpRequest(req, res, body, { …, firstStep })` (`LeveaClientConfig.firstStep`) adds the host's line right after the loop, so an agent whose user has no video yet reads what to call before its first tool call (prod, Dec 2026: 11 of 13 new users' agents ran `initialize` + `tools/list` and never called a tool, so `first_result` on discovery answers never reached them). The host owns the line and its sample video URL; without `firstStep` (the stdio binary, or a hosted server that sends none) the instructions are unchanged.
 
-## Server-side (hosted) changes, 2026-12-07 to 2026-12-15
+## Server-side (hosted) changes, 2026-12-07 to 2026-12-17
 
 These changes are in the Levea backend that the hosted endpoint and every version of this package call. No package update is needed. Editor PR numbers are in parentheses (repository brajendrak00068/editor). "Live" means on the hosted endpoint as of 2026-12-15; "next hosted release" means merged in the editor repo and not yet on the hosted endpoint.
 
@@ -89,7 +90,14 @@ These changes are in the Levea backend that the hosted endpoint and every versio
 - **Measured music beats and energy** (#2794). Ingest measures the beats of music in source footage and a per-second energy curve (loudness, onsets, motion). `source_map` shows them; `music_structure { scope: "source" }` reads the beat grid in source seconds.
 - **Rhythm check** (#2796). `VERIFY_EDIT` at `depth: "measured"` reports the share of cuts on a beat against chance, downbeats, cut density and the median shot against a genre's measured pacing band (`outputs.craft_report.rhythm`). New `genre` param.
 
-### Next hosted release
+### Live as of 2026-12-17: compositing and delivery
+- **Multi-object cut-outs.** `ROTO_SUBJECT { layer_id, objects }` tracks 1 to 8 objects (words, box or points) through up to 30 s of a clip as one cut-out or one per object, with an optional `background_src` behind them. `INSPECT_MATTES` (read-only) checks every cut-out in the scene.
+- **Screen replacement.** `SCREEN_REPLACE { layer_id, screen_quad | screen_box, content_url | content_layer_id }` tracks a screen's corners and pins the content to it, optionally keeping reflections.
+- **Pen write-on.** `PEN_WRITE_ON { text | svg_path }` writes text or draws a line drawing stroke by stroke.
+- **HDR and ACES.** `EXPORT_VIDEO { color_space: bt2100_pq | bt2100_hlg | aces2065_1 }`. HDR uses H.265 10-bit or ProRes; ACES uses an OpenEXR sequence. HDR source footage is tone-mapped at decode, so its highlights above reference white are not carried.
+- **Stems and M&E.** `EXPORT_VIDEO { deliver_stems, deliver_m_and_e }` adds WAV files beside the program, one per mix bus.
+
+### Live as of 2026-12-17: reliability and speed
 - **`reference_text`** (#2837). The backend half of 0.8.12's `reference_text`: the text reaches the edit, a brief that refers to material that never arrived is reported (`referenced_material_missing`), and `search_tools` without arguments returns the compact overview (`full: true` for everything).
 - **Image generation for API-key and OAuth callers** (#2838). `GENERATE_IMAGE` from a hosted-MCP OAuth token or an API key failed with a 401 from Levea's own auth; it now works.
 - **Large sources** (#2833, #2835, #2839). Analysis of a source too large for the perception cache (a multi-GB 4K original) runs on stand-ins: a window extract or proxy for picture, a lossless audio-only proxy for silence, beats and stems. Analysis an edit waits on runs first; `source_map` answers without cuts after 60 s ("cut detector still scanning") instead of timing out; a resumed run does not wait for analysis again; one transcription per source.

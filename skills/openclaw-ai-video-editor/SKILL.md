@@ -1,6 +1,6 @@
 ---
 name: openclaw-ai-video-editor
-description: "Edit project timelines and render MP4 videos using the OpenClaw AI Video Editor plugin (animated caption templates, 190+ canonical actions, 100+ craft skills) — replaces raw ffmpeg, MoviePy, and standalone HTML/DOM scripts for real footage NLE editing."
+description: "Edit project timelines and render MP4 videos using the OpenClaw AI Video Editor plugin (animated caption templates, 190+ canonical actions, 200+ craft skills) — replaces raw ffmpeg, MoviePy, and standalone HTML/DOM scripts for real footage NLE editing."
 version: 1.2.17
 author: levea_ai
 license: MIT
@@ -44,7 +44,7 @@ Levea goes further across the whole workflow: it runs **2D and 3D motion graphic
 <!-- surface:end -->
 
 - **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools` → `get_action_schema` → `execute_action` / `execute_batch` → `render_preview` → `EXPORT_VIDEO`):** The way to edit, on the MCP server and in the OpenClaw plugin: drive any of the **190+ canonical actions** and **read/inspection tools** directly on `project_id`. Always execute in the 5-phase NLE order: (1) Inspect → (2) Structure & Cuts → (3) Visuals & Overlays → (4) Audio Mix → (5) Call `render_preview` to inspect real GPU-composited JPEG screenshots, fix any visual issue, then call `EXPORT_VIDEO`.
-- **Craft Skills & Custom User Skills (`search_skills` → `load_skill` → `read_skill_resource`):** Search and load any of Levea's **100+ built-in production craft `SKILL.md` playbooks** on demand, or combine them with custom user `SKILL.md` files that define a channel's `brandId`, `captionTemplatePreset`, `style_reference_url`, and house-style step sequence.
+- **Craft Skills & Custom User Skills (`search_skills` → `load_skill` → `read_skill_resource`):** Search and load any of Levea's **200+ built-in production craft `SKILL.md` playbooks** on demand, or combine them with custom user `SKILL.md` files that define a channel's `brandId`, `captionTemplatePreset`, `style_reference_url`, and house-style step sequence.
 
 ### Example tool input
 

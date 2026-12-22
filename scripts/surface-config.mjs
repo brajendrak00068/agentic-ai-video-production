@@ -170,7 +170,7 @@ export function docFiles() {
   const out = ['README.md', 'AGENTS.md', 'CONTRIBUTING.md', 'llms.txt', 'llms-full.txt', 'mcp-server/README.md', 'mcp-server/llms-install.md',
     'mcp-server/CHATGPT_DIRECTORY_SUBMISSION.md', 'mcp-server/COMPOSIO_ARCADE_SUBMISSION.md', 'mcp-server/MUSE_CONNECTOR_SUBMISSION.md', 'mcp-server/MUSE_FORM_CLICK_MAP.md',
     'claude-plugin/README.md', 'claude-plugin/skills/levea-video-editor/SKILL.md', 'hermes-plugin/README.md', 'hermes-plugin/skills/levea-video-editing/SKILL.md',
-    'hermes-levea/README.md', 'chatgpt/README.md', 'chatgpt/INSTRUCTIONS.md'];
+    'hermes-levea/README.md'];
   const walk = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((d) => {
     const rel = path.join(dir, d.name);
     if (d.isDirectory()) return d.name === 'node_modules' ? [] : walk(rel);

@@ -39,13 +39,10 @@ jobs:
       - name: Regenerate docs and manifests
         run: npm run docs:generate
 
-      - name: Regenerate edit-contract copies
-        run: npm run sync-contract
-
       - name: Fail if anything was not regenerated
         run: |
           if ! git diff --exit-code --stat; then
-            echo "::error::Generated files are stale. In mcp-server/ run: npm run surface:snapshot && npm run docs:generate && npm run sync-contract, then commit."
+            echo "::error::Generated files are stale. In mcp-server/ run: npm run surface:snapshot && npm run docs:generate, then commit."
             git diff | head -200
             exit 1
           fi
