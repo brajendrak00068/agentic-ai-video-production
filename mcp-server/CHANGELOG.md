@@ -1,6 +1,9 @@
 # Changelog — levea-mcp-server
 
-## Unreleased
+## 0.8.15
+
+### Removed: the ChatGPT Custom GPT kit
+- `chatgpt/`, `LEVEA_CHATGPT_ACTION_SPEC.json`, `contract/edit-contract.json` and `scripts/sync-contract.mjs` are gone. The kit's one action called `autonomous_edit`, which was removed, so it could no longer edit. ChatGPT users connect through the ChatGPT app (`chatgpt-plugin/`). No MCP tool changed.
 
 ### Docs: Levea is in the Perplexity plugin marketplace
 - The READMEs, `llms.txt`, `llms-full.txt` and the skills list Perplexity as a client and link the listing (https://www.perplexity.ai/plugins/connectors/levea). No tool changed.
@@ -13,8 +16,6 @@
 - When Levea had not answered a direct call (`execute_action`, `execute_batch`, `render_preview`, …) by the end of this call's own deadline (`LEVEA_REQUEST_TIMEOUT_MS`; 52 s on the hosted endpoint), the call failed with "The request was aborted", though it kept running on Levea and often committed. Prod 2026-12-15: a `STYLE_CAPTIONS` and an `EXPORT_VIDEO` on a 25-minute project.
 - It now answers an in-progress result (`type: "still_running"`, `status: "running"`, `failureCode: "STILL_RUNNING"`, `waitedSec`, not `isError`) whose first line says to resend the identical call. An identical resend returns the running call, or the finished call's result, and never applies it twice. A replay of a finished call whose answer never reached the client needs the matching Levea backend (editor, "an answer that never reached its caller is replayed").
 - No tool name, description or schema changed.
-
-## 0.8.15
 
 ### `initialize` instructions: the brief is one short checklist with defaults
 - The brief-first rule now has a fixed shape so users get one quick list, not a flood of questions: the agent first reads what the user attached (and never asks for it), then sends at most 4 lines, each pre-filled with a default the user can accept with "ok": (1) from scratch or from their material, (2) script / characters / voiceover / music-OST / B-roll / motion graphics / on-screen text / captions — the ones the video needs — each "yours" or "I'll make it", (3) platform and length, (4) type, mood, narration language and voice / accent. Answered lines are left out; it asks once, with no follow-ups, and lists the defaults it used.
