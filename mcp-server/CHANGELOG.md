@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Docs: Levea is in the Perplexity plugin marketplace
+- The READMEs, `llms.txt`, `llms-full.txt` and the skills list Perplexity as a client and link the listing (https://www.perplexity.ai/plugins/connectors/levea). No tool changed.
+
 ### `execute_action` / `execute_batch` declare `preview`
 - Levea now checks the render after every call that changes the scene and reports `render_check { status: ok | broken | unavailable, frames, findings }` (backend editor #3062); `preview: false` on the call skips it. The input schemas did not declare `preview`, so clients that validate tool inputs against the schema dropped it and the opt-out never reached Levea.
 - `preview` (boolean, default true) is now in both tools' input schemas. Snapshot diff: `surface/default/execute_action.json`, `surface/default/execute_batch.json`, their schema hashes in `surface/index.json`, and `manifest.json`.

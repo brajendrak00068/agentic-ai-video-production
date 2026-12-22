@@ -14,7 +14,7 @@ Synchronize multi-camera podcast recordings by audio waveform and switch camera 
 
 This skill calls the Levea (`livecore.ai`) cloud GPU video editing service. Pick the connection that matches your host:
 
-- **Option A — Hosted MCP with OAuth 2.1 (Claude Code, Claude.ai, ChatGPT, Cursor, Windsurf, Cline, Grok Bot — no API key needed):**
+- **Option A — Hosted MCP with OAuth 2.1 (Claude Code, Claude.ai, ChatGPT, Perplexity, Cursor, Windsurf, Cline, Grok Bot — no API key needed):**
   - Connect to `https://api.livecore.ai/api/v1/misc/mcp` (Streamable HTTP, OAuth 2.1 + PKCE).
   - In Claude Code: `claude mcp add --transport http levea https://api.livecore.ai/api/v1/misc/mcp`, then run `/mcp` to sign in with your browser.
 - **Option B — OpenClaw Plugin or Local stdio MCP (`LEVEA_API_KEY`):**
