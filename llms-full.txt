@@ -98,12 +98,14 @@ Reached through `execute_action` / `execute_batch`; `get_action_schema` gives th
 
 ## 4. Connection Recipes for Every AI Client
 
-### 1. Remote Streamable HTTP MCP (OAuth 2.1 + PKCE — Claude.ai, ChatGPT, Cursor, Grok Bot, nanoMuse)
+### 1. Remote Streamable HTTP MCP (OAuth 2.1 + PKCE — Claude.ai, ChatGPT, Perplexity, Cursor, Grok Bot, nanoMuse)
 - **Server URL**: `https://api.livecore.ai/api/v1/misc/mcp`
 - **OAuth 2.1 Scope**: `levea`
 - **Protected Resource Metadata (RFC 9728)**: `https://api.livecore.ai/.well-known/oauth-protected-resource/api/v1/misc/mcp`
 - **Authorization Server Metadata (RFC 8414)**: `https://api.livecore.ai/.well-known/oauth-authorization-server`
 - **Dynamic Client Registration (RFC 7591)**: `https://api.livecore.ai/api/v1/misc/oauth/register`
+
+**Perplexity**: Levea is in the Perplexity plugin marketplace, already configured. Open `https://www.perplexity.ai/plugins/connectors/levea`, click Connect and sign in to Levea.
 
 ### 2. Local stdio MCP (`claude_desktop_config.json` / `.cursor/mcp.json` / `.mcp.json`)
 ```json

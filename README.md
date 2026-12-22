@@ -6,10 +6,10 @@
   </picture>
 </p>
 
-<h1 align="center">Levea — AI Video Editor for Claude, ChatGPT, Cursor & any MCP agent</h1>
+<h1 align="center">Levea — AI Video Editor for Claude, ChatGPT, Perplexity, Cursor & any MCP agent</h1>
 
 <p align="center">
-  <b>The video editor for AI agents — Claude, ChatGPT, Cursor, Codex and any MCP client get a real editor: cuts, captions, vertical reframes and exports, with rendered-frame previews.</b><br/>
+  <b>The video editor for AI agents — Claude, ChatGPT, Perplexity, Cursor, Codex and any MCP client get a real editor: cuts, captions, vertical reframes and exports, with rendered-frame previews.</b><br/>
   Edit real footage by talking to your AI agent.<br/>
   Cuts, captions, 9:16 reframes, music, color, motion graphics, VFX — rendered on cloud GPUs and exported as MP4.<br/>
   Nothing to install. Every edit is an editable project you can open in the web studio.
@@ -18,6 +18,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/levea-mcp-server"><img src="https://img.shields.io/npm/v/levea-mcp-server?label=npm%20levea-mcp-server" alt="npm"></a>
   <a href="https://registry.modelcontextprotocol.io/v0/servers?search=levea-mcp-server"><img src="https://img.shields.io/badge/MCP%20Registry-levea--mcp--server-orange" alt="MCP Registry"></a>
+  <a href="https://www.perplexity.ai/plugins/connectors/levea"><img src="https://img.shields.io/badge/Perplexity-Connector-20808D" alt="Levea on Perplexity"></a>
   <a href="https://clawhub.ai/brajendrak00068/plugins/openclaw-ai-video-editor"><img src="https://img.shields.io/badge/ClawHub-Plugin-blue" alt="ClawHub Plugin"></a>
   <a href="https://clawhub.ai/brajendrak00068/skills/levea-ai-video-editor"><img src="https://img.shields.io/badge/ClawHub-Skill-orange" alt="ClawHub Skill"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
@@ -39,6 +40,7 @@
 | :--- | :--- |
 | **Claude.ai / Claude Desktop** | **Settings → Connectors → Add custom connector** → paste `https://api.livecore.ai/api/v1/misc/mcp` |
 | **ChatGPT** | **Settings → Connectors → Create** → MCP server URL `https://api.livecore.ai/api/v1/misc/mcp` |
+| **Perplexity** | Open [Levea on Perplexity](https://www.perplexity.ai/plugins/connectors/levea) → **Connect** → sign in |
 | **Claude Code** | `claude mcp add --transport http levea https://api.livecore.ai/api/v1/misc/mcp` → run `/mcp` → sign in |
 | **Claude Code (plugin + skill)** | `claude plugin marketplace add brajendrak00068/agentic-ai-video-production` then `claude plugin install levea-video-editor@levea` |
 | **Cursor** | `~/.cursor/mcp.json` → `{"mcpServers":{"levea":{"url":"https://api.livecore.ai/api/v1/misc/mcp"}}}` |

@@ -208,6 +208,7 @@ This file is generated from the tool snapshot of \`levea-mcp-server\` ${S.versio
 ## Connect
 
 - Hosted MCP endpoint (Streamable HTTP, OAuth 2.1 + PKCE, no API key): ${HOSTED_URL}
+- Perplexity: open https://www.perplexity.ai/plugins/connectors/levea, click Connect and sign in
 - Local stdio fallback for clients without remote MCP: \`npx -y levea-mcp-server\` with \`LEVEA_API_KEY\` (key at https://livecore.ai/?openclaw=1&utm_source=llms-txt&utm_medium=listing&utm_campaign=mcp)
 - Web studio: https://livecore.ai/?utm_source=llms-txt&utm_medium=listing&utm_campaign=mcp
 
