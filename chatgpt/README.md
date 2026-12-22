@@ -2,6 +2,8 @@
 
 This folder contains the configuration and OpenAPI specification for a **Custom GPT** that calls Levea through a GPT Action.
 
+> **This kit no longer works.** Its action calls `autonomous_edit`, which was removed: agents now edit with Levea's direct tools, and the API refuses the old call. Use the ChatGPT app in [`../chatgpt-plugin/`](../chatgpt-plugin/) instead.
+>
 > **Public listing: use the ChatGPT app, not this kit.** A GPT Action authenticates with the one API key you paste into the GPT editor, so a *public* GPT would run every ChatGPT user's edits on your key and your credits. For a public listing, publish the ChatGPT app in [`../chatgpt-plugin/`](../chatgpt-plugin/): it connects to the hosted Levea MCP server with **OAuth**, so each user signs in to their own Levea account. Use this Action kit only for a GPT that is private to you or your team.
 
 ---
