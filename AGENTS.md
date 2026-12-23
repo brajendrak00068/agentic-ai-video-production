@@ -22,7 +22,7 @@ The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) serves the publi
 2. In `mcp-server/`: `npm run surface:snapshot` (builds, then rewrites `surface/`).
 3. `npm run docs:generate` (rewrites every generated block, `llms.txt` and the manifests).
 4. Renamed or removed a tool? Add it to `TOOL_ALIASES` in `scripts/surface-config.mjs` with a note and the replacement; the docs test then fails on any doc that still names it without saying it was removed or renamed.
-5. `npm test`, and add a `mcp-server/CHANGELOG.md` entry. `npm run surface:changelog` prints the tool-surface diff against `origin/main` (added / removed tools, changed descriptions, schemas, annotations, instructions) to paste in.
+5. `npm test`, and add a `mcp-server/CHANGELOG.md` entry. `npm run surface:changelog` prints the tool-surface diff against `origin/main` (added / removed tools, changed descriptions, schemas, annotations, instructions) to paste in. When a version is published to npm, add its row to the "Package releases" table in `README.md` (keep the latest three).
 
 ## Generated vs. hand-written
 

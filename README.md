@@ -30,6 +30,10 @@
   </a>
 </p>
 
+<p align="center">
+  <b><a href="#-whats-new">🆕 What's new</a></b> · <b><a href="./mcp-server/CHANGELOG.md">📋 Full changelog</a></b> · <a href="https://www.npmjs.com/package/levea-mcp-server?activeTab=versions">npm versions</a>
+</p>
+
 ---
 
 ## 🚀 Start in 60 seconds
@@ -85,7 +89,15 @@
 
 ## 🆕 What's new
 
-Server-side changes reach every client without an update. The full list, with editor PR numbers, is in the [changelog](./mcp-server/CHANGELOG.md#server-side-hosted-changes-2026-12-07-to-2026-12-17).
+**Package releases** (`levea-mcp-server`, newest first):
+
+| Version | Date | What changed |
+| :--- | :--- | :--- |
+| [**0.8.14**](./mcp-server/CHANGELOG.md#0814) | 2026-12-20 | Agents settle a short brief before the first edit, and naming a platform sets the format. `asset_upload_url` takes files over 5 GB. |
+| [**0.8.13**](./mcp-server/CHANGELOG.md#0813) | 2026-12-19 | Agents always edit with the direct tools: the autonomous tools are removed. `execute_action` and `execute_batch` list more of the options they accept, such as `brand_kit_id`. |
+| [**0.8.12**](./mcp-server/CHANGELOG.md#0812) | 2026-12-15 | `search_tools` with no arguments returns a compact overview with recipes, and the main tools have clearer titles. |
+
+📋 **[Full changelog](./mcp-server/CHANGELOG.md)**, with every version and the [server-side changes](./mcp-server/CHANGELOG.md#server-side-hosted-changes-2026-12-07-to-2026-12-17). Server-side changes reach every client without an update.
 
 **Live on the hosted endpoint (2026-12-17):**
 - **Cut out several objects at once:** `ROTO_SUBJECT` tracks up to 8 named objects (the speaker, the desk and the laptop) into one soft-edged cut-out, with B-roll placed behind them in the same call. `INSPECT_MATTES` checks every cut-out before you export.
