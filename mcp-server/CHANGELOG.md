@@ -3,7 +3,7 @@
 ## 0.8.15
 
 ### `execute_action` / `execute_batch` declare `approved_quote`
-- With the matching Levea backend (not on the hosted endpoint yet), a `dry_run` whose steps use AI generations returns `generation_quote { id, generations, steps, remaining_this_month, covered }`. Show it to the user, then send the real call with `approved_quote: "<id>"`: it runs only while its generation steps are the ones quoted, else it is refused with `GENERATION_QUOTE_CHANGED` and nothing runs.
+- With the matching Levea backend (live since 2026-12-23), a `dry_run` whose steps use AI generations returns `generation_quote { id, generations, steps, remaining_this_month, covered }`. Show it to the user, then send the real call with `approved_quote: "<id>"`: it runs only while its generation steps are the ones quoted, else it is refused with `GENERATION_QUOTE_CHANGED` and nothing runs.
 - `approved_quote` (string, optional) is now in both tools' input schemas, and the `dry_run` description says what a dry run does. Snapshot diff: `surface/default/execute_action.json`, `surface/default/execute_batch.json`, their schema hashes in `surface/index.json`, and `manifest.json`.
 
 ### Removed: the ChatGPT Custom GPT kit
@@ -13,7 +13,7 @@
 - The READMEs, `llms.txt`, `llms-full.txt` and the skills list Perplexity as a client and link the listing (https://www.perplexity.ai/plugins/connectors/levea). No tool changed.
 
 ### `execute_action` / `execute_batch` declare `preview`
-- With the matching Levea backend (not on the hosted endpoint yet), Levea checks the render after every call that changes the scene and reports `render_check { status: ok | broken | unavailable, frames, findings }` (backend editor #3062); `preview: false` on the call skips it. The input schemas did not declare `preview`, so clients that validate tool inputs against the schema dropped it and the opt-out never reached Levea.
+- With the matching Levea backend (live since 2026-12-23), Levea checks the render after every call that changes the scene and reports `render_check { status: ok | broken | unavailable, frames, findings }` (backend editor #3062); `preview: false` on the call skips it. The input schemas did not declare `preview`, so clients that validate tool inputs against the schema dropped it and the opt-out never reached Levea.
 - `preview` (boolean, default true) is now in both tools' input schemas. Snapshot diff: `surface/default/execute_action.json`, `surface/default/execute_batch.json`, their schema hashes in `surface/index.json`, and `manifest.json`.
 
 ### A direct call past this call's own deadline is still running, not "request was aborted"
@@ -58,9 +58,25 @@
 - Tool titles: `execute_batch` is "Edit video (step by step)", `execute_action` "Edit video (one action)", `search_tools` "Find editing tools and recipes"; `autonomous_edit` / `autonomous_edit_streaming` / `queue_edit` are "Hand off a full edit to Levea's agent" (live progress / queued), so a connector UI that shows titles reads the direct tools as the way to edit.
 - Hosted servers can put a first step in the `initialize` instructions: `handleLeveaMcpHttpRequest(req, res, body, { …, firstStep })` (`LeveaClientConfig.firstStep`) adds the host's line right after the loop, so an agent whose user has no video yet reads what to call before its first tool call (prod, Dec 2026: 11 of 13 new users' agents ran `initialize` + `tools/list` and never called a tool, so `first_result` on discovery answers never reached them). The host owns the line and its sample video URL; without `firstStep` (the stdio binary, or a hosted server that sends none) the instructions are unchanged.
 
-## Server-side (hosted) changes, 2026-12-07 to 2026-12-17
+## Server-side (hosted) changes, 2026-12-07 to 2026-12-23
 
 These changes are in the Levea backend that the hosted endpoint and every version of this package call. No package update is needed. Editor PR numbers are in parentheses (repository brajendrak00068/editor). "Live" means on the hosted endpoint as of 2026-12-15; "next hosted release" means merged in the editor repo and not yet on the hosted endpoint.
+
+### Live as of 2026-12-23: direct calls and delivery
+- **Render check** (#3062). After an `execute_action` / `execute_batch` that commits a changed scene, the reply carries `render_check { status: ok | broken | unavailable, frames, findings }` from up to 6 small frames. It reports and never blocks or rewrites. Dry runs, read-only calls and exports are not checked.
+- **Generation quote** (#3135). A `dry_run` whose steps use AI generations returns `generation_quote { id, generations, steps, remaining_this_month, covered }`. A call sent with `approved_quote: "<id>"` runs only while its generation steps are the ones quoted; otherwise it is refused with `GENERATION_QUOTE_CHANGED`. The `approved_quote` input is declared from 0.8.15.
+- **Export check** (#3066). `EXPORT_VIDEO` does not hand out a file with decode errors, a wrong length, missing streams, or black, frozen or silent stretches the render caused: `EXPORT_FAILED_DELIVERY_VERIFICATION` names the stretch and the fix. The scene's own fades, stills and gaps are delivered.
+- **Short download links** (#3033, #3097). Finished exports come back as short links that expire after 30 days, are renewed when the export is fetched again, and can be revoked.
+- **Platform sets the frame.** `CONFIGURE_CANVAS { platform }` takes `reels`, `shorts`, `tiktok`, `youtube`, `square` or `instagram_portrait`. A width, height or aspect ratio of another shape is refused (`CANVAS_PLATFORM_SHAPE_CONFLICT`).
+- **Brand kits** (#2987). `brand_kit_id` on `execute_action` / `execute_batch` fills only the style params a step leaves unset.
+- **Uploads over 5 GB** (#3010, #3017). `asset_upload_url` answers with a multipart plan.
+
+### Live as of 2026-12-23: captions, motion and titles
+- **Primary caption collection** (#3117). A caption step that names no template gets one of 34 redesigned templates, chosen from the footage and the brief. Older templates stay available by name.
+- **Motion** (#3079, #3086, #3103, #3114, #3115). Motion blur on moving layers, letters, masks and transitions; `expressions` read other layers, parents and effects; `PUPPET_PINS` bends a layer's picture through a mesh; echo draws the layer's real earlier or later instants; text eases smoothly unless you chose the easing.
+- **Titles.** `TITLE_CARD { position: "negative_space" }` places a card in the free room beside the measured subject, or refuses with the reason. A title with `occlusion: "behind_subject"` and no position is sized and placed around the head.
+- **Stage reel** (#3000, #3005, #3020, #3025). `composition: "footage_film"` with `mg_style: "stage_reel"`: the speaker below, a designed stage above.
+- **`VERIFY_EDIT`** (#2991). Reports titles and on-screen text shown too briefly to read.
 
 ### Live: the tool surface and direct calls
 - **Direct-mode contract** (#2776). A direct call (`execute_action` / `execute_batch`) does what it asked or fails with a typed reason. After each step the server records which fields the caller set on a layer: its placement, its edges (timeline in / out, source window) and the keyframe tracks it wrote. The automatic passes (end-of-batch finishing, pre-export finishing, the export polish) report a problem with one of those fields instead of rewriting it. The `EXPORT_VIDEO` polish lists them in `polish.kept_for_caller` (code `CALLER_SET_KEPT`, what it would have changed, and the call that would fix it). A pass that must still change one to keep the output valid (a canvas clamp, a sub-frame gap) lists it in `finishingApplied[].callerSetChanged`. A layer that only moved because of a ripple is not marked. Autonomous edits are unchanged.

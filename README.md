@@ -97,9 +97,23 @@
 | [**0.8.13**](./mcp-server/CHANGELOG.md#0813) | 2026-12-19 | Agents always edit with the direct tools: the autonomous tools are removed. `execute_action` and `execute_batch` list more of the options they accept, such as `brand_kit_id`. |
 | [**0.8.12**](./mcp-server/CHANGELOG.md#0812) | 2026-12-15 | `search_tools` with no arguments returns a compact overview with recipes, and the main tools have clearer titles. |
 
-📋 **[Full changelog](./mcp-server/CHANGELOG.md)**, with every version and the [server-side changes](./mcp-server/CHANGELOG.md#server-side-hosted-changes-2026-12-07-to-2026-12-17). Server-side changes reach every client without an update.
+📋 **[Full changelog](./mcp-server/CHANGELOG.md)**, with every version and the [server-side changes](./mcp-server/CHANGELOG.md#server-side-hosted-changes-2026-12-07-to-2026-12-23). Server-side changes reach every client without an update.
 
-**Live on the hosted endpoint (2026-12-17):**
+**Live on the hosted endpoint (2026-12-23):**
+- **A new caption library:** 34 redesigned templates are now the default. Name no template and one is chosen from your footage and brief; older looks still work by name.
+- **A picture check after every edit:** each call that changes the scene also returns small rendered frames, and flags black frames, video that did not decode and layers nobody can see.
+- **Broken exports are refused, with the reason:** the finished file is checked for decode errors, wrong length, and black, frozen or silent stretches the render caused.
+- **See AI generations before you spend them:** a `dry_run` returns `generation_quote`: how many generations the edit would use and how many you have left this month.
+- **Name the platform, get the format:** `CONFIGURE_CANVAS { platform: "reels" }` (also Shorts, TikTok, YouTube, square) sets the frame, and generated media follows it.
+- **After Effects-style motion:** motion blur on moving layers, text, masks and transitions; `expressions` that read other layers; puppet pins (`PUPPET_PINS`); echoes drawn from the layer's real earlier or later frames; smoother text by default.
+- **Titles that work with the person:** `TITLE_CARD { position: "negative_space" }` uses the free room beside them, and a title behind them (`occlusion: "behind_subject"`) is sized and placed around the head.
+- **Stage reels:** the speaker below, a designed stage above whose picture changes with the words (`composition: "footage_film"`, `mg_style: "stage_reel"`).
+- **Brand kits on direct edits:** pass `brand_kit_id` and the kit fills the styles you left unset.
+- **Files and links:** source files over 5 GB upload in parts, and finished exports come back as short download links that last 30 days.
+
+<details>
+<summary><b>Earlier in December</b> (live since 2026-12-17)</summary>
+
 - **Cut out several objects at once:** `ROTO_SUBJECT` tracks up to 8 named objects (the speaker, the desk and the laptop) into one soft-edged cut-out, with B-roll placed behind them in the same call. `INSPECT_MATTES` checks every cut-out before you export.
 - **Screen replacement:** `SCREEN_REPLACE` puts an image, video or layer on a phone, laptop or TV screen in the footage and keeps it in perspective as the camera moves; `keep_reflections` keeps the glare.
 - **Handwriting that writes itself:** `PEN_WRITE_ON` draws text in a handwriting font, or an SVG line drawing, stroke by stroke.
@@ -114,6 +128,8 @@
 - **Delivery:** ProRes Proxy to 4444 XQ, animated GIF, OpenEXR sequences, alpha kept through effects, opt-in `frame_rate_mode: "ultra_smooth"` (interpolated 50–60 fps), camera-log input profiles (`COLOR_SPACE_TRANSFORM`) and `broadcast_safe` legal-range delivery.
 - **VFX and motion:** `REMOVE_OBJECT` (tracked content-aware fill), `ROTO_OBJECT` (AI roto with tracked effects), keyframed mask paths, path keyframes with morph, layer-wide character animators, new GPU effect families (`search_tools { catalog: "vfx" }`), squash-and-stretch and kinetic-type physics.
 - **Reels and rhythm:** the `reel-styles` craft skill, one-call reel layouts (beat-built grids, sticker collage, nested photo zoom), measured music beats and energy in `source_map`, and a rhythm check in `VERIFY_EDIT`.
+
+</details>
 
 ---
 
