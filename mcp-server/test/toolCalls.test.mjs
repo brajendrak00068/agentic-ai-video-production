@@ -159,3 +159,18 @@ test('execute_action and execute_batch declare preview, and preview: false reach
   server.closeAllConnections(); server.close();
   assert.equal(JSON.parse(body).params.preview, false);
 });
+
+test('execute_action and execute_batch declare approved_quote, and it reaches Levea', async () => {
+  const { TOOLS } = await import('../dist/server.js');
+  for (const name of ['execute_action', 'execute_batch']) {
+    assert.equal(TOOLS.find((x) => x.name === name).inputSchema.properties.approved_quote?.type, 'string', `${name} declares approved_quote`);
+  }
+  let body = '';
+  const server = await backend((req, res) => {
+    req.on('data', (d) => { body += d; });
+    req.on('end', () => { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"success":true}'); });
+  });
+  await callTool(`http://127.0.0.1:${server.address().port}`, 'execute_batch', { project_id: 'p1', actions: [{ action: 'UNDO' }], approved_quote: 'gq_1' });
+  server.closeAllConnections(); server.close();
+  assert.equal(JSON.parse(body).params.approved_quote, 'gq_1');
+});

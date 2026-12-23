@@ -93,7 +93,11 @@
       },
       "dry_run": {
         "type": "boolean",
-        "description": "Only check params (fast); nothing runs."
+        "description": "Preview the call on a copy of the scene: nothing is committed or charged. Steps that would generate media are not run; generation_quote says how many AI generations they would use."
+      },
+      "approved_quote": {
+        "type": "string",
+        "description": "generation_quote.id of the dry run the user agreed to: the call runs only while its AI generation steps are the ones quoted, else GENERATION_QUOTE_CHANGED and nothing runs. Optional."
       },
       "allow_unknown_params": {
         "type": "boolean",
