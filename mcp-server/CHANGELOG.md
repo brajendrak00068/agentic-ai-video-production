@@ -2,6 +2,10 @@
 
 ## 0.8.15
 
+### `execute_action` / `execute_batch` declare `approved_quote`
+- With the matching Levea backend (not on the hosted endpoint yet), a `dry_run` whose steps use AI generations returns `generation_quote { id, generations, steps, remaining_this_month, covered }`. Show it to the user, then send the real call with `approved_quote: "<id>"`: it runs only while its generation steps are the ones quoted, else it is refused with `GENERATION_QUOTE_CHANGED` and nothing runs.
+- `approved_quote` (string, optional) is now in both tools' input schemas, and the `dry_run` description says what a dry run does. Snapshot diff: `surface/default/execute_action.json`, `surface/default/execute_batch.json`, their schema hashes in `surface/index.json`, and `manifest.json`.
+
 ### Removed: the ChatGPT Custom GPT kit
 - `chatgpt/`, `LEVEA_CHATGPT_ACTION_SPEC.json`, `contract/edit-contract.json` and `scripts/sync-contract.mjs` are gone. The kit's one action called `autonomous_edit`, which was removed, so it could no longer edit. ChatGPT users connect through the ChatGPT app (`chatgpt-plugin/`). No MCP tool changed.
 
