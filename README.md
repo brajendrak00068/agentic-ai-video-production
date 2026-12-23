@@ -93,9 +93,9 @@
 
 | Version | Date | What changed |
 | :--- | :--- | :--- |
+| [**0.8.15**](./mcp-server/CHANGELOG.md#0815) | 2026-12-23 | Agents ask one short brief with defaults you can accept with "ok". `execute_action` and `execute_batch` list `approved_quote` (hold an edit to the AI generations you agreed to) and `preview` (skip the picture check). A long call reports that it is still running instead of failing. |
 | [**0.8.14**](./mcp-server/CHANGELOG.md#0814) | 2026-12-20 | Agents settle a short brief before the first edit, and naming a platform sets the format. `asset_upload_url` takes files over 5 GB. |
 | [**0.8.13**](./mcp-server/CHANGELOG.md#0813) | 2026-12-19 | Agents always edit with the direct tools: the autonomous tools are removed. `execute_action` and `execute_batch` list more of the options they accept, such as `brand_kit_id`. |
-| [**0.8.12**](./mcp-server/CHANGELOG.md#0812) | 2026-12-15 | `search_tools` with no arguments returns a compact overview with recipes, and the main tools have clearer titles. |
 
 📋 **[Full changelog](./mcp-server/CHANGELOG.md)**, with every version and the [server-side changes](./mcp-server/CHANGELOG.md#server-side-hosted-changes-2026-12-07-to-2026-12-23). Server-side changes reach every client without an update.
 
