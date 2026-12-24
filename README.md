@@ -93,9 +93,9 @@
 
 | Version | Date | What changed |
 | :--- | :--- | :--- |
+| [**0.8.16**](./mcp-server/CHANGELOG.md#0816) | 2026-12-24 | The docs give current counts: 210+ actions, 200+ craft skills and 80 title-card templates. The tools are unchanged. |
 | [**0.8.15**](./mcp-server/CHANGELOG.md#0815) | 2026-12-23 | Agents ask one short brief with defaults you can accept with "ok". `execute_action` and `execute_batch` list `approved_quote` (hold an edit to the AI generations you agreed to) and `preview` (skip the picture check). A long call reports that it is still running instead of failing. |
 | [**0.8.14**](./mcp-server/CHANGELOG.md#0814) | 2026-12-20 | Agents settle a short brief before the first edit, and naming a platform sets the format. `asset_upload_url` takes files over 5 GB. |
-| [**0.8.13**](./mcp-server/CHANGELOG.md#0813) | 2026-12-19 | Agents always edit with the direct tools: the autonomous tools are removed. `execute_action` and `execute_batch` list more of the options they accept, such as `brand_kit_id`. |
 
 📋 **[Full changelog](./mcp-server/CHANGELOG.md)**, with every version and the [server-side changes](./mcp-server/CHANGELOG.md#server-side-hosted-changes-2026-12-07-to-2026-12-23). Server-side changes reach every client without an update.
 
@@ -198,7 +198,7 @@ Useful things to know:
 Through the direct tools your agent reaches **210+ editing actions**, **read and inspection tools**, and **200+ craft skills**.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.15 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
+`levea-mcp-server` 0.8.16 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -218,7 +218,7 @@ Through the direct tools your agent reaches **210+ editing actions**, **read and
 
 37 tools. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
-<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.15); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
+<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.16); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
 How to call them well (the loop, long calls, history, errors): the [Agent guide](./mcp-server/README.md#agent-guide), also in [`llms.txt`](./llms.txt).

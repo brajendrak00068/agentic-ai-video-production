@@ -5,7 +5,7 @@
   "description": "The video editor for AI agents: cuts, captions, vertical reframes and exports, with frame previews.",
   "websiteUrl": "https://livecore.ai/?utm_source=mcp-registry&utm_medium=listing&utm_campaign=mcp",
   "status": "active",
-  "version": "0.8.15",
+  "version": "0.8.16",
   "repository": {
     "url": "https://github.com/brajendrak00068/agentic-ai-video-production",
     "source": "github",
@@ -24,7 +24,7 @@
     {
       "registryType": "npm",
       "identifier": "levea-mcp-server",
-      "version": "0.8.15",
+      "version": "0.8.16",
       "transport": {
         "type": "stdio"
       },
