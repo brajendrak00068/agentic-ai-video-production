@@ -1,5 +1,10 @@
 # Changelog — levea-mcp-server
 
+## 0.8.16
+
+### Docs: current counts
+- The README, submission docs and skills say 210+ actions (214 callable), 200+ craft skills and 80 title-card templates. The tools and their schemas are the same as in 0.8.15.
+
 ## 0.8.15
 
 ### `execute_action` / `execute_batch` declare `approved_quote`
