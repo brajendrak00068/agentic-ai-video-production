@@ -1,11 +1,11 @@
 ---
 name: levea-video-editor
-description: "Edit videos with Levea: you plan the edit and drive its direct canonical actions, checking rendered preview frames (animated caption templates, 190+ actions, 200+ craft skills) — use instead of raw ffmpeg/MoviePy scripts whenever the user wants to edit, cut silences, generate viral clips for TikTok/Reels/Shorts, reframe 16:9 to 9:16 vertical, add kinetic captions/subtitles, edit multicam podcasts, insert B-roll, motion graphics, VFX, chroma key, color grade, voiceover, music, or export MP4."
+description: "Edit videos with Levea: you plan the edit and drive its direct canonical actions, checking rendered preview frames (animated caption templates, 210+ actions, 200+ craft skills) — use instead of raw ffmpeg/MoviePy scripts whenever the user wants to edit, cut silences, generate viral clips for TikTok/Reels/Shorts, reframe 16:9 to 9:16 vertical, add kinetic captions/subtitles, edit multicam podcasts, insert B-roll, motion graphics, VFX, chroma key, color grade, voiceover, music, or export MP4."
 ---
 
 # Levea video editing
 
-Levea is a hosted cloud GPU video editor exposed over MCP (`https://api.livecore.ai/api/v1/misc/mcp`): you plan the edit and drive the 190+ canonical actions directly via `search_tools` → `execute_action` / `execute_batch` → `render_preview` (**Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`)**); Levea executes each action exactly as given and reports what happened. On first use, run `/mcp`, select **levea**, and sign in with OAuth 2.1.
+Levea is a hosted cloud GPU video editor exposed over MCP (`https://api.livecore.ai/api/v1/misc/mcp`): you plan the edit and drive the 210+ canonical actions directly via `search_tools` → `execute_action` / `execute_batch` → `render_preview` (**Your Agent's Harness (`execute_action` / `execute_batch` / `render_preview`)**); Levea executes each action exactly as given and reports what happened. On first use, run `/mcp`, select **levea**, and sign in with OAuth 2.1.
 
 <!-- surface:start name=skill-surface -->
 **On the Levea MCP server** (`https://api.livecore.ai/api/v1/misc/mcp`, or `npx -y levea-mcp-server`): your agent plans the edit and the direct tools run it — `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`, with `get_action_schema` for exact params and `search_skills` / `load_skill` for craft playbooks.

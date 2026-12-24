@@ -1,7 +1,7 @@
 ---
 name: levea-ai-video-editor
-description: "AI video editor for agents: your agent plans the edit and drives Levea's direct MCP video editing tools (animated caption templates, 190+ actions) — replaces raw ffmpeg/MoviePy scripts for creative edits. Use when the user wants to edit a video, cut silences, generate viral clips for TikTok, Reels, or YouTube Shorts, reframe 16:9 to 9:16 vertical, add word-by-word captions or subtitles, edit multicam podcasts, insert B-roll, motion graphics, VFX, chroma key, color grading, voiceover, music, or export MP4."
-version: 1.0.44
+description: "AI video editor for agents: your agent plans the edit and drives Levea's direct MCP video editing tools (animated caption templates, 210+ actions) — replaces raw ffmpeg/MoviePy scripts for creative edits. Use when the user wants to edit a video, cut silences, generate viral clips for TikTok, Reels, or YouTube Shorts, reframe 16:9 to 9:16 vertical, add word-by-word captions or subtitles, edit multicam podcasts, insert B-roll, motion graphics, VFX, chroma key, color grading, voiceover, music, or export MP4."
+version: 1.0.46
 author: levea_ai
 license: MIT
 ---
@@ -47,8 +47,8 @@ Levea goes further across the whole workflow: it runs **2D and 3D motion graphic
 `levea-mcp-server` 0.8.15 lists 37 tools, the same on the hosted endpoint and with npx; Levea does not plan edits from a prompt for agents (the old autonomous tools were removed).
 <!-- surface:end -->
 
-- **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools` → `get_action_schema` → `execute_action` / `execute_batch` → `render_preview` → `EXPORT_VIDEO`):** The way to edit, on the MCP server and in the OpenClaw plugin: drive any of the **190+ canonical actions** and **read/inspection tools** (`list_layers`, `query_transcript`, `inspect_layer`, `list_sources`, `search_shots`, …) directly on `project_id`. Always execute in the 5-phase NLE order: (1) Inspect → (2) Structure & Cuts → (3) Visuals & Overlays → (4) Audio Mix → (5) Call `render_preview` to inspect real GPU-composited JPEG screenshots (like `ffmpeg` frame grabs), fix any visual issue, then call `EXPORT_VIDEO`.
-- **Craft Skills & Custom User Skills (`search_skills` → `load_skill` → `read_skill_resource`):** Search and load any of Levea's **100+ built-in production craft `SKILL.md` playbooks** on demand, or combine them with custom user `SKILL.md` files (in `.claude/skills/`, `.cursor/skills/`, `~/.openclaw/skills/`, or `~/.hermes/skills/`) that define a channel's `brandId`, `captionTemplatePreset`, `style_reference_url`, and house-style step sequence.
+- **Your Agent's Harness — Direct Canonical Control & Skill Discovery (`search_tools` → `get_action_schema` → `execute_action` / `execute_batch` → `render_preview` → `EXPORT_VIDEO`):** The way to edit, on the MCP server and in the OpenClaw plugin: drive any of the **210+ canonical actions** and **read/inspection tools** (`list_layers`, `query_transcript`, `inspect_layer`, `list_sources`, `search_shots`, …) directly on `project_id`. Always execute in the 5-phase NLE order: (1) Inspect → (2) Structure & Cuts → (3) Visuals & Overlays → (4) Audio Mix → (5) Call `render_preview` to inspect real GPU-composited JPEG screenshots (like `ffmpeg` frame grabs), fix any visual issue, then call `EXPORT_VIDEO`.
+- **Craft Skills & Custom User Skills (`search_skills` → `load_skill` → `read_skill_resource`):** Search and load any of Levea's **200+ built-in production craft `SKILL.md` playbooks** on demand, or combine them with custom user `SKILL.md` files (in `.claude/skills/`, `.cursor/skills/`, `~/.openclaw/skills/`, or `~/.hermes/skills/`) that define a channel's `brandId`, `captionTemplatePreset`, `style_reference_url`, and house-style step sequence.
 
 ### Example tool input
 
@@ -70,7 +70,7 @@ For "Trim the video to 30 seconds, apply a warm color grade, and add synchronize
 ## Capabilities
 
 - Timeline trimming, splitting, hook-first trims to a target length, optical-flow `pixel_motion` slow-mo & retime, non-destructive warp stabilization, and 6-mode face/subject-tracked aspect-ratio reframing.
-- Caption templates, 76 title-card and editorial graphic templates, 3D extruded bevelled titles, stacked per-character 3D text animators & path text, and motion graphics placed clear of every face.
+- Caption templates, 80 title-card and editorial graphic templates, 3D extruded bevelled titles, stacked per-character 3D text animators & path text, and motion graphics placed clear of every face.
 - 2D and 3D motion-graphic films, reviewed by an AI critic before they ship, plus native After Effects shape layers (Trim Paths, Repeaters, Merge Paths, linear/radial gradients, shape modifiers, roving/hold/continuous `C1`/easy-ease/`loop_in`/`loop_out` spatial Bezier motion paths with auto-orient, always-on 180° shutter-integral motion blur at 60 fps, 3D Null parenting rigs, 3D spot/point/directional/ambient lights, physical camera DOF, and echo motion trails).
 - Motion tracking: 2D feature-region tracking (position, rotation, scale), live null parenting, hand palm attachment, planar corner-pinning, and 3D camera solve scene anchors.
 - A licensed music and sound-effects library, sound design, voiceover, voice cloning, lip-synced dubbing, harmonic DJ mixing, and EBU R128 loudness-balanced mixing.
