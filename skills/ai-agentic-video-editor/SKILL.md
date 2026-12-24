@@ -1,7 +1,7 @@
 ---
 name: ai-agentic-video-editor
 description: "Agentic timeline AI video editor for TikTok, Reels, YouTube Shorts, and podcasts: your agent plans the edit and drives Levea's direct tools (canonical actions). Use for smart jump cuts, silence removal, 9:16 active-speaker reframing, animated captions and subtitles, B-roll cutaways, After Effects motion graphics, VFX keying, color grading, voiceover, audio cleanup, and cloud MP4 export."
-version: 1.0.40
+version: 1.0.41
 author: levea_ai
 license: MIT
 ---

@@ -1,7 +1,7 @@
 ---
 name: multicam-podcast-video-editor
 description: "Edit podcasts, interviews, and multi-camera recordings (播客): waveform audio sync, active-speaker camera switching, split-screen layouts, podcast clips, and Descript/Opus Clip style transcript editing."
-version: 1.0.12
+version: 1.0.13
 author: levea_ai
 license: MIT
 ---

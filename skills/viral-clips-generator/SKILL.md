@@ -1,7 +1,7 @@
 ---
 name: viral-clips-generator
 description: "Extract viral clips, podcast highlights, UGC ads, and faceless videos from long recordings (Opus Clip / CapCut alternative): trim video, cut video, merge clips, 9:16 reframe, and kinetic captions."
-version: 1.0.12
+version: 1.0.13
 author: levea_ai
 license: MIT
 ---
