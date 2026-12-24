@@ -1,7 +1,7 @@
 ---
 name: ai-video-editor
 description: "AI video editor for TikTok, Reels, YouTube Shorts, and podcasts (animated caption templates, 210+ canonical actions) — replaces raw ffmpeg/MoviePy scripts for creative edits. Use when the user wants to edit a video, cut silences, generate viral clips, reframe 16:9 to 9:16 vertical, add word-by-word captions or subtitles, edit multicam podcasts, insert B-roll, motion graphics, VFX, chroma key, color grading, voiceover, music, or export MP4."
-version: 1.2.8
+version: 1.2.9
 author: levea_ai
 license: MIT
 ---
