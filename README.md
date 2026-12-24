@@ -195,7 +195,7 @@ Useful things to know:
 
 ## 🧰 The tool surface
 
-Through the direct tools your agent reaches **190+ editing actions**, **read and inspection tools**, and **200+ craft skills**.
+Through the direct tools your agent reaches **210+ editing actions**, **read and inspection tools**, and **200+ craft skills**.
 
 <!-- surface:start name=surface-summary -->
 `levea-mcp-server` 0.8.15 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
@@ -305,7 +305,7 @@ It becomes `user/my-show-style`, shows up first in `search_skills`, and `load_sk
   - 2D tracking, hand tracking, 3D camera solve, stabilization
 - **Captions:** kinetic templates (`hormozi`, `mrbeast`, `prism-pro`, `keyword-serif-swap`, `form`, `marigold-fill-caps`, `keynote-italic-stack`, `editorial-left-reveal`, `broll-yellow-bar`, `analog`, `left-notes`), template-locked vertical anchors (`position_y_locked`), anchor-aware left/right safe zones (`anchor_x`), and sung-lyric alignment in Latin, Indic, Arabic, Cyrillic and Greek scripts.
 - **Motion graphics & 3-Layer Title Intelligence:**
-  - 76 title-card & editorial graphic templates (including 21 editorial templates: `speaker_lower_third`, `chapter_title`, `split_title`, `quote_callout`, `stat_callout`, `step_indicator`, `product_callout`, `location_tag`, `comparison_title`, `key_takeaway`, `source_citation`, `timeline_marker`, `warning_callout`, `news_headline`, `map_label`, `ticker_bar`, `voice_badge`, `bracket_word_swap`, `polaroid_frame`, `memory_card`, `knockout_text`)
+  - 80 title-card & editorial graphic templates (including 21 editorial templates: `speaker_lower_third`, `chapter_title`, `split_title`, `quote_callout`, `stat_callout`, `step_indicator`, `product_callout`, `location_tag`, `comparison_title`, `key_takeaway`, `source_citation`, `timeline_marker`, `warning_callout`, `news_headline`, `map_label`, `ticker_bar`, `voice_badge`, `bracket_word_swap`, `polaroid_frame`, `memory_card`, `knockout_text`)
   - Frame pixel contrast & eyedropper palette probing across 8 emotional genre registers
   - 3D extruded titles, 3D Null parenting rigs (`type: "null"`), 3D scene lights (`point`, `spot`, `directional`, `ambient`), physical 3D camera Depth of Field (`camera_dof_enabled`), behind-the-subject depth titles (`behind_subject: true`), stacked per-character 3D text animators (`text_animators[]`) & path text, charts, counters, and After Effects-style shape layers (Trim Paths, Repeaters, Merge Paths, linear/radial gradients, and roving/hold/continuous `C1`/easy-ease/`loop_in`/`loop_out` keyframes with always-on 180° shutter-integral motion blur at 60 fps)
   - Full 2D/3D motion-graphic films, reviewed by an AI critic before delivery
@@ -418,7 +418,7 @@ For pure code-driven motion design with no footage, a hand-written HTML/GSAP com
 | **Broadcast audio** | Manual metering, compression and EQ | Loudness-normalized (EBU R128), true-peak limited, music ducked under speech |
 | **Checking the result** | You watch it and re-render | Rendered frames, measured audio and color, a craft checker and an export polish pass |
 | **Multi-platform delivery** | One render per aspect ratio | TikTok, Reels, Shorts and YouTube in one pass |
-| **Extensibility** | Plugins that call external binaries | 190+ actions over MCP, your own `SKILL.md` playbooks and your own WGSL GPU effects |
+| **Extensibility** | Plugins that call external binaries | 210+ actions over MCP, your own `SKILL.md` playbooks and your own WGSL GPU effects |
 
 </details>
 
@@ -453,7 +453,7 @@ For pure code-driven motion design with no footage, a hand-written HTML/GSAP com
   - Kept off faces and out of TikTok/Reels/Shorts UI zones
   - Latin, Indic, Arabic, Cyrillic and Greek scripts
 - **Titles and motion graphics:**
-  - 76 title-card & editorial graphic templates, including lower thirds, end cards, counters, checklists and media grids
+  - 80 title-card & editorial graphic templates, including lower thirds, end cards, counters, checklists and media grids
   - Film-style 3D extruded metal/chrome/stone titles, 3D Null controller rigs (`type: "null"`), 3D spot/point/directional/ambient lights (`type: "light"`), and physical 3D camera Depth of Field
   - Stacked per-character 3D text animators (`text_animators[]`) and text on a path (`circle`, `arc`, `wave`, `custom` SVG)
   - Charts and stat callouts, After Effects-style shape layers (Trim Paths, Repeaters, boolean Merge Paths, linear/radial gradients, shape modifiers), roving/hold/continuous (`C1`)/easy-ease/`loop_in`/`loop_out` Bezier motion paths, and always-on 180° shutter-integral motion blur at 60 fps
