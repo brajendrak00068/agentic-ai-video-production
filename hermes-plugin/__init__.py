@@ -27,7 +27,9 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Optional, Tuple
 
-PLUGIN_VERSION = "1.1.8"
+PLUGIN_VERSION = "1.2.0"
+OAUTH_CONNECT_COMMAND = (
+    "hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth --connect-timeout 300")
 TOOLSET = "levea_video_editor"
 DEFAULT_API_URL = "https://api.livecore.ai"
 def _env_seconds(name: str, fallback: float) -> float:
@@ -216,8 +218,14 @@ class _TransportError(Exception):
 
 
 def _missing_key_message() -> str:
-    return (f"LEVEA_API_KEY is required. Generate a key at {KEY_PORTAL_URL} "
+    return (f"Levea is not connected. Sign in with your browser: `{OAUTH_CONNECT_COMMAND}`. "
+            f"Without a browser, generate a key at {KEY_PORTAL_URL} "
             "and add it with `hermes config set LEVEA_API_KEY <key>` (or export LEVEA_API_KEY).")
+
+
+def _has_api_key() -> bool:
+    """The levea_* tools call the REST API with a key; signed in over OAuth, the hosted MCP tools replace them."""
+    return _secret("LEVEA_API_KEY") is not None
 
 
 def _send(method: str, path: str, body: Optional[dict], *, deadline: float,
@@ -1098,6 +1106,7 @@ def register(ctx) -> None:
             toolset=TOOLSET,
             schema=schema,
             handler=handler,
+            check_fn=_has_api_key,
             description=schema["description"],
             emoji=emoji,
         )

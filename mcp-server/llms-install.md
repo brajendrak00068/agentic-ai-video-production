@@ -62,6 +62,8 @@ https://api.livecore.ai/api/v1/misc/mcp
   ```json
   {"mcpServers":{"levea":{"type":"streamableHttp","url":"https://api.livecore.ai/api/v1/misc/mcp"}}}
   ```
+- OpenClaw: `openclaw mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --transport streamable-http --auth oauth --oauth-scope levea`, then `openclaw mcp login levea`
+- Hermes: `hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth --connect-timeout 300`
 
 ## Fallback: local stdio server (clients without remote-MCP support)
 Only when the client cannot connect to a URL. Runs via npx (the package has no
@@ -89,7 +91,7 @@ dependencies; Node 18+) and needs an API key:
 ```
 
 - Claude Code (stdio): `claude mcp add levea -e LEVEA_API_KEY=... -- npx -y levea-mcp-server`
-- OpenClaw: `openclaw mcp add levea --command "npx -y levea-mcp-server" --env LEVEA_API_KEY=...`
+- OpenClaw: `openclaw mcp add levea --command npx --arg -y --arg levea-mcp-server --env LEVEA_API_KEY=...`
 
 ## Verify
 Call the `editor_health` tool — it should report the backend as healthy.

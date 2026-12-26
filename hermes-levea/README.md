@@ -14,7 +14,13 @@ instead of a bespoke Hermes codebase that drifts.
 Hermes reads MCP servers from `~/.hermes/config.yaml` under `mcp_servers`
 (HTTP servers take `url` + `headers` or `auth: oauth`; `${VAR}` placeholders
 resolve from the environment and `~/.hermes/.env`). Point it at the hosted
-Levea MCP endpoint (Streamable HTTP):
+Levea MCP endpoint (Streamable HTTP) and sign in with your browser, no API key:
+
+```bash
+hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth --connect-timeout 300
+```
+
+The same entry written by hand:
 
 ```yaml
 mcp_servers:
