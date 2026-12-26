@@ -393,8 +393,8 @@
             "destructiveHint": false,
             "openWorldHint": false
           },
-          "descriptionSha256": "7df4b66b3b67abb5ba6afe7cecbe02b42e37f78a8ce0b4ef2e324836d9a2b9c7",
-          "inputSchemaSha256": "63c4eea049c73ab21383866e59fe8fcaf01acb412b492d6ff50ab7394954167e"
+          "descriptionSha256": "172c7a79851cb72d024ce206bf5ee0d66670a061215698d24dbc037f05eef526",
+          "inputSchemaSha256": "f21de89521f55ddd5eb64004cf217b27f772730cd367fab9957ebf79ab2f7b61"
         },
         {
           "name": "list_assets",

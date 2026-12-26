@@ -4,6 +4,7 @@ import { URL } from 'url';
 import { AsyncLocalStorage } from 'async_hooks';
 import { randomUUID } from 'crypto';
 import { isIP } from 'net';
+import { Readable } from 'stream';
 
 /**
  * Thin HTTP client for the Levea editor backend.
@@ -54,7 +55,7 @@ function envMs(name: string, fallback: number): number {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 /** How long a plain request waits (LEVEA_REQUEST_TIMEOUT_MS; default 5 min). */
-const DEFAULT_TIMEOUT_MS = envMs('LEVEA_REQUEST_TIMEOUT_MS', 300_000);
+export const DEFAULT_TIMEOUT_MS = envMs('LEVEA_REQUEST_TIMEOUT_MS', 300_000);
 const DEFAULT_LEVEA_API_URL = 'https://api.livecore.ai';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const MCP_CLIENT_VERSION: string = (require('../package.json') as { version: string }).version;
@@ -596,9 +597,10 @@ export async function executeDeterministicTool(
   params: Record<string, unknown>,
   hostSignal?: AbortSignal,
   onProgress?: ProgressFn,
+  /** When the tool call started, if work (copying attached files) already spent part of its deadline. */
+  callStart: number = Date.now(),
 ): Promise<unknown> {
-  const call_ = callSignal(DEFAULT_TIMEOUT_MS, hostSignal);
-  const callStart = Date.now();
+  const call_ = callSignal(Math.max(1_000, callStart + DEFAULT_TIMEOUT_MS - Date.now()), hostSignal);
   const resolvedProjectId = projectId || (typeof params?.project_id === 'string' && params.project_id.trim() ? params.project_id.trim() : undefined);
   const label = `execute(${tool})`;
   try {
@@ -852,8 +854,51 @@ export const deleteProject = (id: string): Promise<unknown> =>
 // Assets  (/openclaw/v1/assets/*)
 // ───────────────────────────────────────────────────────────────────────────
 
-export const assetUploadUrl = (body: Record<string, unknown>): Promise<unknown> =>
-  callJson('assetUploadUrl', 'POST', '/assets/upload-url', { body });
+export const assetUploadUrl = (body: Record<string, unknown>, signal?: AbortSignal): Promise<Record<string, unknown>> =>
+  callJson('assetUploadUrl', 'POST', '/assets/upload-url', { body, ...(signal ? { signal } : {}) });
+
+/** Files one bulk upload-link request, or one confirm, may name. */
+export const BULK_UPLOAD_MAX_FILES = 100;
+
+/**
+ * Upload links for several files at once. A backend from before bulk uploads
+ * ignores `files` and answers with ONE link for a made-up file name: that
+ * answer is a typed error here, never a success.
+ */
+export async function assetUploadUrls(files: Record<string, unknown>[], projectId?: string): Promise<Record<string, unknown>> {
+  const r = await assetUploadUrl({ files, ...(projectId ? { projectId } : {}) });
+  if (Array.isArray(r.uploads)) {
+    if (r.uploads.length === files.length) {
+      const none = r.uploads.every((u) => (u as { success?: unknown } | null)?.success === false);
+      return none ? { ...r, success: false, code: r.code || 'BULK_UPLOAD_ALL_FAILED' } : r;
+    }
+    return {
+      ...r,
+      success: false,
+      code: 'BULK_UPLOAD_COUNT_MISMATCH',
+      error: `Levea answered ${r.uploads.length} upload links for ${files.length} files. Compare the names in uploads with your list and request the missing ones again.`,
+    };
+  }
+  // A refusal with its own reason (a limit, a bad name) is the backend's answer; anything else did not understand `files`.
+  if (r.success === false && typeof r.code === 'string' && r.code) return r;
+  return {
+    success: false,
+    code: 'BULK_UPLOAD_UNSUPPORTED',
+    error: 'This Levea server does not take `files` on asset_upload_url yet, and no upload link was issued. Request the links one by one: asset_upload_url { fileName, fileSize } for each file.',
+  };
+}
+
+/** Which of these uploads reached Levea storage. Typed error when the backend has no confirm step yet. */
+export async function confirmAssetUploads(fileUrls: string[], projectId?: string): Promise<Record<string, unknown>> {
+  const r = await assetUploadUrl({ action: 'confirm', fileUrls, ...(projectId ? { projectId } : {}) });
+  if (typeof r.arrived === 'number' && typeof r.expected === 'number' && Array.isArray(r.missing)) return r;
+  if (r.success === false && typeof r.code === 'string' && r.code && r.code !== 'INVALID_UPLOAD_ACTION') return r;
+  return {
+    success: false,
+    code: 'UPLOAD_CONFIRM_UNSUPPORTED',
+    error: 'This Levea server cannot confirm uploads yet, so nothing was checked. Request links one by one with asset_upload_url { fileName, fileSize }, check that every PUT answered 200, and compare list_assets with the files the user gave.',
+  };
+}
 
 export const listAssets = (query?: Record<string, string>): Promise<unknown> =>
   callJson('listAssets', 'GET', '/assets/list', { params: query, retry: true });
@@ -888,8 +933,13 @@ export interface ImportedFile {
 
 const IMPORT_MAX_REDIRECTS = 5;
 const IMPORT_IDLE_TIMEOUT_MS = 120_000;
-/** A download without Content-Length is held in memory to learn its size (signed PUTs need it); larger ones are passed on by URL. */
-const IMPORT_MAX_BUFFER_BYTES = 1024 * 1024 * 1024;
+/**
+ * A download without Content-Length is held in memory to learn its size
+ * (signed PUTs need it). This bounds ALL such downloads of the process
+ * together, not each: a file that does not fit is passed on by URL.
+ */
+const IMPORT_MAX_BUFFER_BYTES = Number(process.env.LEVEA_IMPORT_BUFFER_BYTES) > 0 ? Number(process.env.LEVEA_IMPORT_BUFFER_BYTES) : 1024 * 1024 * 1024;
+let importBufferedBytes = 0;
 
 const VIDEO_EXT = new Set(['mp4', 'mov', 'm4v', 'webm', 'mkv', 'avi', 'mpg', 'mpeg', '3gp', 'mts', 'm2ts', 'wmv', 'flv']);
 const AUDIO_EXT = new Set(['mp3', 'wav', 'm4a', 'aac', 'ogg', 'oga', 'flac', 'opus', 'weba']);
@@ -972,22 +1022,45 @@ function openDownload(rawUrl: string, signal: AbortSignal | undefined, hops = 0)
   });
 }
 
-function readAll(res: http.IncomingMessage, cap: number): Promise<Buffer> {
+/** A download held in memory; `release` gives its bytes back to the shared bound and must always be called. */
+interface HeldDownload { chunks: Buffer[]; size: number; release: () => void }
+
+function holdDownload(res: http.IncomingMessage): Promise<HeldDownload> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
-    let n = 0;
+    let size = 0;
+    let settled = false;
+    const release = () => { importBufferedBytes -= size; size = 0; chunks.length = 0; };
+    const failed = (err: Error) => {
+      if (settled) return;
+      settled = true;
+      release();
+      reject(err);
+    };
     res.on('data', (c: Buffer) => {
-      n += c.length;
-      if (n > cap) { res.destroy(new RequestError('file too large to buffer', 'ETOOLARGE')); return; }
+      if (settled) return;
+      if (importBufferedBytes + c.length > IMPORT_MAX_BUFFER_BYTES) {
+        failed(new RequestError('its size is unknown and it is too large to hold in memory', 'ETOOLARGE'));
+        res.destroy();
+        return;
+      }
+      importBufferedBytes += c.length;
+      size += c.length;
       chunks.push(c);
     });
-    res.on('end', () => resolve(Buffer.concat(chunks)));
-    res.on('error', reject);
+    res.on('end', () => {
+      if (settled) return;
+      settled = true;
+      resolve({ chunks, size, release });
+    });
+    res.on('error', failed);
+    // A cancelled download can close without 'end' or 'error': its bytes are given back here.
+    res.on('close', () => failed(new RequestError('the download was cut off', 'ECONNRESET')));
   });
 }
 
-/** PUT a body (stream or buffer) to a signed upload URL with the exact headers it was signed for. */
-function putSigned(uploadUrl: string, headers: Record<string, string>, body: http.IncomingMessage | Buffer, size: number, signal?: AbortSignal): Promise<void> {
+/** PUT a body to a signed upload URL with the exact headers it was signed for. */
+function putSigned(uploadUrl: string, headers: Record<string, string>, body: Readable, size: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     const u = new URL(uploadUrl);
     const transport = u.protocol === 'https:' ? https : http;
@@ -1004,11 +1077,8 @@ function putSigned(uploadUrl: string, headers: Record<string, string>, body: htt
     req.setTimeout(IMPORT_IDLE_TIMEOUT_MS, () => req.destroy(new RequestError('upload timed out', 'ETIMEDOUT')));
     req.on('error', reject);
     signal?.addEventListener('abort', () => req.destroy(new RequestError('The request was aborted', 'ABORT_ERR')), { once: true });
-    if (Buffer.isBuffer(body)) req.end(body);
-    else {
-      body.on('error', (e) => req.destroy(e));
-      body.pipe(req);
-    }
+    body.on('error', (e) => req.destroy(e));
+    body.pipe(req);
   });
 }
 
@@ -1052,19 +1122,21 @@ export async function importHostFile(f: HostFile, signal?: AbortSignal): Promise
   const mime = declaredMime || (headerMime && headerMime !== 'application/octet-stream' ? headerMime : undefined);
   const kind = hostFileKind(mime, f.file_name);
   const name = fileNameFor(f, kind, mime);
+  let held: HeldDownload | undefined;
   try {
-    let body: http.IncomingMessage | Buffer = res;
+    let body: Readable = res;
     let size = Number(res.headers['content-length']);
     if (!Number.isSafeInteger(size) || size <= 0 || res.headers['content-encoding']) {
-      body = await readAll(res, IMPORT_MAX_BUFFER_BYTES);
-      size = body.length;
+      held = await holdDownload(res);
+      body = Readable.from(held.chunks);
+      size = held.size;
     }
     const contentType = mime || (kind === 'image' ? 'image/png' : kind === 'audio' ? 'audio/mpeg' : 'video/mp4');
-    const signed = await assetUploadUrl({ fileName: name, fileType: kind, contentType, fileSize: size }) as Record<string, unknown>;
+    const signed = await assetUploadUrl({ fileName: name, fileType: kind, contentType, fileSize: size }, signal);
     const uploadUrl = typeof signed.uploadUrl === 'string' ? signed.uploadUrl : (typeof signed.signedUrl === 'string' ? signed.signedUrl : '');
     const fileUrl = typeof signed.fileUrl === 'string' ? signed.fileUrl : (typeof signed.publicUrl === 'string' ? signed.publicUrl : '');
     if (signed.success === false || !uploadUrl || !fileUrl || (signed.uploadType && signed.uploadType !== 'signed_put')) {
-      if (!Buffer.isBuffer(body)) res.destroy();
+      if (!held) res.destroy();
       return passOn(`Levea storage did not return a signed upload (${String(signed.error || signed.uploadType || 'no url')}); passing the original link`);
     }
     const required = (signed.requiredHeaders && typeof signed.requiredHeaders === 'object' ? signed.requiredHeaders : {}) as Record<string, string>;
@@ -1076,5 +1148,7 @@ export async function importHostFile(f: HostFile, signal?: AbortSignal): Promise
     res.destroy();
     if ((err as RequestError)?.code === 'ABORT_ERR') throw err;
     return passOn(`copying the file into Levea failed (${(err as Error).message}); passing the original link`);
+  } finally {
+    held?.release();
   }
 }
