@@ -62,7 +62,7 @@
           ],
           "additionalProperties": false
         },
-        "description": "Video / audio / image files the user attached in this chat, as download URLs your host provides (ChatGPT fills this in). Send EVERY attached file, before the first edit. They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. No download URLs (e.g. Codex, files on disk)? Use asset_upload_url for each file."
+        "description": "Video / audio / image files the user attached in this chat, as download URLs your host provides (ChatGPT fills this in). Send EVERY attached file, before the first edit. They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. No download URLs (e.g. Codex, files on disk)? Upload them all with asset_upload_url."
       },
       "scene": {
         "type": "object",

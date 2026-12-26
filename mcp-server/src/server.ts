@@ -30,9 +30,14 @@ import {
   type Tool,
   type ToolAnnotations,
 } from '@modelcontextprotocol/sdk/types.js';
+import { copyAttachments, type AttachmentOutcome } from './attachments';
 import {
-  importHostFile,
-  type HostFile,
+  hostFileKind,
+  type ImportedFile,
+  DEFAULT_TIMEOUT_MS,
+  BULK_UPLOAD_MAX_FILES,
+  assetUploadUrls,
+  confirmAssetUploads,
   getJobStatus,
   waitForJob,
   STATUS_WAIT_MAX_MS,
@@ -118,7 +123,7 @@ const FILES_PROP: Record<string, JsonSchema> = {
   files: {
     type: 'array',
     items: HOST_FILE_SCHEMA,
-    description: 'Video / audio / image files the user attached in this chat, as download URLs your host provides (ChatGPT fills this in). Send EVERY attached file, before the first edit. They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. No download URLs (e.g. Codex, files on disk)? Use asset_upload_url for each file.',
+    description: 'Video / audio / image files the user attached in this chat, as download URLs your host provides (ChatGPT fills this in). Send EVERY attached file, before the first edit. They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. No download URLs (e.g. Codex, files on disk)? Upload them all with asset_upload_url.',
   },
 };
 /** Tools that take chat-attached files (`openai/fileParams`). */
@@ -629,16 +634,33 @@ const TOOL_DEFS: Tool[] = [
   // ── Assets ───────────────────────────────────────────────────────────────
   {
     name: 'asset_upload_url',
-    description: 'Signed upload URL for a file on the caller\'s own disk. When the user attached or named local files, upload EVERY one (one call per file) before the first edit. Pass fileSize (bytes). Up to 5 GB it returns { uploadUrl, fileUrl }: PUT the bytes to uploadUrl, then pass fileUrl as video_url / in assets[]. Over 5 GB (any size up to 5 TiB) it returns a multipart plan { uploadType: "s3_multipart", uploadId, key, partSize, partCount, parts: [{ partNumber, url, offset, length }] }: PUT exactly bytes offset..offset+length-1 of the file to each part url (Content-Length = length) and keep each ETag response header; get more part URLs with { action: "sign_parts", uploadId, key, fileSize }; finish with { action: "complete", uploadId, key, fileSize, parts: [{ partNumber, etag }] }, then use fileUrl. Only when your host provides download URLs for attached files (ChatGPT), skip the upload and pass them in `files` on execute_batch / execute_action.',
+    description: 'Signed upload URL for a file on the caller\'s own disk. When the user attached or named local files, upload EVERY one before the first edit. Several files: pass files: [{ fileName, fileSize }] (up to 100) for one entry per file in uploads[], in order; PUT about 5 at a time, then call { action: "confirm", fileUrls } and check that the count matches what the user gave before editing. One file: pass fileName and fileSize (bytes). Up to 5 GB it returns { uploadUrl, fileUrl }: PUT the bytes to uploadUrl, then pass fileUrl as video_url / in assets[]. Over 5 GB (any size up to 5 TiB) it returns a multipart plan { uploadType: "s3_multipart", uploadId, key, partSize, partCount, parts: [{ partNumber, url, offset, length }] }: PUT exactly bytes offset..offset+length-1 of the file to each part url (Content-Length = length) and keep each ETag response header; get more part URLs with { action: "sign_parts", uploadId, key, fileSize }; finish with { action: "complete", uploadId, key, fileSize, parts: [{ partNumber, etag }] }, then use fileUrl. Only when your host provides download URLs for attached files (ChatGPT), skip the upload and pass them in `files` on execute_batch / execute_action.',
     inputSchema: {
       type: 'object',
       properties: {
-        fileName: { type: 'string', description: 'File name (e.g. clip.mp4). Required to start an upload.' },
+        fileName: { type: 'string', description: 'File name (e.g. clip.mp4). Required to start an upload, unless `files` is sent.' },
+        files: {
+          type: 'array',
+          minItems: 1,
+          maxItems: BULK_UPLOAD_MAX_FILES,
+          description: 'Several files at once, instead of fileName. If your host cuts long results, send about 20 per call.',
+          items: {
+            type: 'object',
+            properties: {
+              fileName: { type: 'string' },
+              fileSize: { type: 'integer', minimum: 1, description: 'Exact size in bytes.' },
+              contentType: { type: 'string' },
+              fileType: { type: 'string', description: 'video | image | audio.' },
+            },
+            required: ['fileName'],
+          },
+        },
+        fileUrls: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: BULK_UPLOAD_MAX_FILES, description: 'confirm: the fileUrl of every file you uploaded.' },
         fileType: { type: 'string', description: 'video | image | audio (from the extension if omitted).' },
         contentType: { type: 'string', description: 'MIME type, e.g. video/mp4.' },
         projectId: { type: 'string', description: 'Optional project to associate the asset with.' },
         fileSize: { type: 'integer', minimum: 1, description: 'The file\'s exact size in bytes. Over 5 GB the answer is a multipart plan; sign_parts and complete need it again.' },
-        action: { type: 'string', enum: ['create', 'sign_parts', 'list_parts', 'complete', 'abort'], description: 'Omit (or "create") to start an upload. The other steps continue a multipart upload, named by uploadId + key: sign_parts (more part URLs, at most 100 per call), list_parts (what storage holds, to resume), complete, abort.' },
+        action: { type: 'string', enum: ['create', 'confirm', 'sign_parts', 'list_parts', 'complete', 'abort'], description: 'Omit (or "create") to start an upload. confirm: which fileUrls arrived. The other steps continue a multipart upload, named by uploadId + key: sign_parts (more part URLs, at most 100 per call), list_parts (what storage holds, to resume), complete, abort.' },
         uploadId: { type: 'string', description: 'The multipart upload id the start returned.' },
         key: { type: 'string', description: 'The storage key the start returned.' },
         partNumbers: { type: 'array', items: { type: 'integer', minimum: 1 }, maxItems: 100, description: 'sign_parts: the parts to sign (at most 100). Without it the next parts storage does not hold yet are signed.' },
@@ -872,6 +894,13 @@ function compactForText(v: unknown, depth: number): unknown {
   return o;
 }
 
+/** One file of a bulk upload for the text block: bounded, its links and part list whole. */
+function uploadEntryForText(entry: unknown): unknown {
+  const compact = compactForText(entry, 0);
+  const parts = (entry as { parts?: unknown } | null)?.parts;
+  return Array.isArray(parts) ? { ...(compact as Record<string, unknown>), parts } : compact;
+}
+
 /**
  * The content blocks of a tool result: the one-line summary, then the result
  * data as compact JSON for clients that hand the model only text (Claude.ai
@@ -899,10 +928,13 @@ function resultContent(text: string, structured: unknown): McpContentBlock[] {
       if (obj && typeof obj === 'object' && obj.workingMemory !== undefined) digest.workingMemory = obj.workingMemory;
       // A multipart upload plan's part URLs are what the caller acts on: kept whole (a text-only client
       // could not upload a part whose URL was dropped).
+      // So is every file's entry of a bulk upload.
+      const keepUploads = obj && typeof obj === 'object' && Array.isArray(obj.uploads);
+      if (keepUploads) digest.uploads = (obj.uploads as unknown[]).map(uploadEntryForText);
       const keepParts = obj && typeof obj === 'object' && obj.uploadType === 's3_multipart' && Array.isArray(obj.parts);
       if (keepParts) digest.parts = obj.parts;
       let d = JSON.stringify(digest);
-      if (d.length > TEXT_DATA_MAX_CHARS * 2 && obj.workingMemory === undefined && !keepParts) d = `${d.slice(0, TEXT_DATA_MAX_CHARS * 2)}…`;
+      if (d.length > TEXT_DATA_MAX_CHARS * 2 && obj.workingMemory === undefined && !keepParts && !keepUploads) d = `${d.slice(0, TEXT_DATA_MAX_CHARS * 2)}…`;
       json = `${d}\n(digest of a ${json.length}-character result; the complete result is in structuredContent)`;
     }
   } catch (err) {
@@ -1022,6 +1054,10 @@ interface DispatchCtx {
   signal?: AbortSignal;
   /** The local stdio binary only: save_skill may read a SKILL.md from the user's disk (never on the hosted endpoint). */
   localFiles?: boolean;
+  /** When the tool call started, if copying attached files already used part of its time. */
+  startedAt?: number;
+  /** What became of the files attached to this call. */
+  attachments?: AttachmentReport;
 }
 
 const SKILL_TEXT_EXTENSIONS = new Set(['md', 'markdown', 'txt', 'json', 'yaml', 'yml', 'csv', 'tsv', 'html', 'css', 'js', 'ts', 'svg', 'xml']);
@@ -1071,39 +1107,158 @@ const SHADER_FX_ACTIONS = {
   delete_shader_effect: 'DELETE_SHADER_EFFECT',
 } as const;
 
+/** Several files' upload links, as one line that names every file without one. */
+function summarizeUploadLinks(r: Record<string, unknown>): string {
+  if (!Array.isArray(r.uploads)) return `❌ asset_upload_url failed (${String(r.code)}): ${String(r.error || r.message || 'unknown')}`;
+  const uploads = r.uploads as Record<string, unknown>[];
+  const failed = uploads.filter((u) => u?.success === false);
+  const ready = uploads.length - failed.length;
+  const names = failed.map((u) => `${String(u.fileName ?? `file ${Number(u.index) + 1}`)} (${String(u.error || u.code || 'no reason given')})`).join('; ');
+  const mismatch = r.code === 'BULK_UPLOAD_COUNT_MISMATCH' ? ` ${String(r.error)}` : '';
+  return `${failed.length > 0 || mismatch ? '⚠️' : '✅'} ${ready} of ${uploads.length} upload links ready${names ? `; no link for: ${names}` : ''}.${mismatch}`
+    + (ready > 0 ? ' PUT about 5 files at a time, then asset_upload_url { action: "confirm", fileUrls }.' : '');
+}
+
+/** "98 of 100 arrived, missing: …": ✅ only when every file asked about is in Levea storage. */
+function summarizeConfirm(r: Record<string, unknown>, asked: number): string {
+  if (typeof r.arrived !== 'number' || !Array.isArray(r.missing)) return `❌ confirm failed (${String(r.code)}): ${String(r.error || r.message || 'unknown')}`;
+  const missing = r.missing.map(String);
+  const all = r.success !== false && missing.length === 0 && r.arrived >= asked;
+  return `${all ? '✅' : '⚠️'} ${r.arrived} of ${asked} arrived`
+    + (missing.length > 0 ? `, missing: ${missing.join(', ')}. Upload these again and confirm, or tell the user which are missing, before editing.` : all ? '.' : '; Levea did not name the missing ones. Do not edit before every file is confirmed.');
+}
+
+/** What the caller is told about the files it attached. */
+interface AttachmentReport {
+  expected: number;
+  copied: number;
+  /** Did not reach Levea storage; `link_passed_on`: Levea was given the host's own link, which can expire. */
+  failed: { index: number; name: string; reason: string; link_passed_on: boolean }[];
+  /** Not copied before this call's time was up. */
+  remaining: { index: number; name: string; file_id?: string }[];
+  /** The same media as Levea URLs: later calls send these instead of `files`. */
+  continue_with: { video_url?: string; assets?: unknown[] };
+}
+
+interface ResolvedInput {
+  input: Record<string, unknown>;
+  report?: AttachmentReport;
+  /** Set when the edit must not run yet. */
+  stop?: { code: string; message: string };
+}
+
+/** Half of the call's deadline copies files; the other half is left for the edit itself. */
+const COPY_BUDGET_MS = Math.floor(DEFAULT_TIMEOUT_MS / 2);
+
 /**
  * Chat-attached files (`files`) → the inputs the backend reads: each file is
- * copied into Levea storage; the first video seeds the project as video_url
- * (unless one was given), every other file joins assets[]. `files` itself is
- * never forwarded.
+ * copied into Levea storage; the first video in the user's order seeds the
+ * project as video_url (unless one was given), every other file joins
+ * assets[], in order. `files` itself is never forwarded. When the time is up
+ * with files left, the edit does not run and the caller is told how to go on.
  */
-async function resolveHostFiles(a: Record<string, unknown>, ctx: DispatchCtx): Promise<Record<string, unknown>> {
-  if (!('files' in a)) return a;
+async function resolveHostFiles(a: Record<string, unknown>, ctx: DispatchCtx): Promise<ResolvedInput> {
+  if (!('files' in a)) return { input: a };
   const { files, ...rest } = a;
-  const list = (Array.isArray(files) ? files : files ? [files] : []).filter(
-    (f): f is HostFile => !!f && typeof f === 'object' && typeof (f as HostFile).download_url === 'string' && (f as HostFile).download_url.trim() !== '',
-  );
-  if (list.length === 0) return rest;
-  ctx.progress?.(`copying ${list.length} attached file(s) into Levea`);
-  const imported = [];
-  for (const f of list) imported.push(await importHostFile(f, ctx.signal));
-  const out: Record<string, unknown> = { ...rest };
-  const assets = Array.isArray(rest.assets) ? [...(rest.assets as unknown[])] : [];
-  for (const file of imported) {
-    if (file.kind === 'video' && !str(out.video_url)) {
-      out.video_url = file.url;
-      continue;
-    }
-    assets.push({ url: file.url, type: file.kind, ...(file.mimeType ? { mimeType: file.mimeType } : {}) });
+  const list = Array.isArray(files) ? files : files ? [files] : [];
+  if (list.length === 0) return { input: rest };
+  let outcomes = await copyAttachments(list, { budgetMs: COPY_BUDGET_MS, signal: ctx.signal, progress: ctx.progress });
+  // Nothing finished in the whole time: these files are too big to copy inside a call, and asking for them again
+  // would never end. Levea fetches the host's own links instead.
+  if (!outcomes.some((o) => o.state === 'done')) {
+    outcomes = outcomes.map((o): AttachmentOutcome => o.state !== 'pending' ? o : {
+      index: o.index,
+      name: o.name,
+      state: 'done',
+      file: {
+        url: o.source.download_url,
+        kind: hostFileKind(o.source.mime_type, o.source.file_name),
+        name: o.name,
+        ...(o.source.mime_type ? { mimeType: o.source.mime_type } : {}),
+        copied: false,
+        note: 'too large to copy within one call; passing the original link',
+      },
+    });
   }
-  if (assets.length > 0) out.assets = assets;
-  const notes = imported.filter((f) => f.note).map((f) => `${f.name}: ${f.note}`);
-  if (notes.length > 0) ctx.progress?.(notes.join('; '));
-  return out;
+
+  const input: Record<string, unknown> = { ...rest };
+  const assets = Array.isArray(rest.assets) ? [...(rest.assets as unknown[])] : [];
+  const place = (file: ImportedFile, mayBeMain: boolean) => {
+    if (mayBeMain && file.kind === 'video' && !str(input.video_url)) input.video_url = file.url;
+    else assets.push({ url: file.url, type: file.kind, ...(file.mimeType ? { mimeType: file.mimeType } : {}) });
+  };
+  const report: AttachmentReport = { expected: list.length, copied: 0, failed: [], remaining: [], continue_with: {} };
+  // A video still to be copied comes before any later one: it stays the main video when the caller sends it next.
+  let earlierVideoPending = false;
+  for (const o of outcomes) {
+    if (o.state === 'pending') {
+      report.remaining.push({ index: o.index, name: o.name, ...(o.source.file_id ? { file_id: o.source.file_id } : {}) });
+      if (hostFileKind(o.source.mime_type, o.source.file_name) === 'video') earlierVideoPending = true;
+    } else if (o.state === 'failed') {
+      report.failed.push({ index: o.index, name: o.name, reason: o.reason, link_passed_on: false });
+    } else {
+      if (o.file.copied) report.copied++;
+      else report.failed.push({ index: o.index, name: o.name, reason: o.file.note || 'not copied', link_passed_on: true });
+      place(o.file, !earlierVideoPending);
+    }
+  }
+  if (assets.length > 0) input.assets = assets;
+  report.continue_with = {
+    ...(str(input.video_url) ? { video_url: String(input.video_url) } : {}),
+    ...(assets.length > 0 ? { assets } : {}),
+  };
+  if (report.remaining.length > 0) {
+    return { input, report, stop: {
+      code: 'ATTACHMENTS_INCOMPLETE',
+      message: `${report.expected} files are more than one call can copy, so the edit has NOT run yet. Send the same call again with video_url / assets from attached_files.continue_with, and \`files\` holding only the ${report.remaining.length} in attached_files.remaining, in that order. Repeat until none remain.`,
+    } };
+  }
+  if (report.failed.length === list.length && report.failed.every((f) => !f.link_passed_on)) {
+    return { input, report, stop: {
+      code: 'ATTACHMENTS_UNUSABLE',
+      message: 'None of the attached files could be read, so the edit has NOT run. Files on disk go through asset_upload_url.',
+    } };
+  }
+  return { input, report };
+}
+
+/** The attached files' outcome in one or two lines: how many arrived, and every one that did not, by name. */
+function attachmentLine(r: AttachmentReport): string {
+  const lines = [`📎 Attached files: copied ${r.copied} of ${r.expected}.`];
+  if (r.failed.length > 0) {
+    lines.push(`⚠️ Not copied (tell the user): ${r.failed.map((f) => `${f.name} (${f.reason})`).join('; ')}.`);
+  }
+  if (r.remaining.length === 0) {
+    lines.push('To repeat or follow up this call, send attached_files.continue_with instead of `files`: sending `files` again copies them again.');
+  }
+  return lines.join('\n');
 }
 
 async function dispatch(name: string, input: Record<string, unknown>, ctx: DispatchCtx) {
-  const a = FILE_PARAM_TOOLS.has(name) ? await resolveHostFiles(input, ctx) : input;
+  if (!FILE_PARAM_TOOLS.has(name)) return dispatchTool(name, input, ctx);
+  const startedAt = Date.now();
+  const resolved = await resolveHostFiles(input, ctx);
+  const { report, stop } = resolved;
+  if (!report) return dispatchTool(name, resolved.input, ctx);
+  if (stop) {
+    const incomplete = stop.code === 'ATTACHMENTS_INCOMPLETE';
+    // Unfinished copying is progress to carry on with, not an error.
+    return ok(`${incomplete ? '⏳' : '❌'} ${stop.message}\n${attachmentLine(report)}`, {
+      success: false,
+      ...(incomplete ? { type: 'partial_success' } : {}),
+      failureCode: stop.code,
+      message: stop.message,
+      attached_files: report,
+    });
+  }
+  try {
+    return await dispatchTool(name, resolved.input, { ...ctx, startedAt, attachments: report });
+  } catch (err) {
+    throw new Error(`${err instanceof Error ? err.message : String(err)}\n${attachmentLine(report)}\ncontinue_with: ${JSON.stringify(report.continue_with)}`);
+  }
+}
+
+async function dispatchTool(name: string, a: Record<string, unknown>, ctx: DispatchCtx) {
   switch (name) {
     case 'create_shader_effect':
     case 'list_shader_effects':
@@ -1255,8 +1410,36 @@ async function dispatch(name: string, input: Record<string, unknown>, ctx: Dispa
     case 'asset_upload_url': {
       const fn = str(a.fileName);
       const action = str(a.action);
+      const step = (action || '').trim().toLowerCase();
+      if (step === 'confirm') {
+        const urls = Array.isArray(a.fileUrls) ? a.fileUrls.filter((u): u is string => typeof u === 'string' && u.trim() !== '') : [];
+        if (!Array.isArray(a.fileUrls) || urls.length !== a.fileUrls.length || urls.length === 0 || urls.length > BULK_UPLOAD_MAX_FILES) {
+          return fail(`❌ confirm needs \`fileUrls\`: 1 to ${BULK_UPLOAD_MAX_FILES} of the fileUrl values asset_upload_url returned.`);
+        }
+        const unique = [...new Set(urls)];
+        const r = await confirmAssetUploads(unique, str(a.projectId));
+        return ok(summarizeConfirm(r, unique.length), r);
+      }
+      if (a.files !== undefined) {
+        if (step && step !== 'create') return fail(`❌ \`files\` starts uploads; it does not go with action "${action}".`);
+        if (fn) return fail('❌ Send `fileName` for one file or `files` for several, not both.');
+        const list = Array.isArray(a.files) ? a.files as Record<string, unknown>[] : [];
+        if (list.length === 0 || list.length > BULK_UPLOAD_MAX_FILES) return fail(`❌ \`files\` takes 1 to ${BULK_UPLOAD_MAX_FILES} files per call.`);
+        const unnamed = list.findIndex((f) => !f || typeof f !== 'object' || !str(f.fileName)?.trim());
+        if (unnamed !== -1) return fail(`❌ files[${unnamed}] has no \`fileName\`.`);
+        const r = await assetUploadUrls(list.map((f) => {
+          const size = Number(f.fileSize);
+          return {
+            fileName: f.fileName,
+            ...(Number.isSafeInteger(size) && size > 0 ? { fileSize: size } : {}),
+            ...(str(f.contentType) ? { contentType: f.contentType } : {}),
+            ...(str(f.fileType) ? { fileType: f.fileType } : {}),
+          };
+        }), str(a.projectId));
+        return ok(summarizeUploadLinks(r), r);
+      }
       // The multipart steps name the upload by uploadId + key; only a start needs a file name.
-      if (!fn && (!action || action === 'create')) return fail('❌ `fileName` is required.');
+      if (!fn && (!action || action === 'create')) return fail('❌ `fileName` is required (or `files` for several files).');
       const fileSize = Number(a.fileSize);
       const r = await assetUploadUrl({
         fileName: fn,
@@ -1353,8 +1536,11 @@ async function dispatch(name: string, input: Record<string, unknown>, ctx: Dispa
         const { params_by_action, ...rest } = a;
         args = { ...rest, params: params_by_action };
       }
-      const r = (await executeDeterministicTool(name, pid, args, ctx.signal, ctx.progress)) as Record<string, unknown>;
-      return directResult(name, r, 'completed');
+      const r = (await executeDeterministicTool(name, pid, args, ctx.signal, ctx.progress, ctx.startedAt)) as Record<string, unknown>;
+      if (!ctx.attachments) return directResult(name, r, 'completed');
+      const reply = directResult(name, { attached_files: ctx.attachments, ...r }, 'completed');
+      reply.content.splice(1, 0, { type: 'text', text: attachmentLine(ctx.attachments) });
+      return reply;
     }
 
     case 'render_preview': {
@@ -1547,7 +1733,7 @@ export function mcpInstructions(firstStep?: string): string {
 const DIRECT_LOOP = 'Start with search_tools {}. Inspect the current project with timeline_view and source_map. Review source frames and dialogue before choosing cuts. Plan picture edits before timing captions and audio. Inspect changes with render_preview at cuts and titles, check the mix, then run VERIFY_EDIT. Repair findings and recheck before EXPORT_VIDEO. After export run FINAL_DELIVERY_CHECK. Report what remains unmeasured.';
 
 const SHARED_INSTRUCTIONS: readonly string[] = [
-  'User files first: when the user attached or named local media, get EVERY file into Levea before the first edit: `files` when your host provides download URLs (ChatGPT), otherwise asset_upload_url for each file from disk (Codex). Compare the number that arrived with the number the user gave; name any missing file to the user before editing. Never use older library assets instead unless the user agrees.',
+  'User files first: when the user attached or named local media, get EVERY file into Levea before the first edit: `files` when your host provides download URLs (ChatGPT), otherwise asset_upload_url from disk (Codex; several at once with its `files`, then confirm). Compare the number that arrived with the number the user gave; name any missing file to the user before editing. Never use older library assets instead unless the user agrees.',
   'Brief first: before the first edit, ONE short message, never a flood of questions. Read what the user already gave (attachments, links, the prompt) and never ask for it. Then send at most 4 lines, each pre-filled with a default so the user can reply "ok": (1) from scratch or from their material (what is attached and how you will use it); (2) of script, characters, voiceover, music / OST, B-roll, motion graphics, on-screen text, captions, the ones this video needs, each "yours" or "I\'ll make it"; (3) platform and length (a reel / Short / TikTok is 9:16, YouTube 16:9); (4) type (cinematic, documentary, educational, promo), mood, narration language and voice / accent. Leave out lines already answered; ask once, no follow-ups: build with the reply and list the defaults you used. Never ask for resolution, frame rate, bitrate or safe area. A named platform ("make a reel") is the format: set it first with CONFIGURE_CANVAS { platform: "reels" | "shorts" | "tiktok" | "youtube" } (1080x1920 for 9:16) and never build it 16:9. Pass brief: "<the user\'s own words>" on the first call so EXPORT_VIDEO is held while a requirement such as the reel\'s 9:16 frame is unmet.',
   'search_tools {} (no limit) or catalog overview gives the editing map. Search by outcome, follow nextOffset for more, and inspect selected schemas. Capabilities include trimming, multicam, speech, music, captions, motion, color, tracking, GPU effects, generation and delivery. A query returns the matching actions with their parameter specs; get_action_schema returns an action\'s parameter schema (actions: [..] for several).',
   'State lives in a project. A call that sends video_url / assets without project_id creates a project and returns its projectId; pass project_id on every later call. Any other call without project_id is not saved (persisted: false). The server keeps the project\'s scene: calls with project_id do not send scene back (an inline scene is ignored when the project has one).',

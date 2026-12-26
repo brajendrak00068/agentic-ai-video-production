@@ -3,8 +3,18 @@
 ## Unreleased
 
 ### The user's own files come first
-- An agent whose user attached several new clips sent none of them, found older clips with `list_assets` and edited those without saying so. Nothing told it otherwise. The `initialize` instructions now say, before the brief: get every attached or named local file into Levea before the first edit (`files` when the host provides download URLs, otherwise `asset_upload_url` per file from disk), compare the count with what the user gave and name any missing file, and never use older library assets instead unless the user agrees.
+- An agent whose user attached several new clips sent none of them, found older clips with `list_assets` and edited those without saying so. Nothing told it otherwise. The `initialize` instructions now say, before the brief: get every attached or named local file into Levea before the first edit (`files` when the host provides download URLs, otherwise `asset_upload_url` from disk, several at once with its `files`, then confirm), compare the count with what the user gave and name any missing file, and never use older library assets instead unless the user agrees.
 - The descriptions of `files` (`execute_action`, `execute_batch`), `asset_upload_url` and `list_assets` say the same for their part. No tool name or parameter changed.
+
+### Many files at once: `asset_upload_url` takes `files` and `confirm`
+- `asset_upload_url { files: [{ fileName, fileSize?, contentType?, fileType? }] }` (1 to 100) returns one entry per file in `uploads`, in order; a file without a link is named with its reason. `{ action: "confirm", fileUrls }` (up to 100) says how many arrived and which are missing. One file and the multipart steps work as before.
+- Needs the matching Levea backend. An older one is answered with a typed error (`BULK_UPLOAD_UNSUPPORTED`, `UPLOAD_CONFIRM_UNSUPPORTED`) that says to request links one by one, never with a success.
+
+### Attached files (`files` on `execute_action` / `execute_batch`) are copied 5 at a time
+- They were copied one after another. The order is still the user's: the first video in the list seeds the project, whatever finished first. Progress reads "copied N of M".
+- The result has `attached_files { expected, copied, failed, remaining, continue_with }`, and names every file that was not copied. Before, a failed copy was passed on as the host's link with only a progress note, and a refused link did not say which file it was.
+- Copying may use half of the call's deadline (`LEVEA_REQUEST_TIMEOUT_MS`); the edit gets the rest. With files left, the edit does not run (`ATTACHMENTS_INCOMPLETE`) and the answer says how to carry on. If not even one file finished, Levea is given the original links.
+- Downloads without a size are held in memory: all of them together now stay within 1 GB per process (`LEVEA_IMPORT_BUFFER_BYTES`), where it was 1 GB each.
 
 ## 0.8.16
 
