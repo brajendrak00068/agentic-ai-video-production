@@ -17,8 +17,28 @@ hermes plugins install levea-video-editor
 hermes plugins enable levea-video-editor
 ```
 
-Hermes prompts for `LEVEA_API_KEY` at install. Get a key at [livecore.ai](https://livecore.ai/?utm_source=hermes&utm_medium=listing&utm_campaign=mcp).
+Then connect your Levea account, one of two ways:
+
+**Sign in with your browser (OAuth, no API key):**
+
+```bash
+hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth --connect-timeout 300
+```
+
+Hermes opens the Levea sign-in page, then stores and refreshes the sign-in itself. Your agent gets the tools of the
+hosted Levea MCP server. Sign in again later with `hermes mcp login levea`.
+
+**API key (servers, SSH, scheduled runs without a browser):**
+
+```bash
+hermes config set LEVEA_API_KEY <key>
+```
+
+Get a key at [livecore.ai](https://livecore.ai/?utm_source=hermes&utm_medium=listing&utm_campaign=mcp). The `levea_*`
+tools below are offered to the agent only when a key is set, so signing in with OAuth never lists every tool twice.
 Optional: `LEVEA_API_URL` (defaults to `https://api.livecore.ai`).
+
+Start a new session after connecting.
 
 ## Tools
 
@@ -45,7 +65,7 @@ A bundled skill, `levea-video-editor:levea-video-editing`, teaches the agent the
 ## Disclosures
 
 - **Network:** every tool call sends its parameters, source URLs/assets, and project ids to the Levea API
-  (`https://api.livecore.ai`, or `LEVEA_API_URL`) with your `LEVEA_API_KEY`. Source videos at the URLs you pass are
+  (`https://api.livecore.ai`, or `LEVEA_API_URL`) with your `LEVEA_API_KEY`, or through the hosted MCP server with your Levea sign-in. Source videos at the URLs you pass are
   downloaded and processed by Levea.
 - **Usage:** edits and exports consume your Levea account quota. Tool calls run without an extra approval prompt.
 - **Long calls:** a direct call with a slow step (generation, `EXPORT_VIDEO`) and `levea_job_status` with `wait: true` can block for up to 10 minutes. A call that outlives the wait answers `running` with a `dc_…` taskId and keeps running: follow it with `levea_task_status`, or resend the identical call (it is never run twice).

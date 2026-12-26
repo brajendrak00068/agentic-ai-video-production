@@ -53,8 +53,10 @@
 | **Cline** | `{"mcpServers":{"levea":{"type":"streamableHttp","url":"https://api.livecore.ai/api/v1/misc/mcp"}}}` |
 | **Gemini CLI** | `gemini extensions install https://github.com/brajendrak00068/agentic-ai-video-production` |
 | **Grok Bot / Mistral Le Chat** | Add an MCP server by URL: `https://api.livecore.ai/api/v1/misc/mcp` |
-| **OpenClaw** | `openclaw plugins install clawhub:openclaw-ai-video-editor` and `clawhub install levea-ai-video-editor` |
-| **Hermes** | `hermes plugins install levea-video-editor && hermes plugins enable levea-video-editor` |
+| **OpenClaw** | `openclaw mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --transport streamable-http --auth oauth --oauth-scope levea` → `openclaw mcp login levea` → sign in |
+| **OpenClaw (plugin + skill, API key)** | `openclaw plugins install clawhub:openclaw-ai-video-editor` and `clawhub install levea-ai-video-editor` |
+| **Hermes** | `hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth --connect-timeout 300` → sign in |
+| **Hermes (plugin + skill)** | `hermes plugins install levea-video-editor && hermes plugins enable levea-video-editor`, then the line above or an API key |
 | **No MCP at all** | Web studio at [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=github&utm_medium=listing&utm_campaign=mcp) · Telegram [@Levea_editing_bot](https://telegram.me/Levea_editing_bot) |
 
 > Client can't do OAuth? Send `Authorization: Bearer <your Levea API key>` to the same URL, or use the [local stdio server](#local-stdio-server-fallback). Get a free key at [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=github&utm_medium=listing&utm_campaign=mcp).

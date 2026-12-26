@@ -1,5 +1,5 @@
 name: levea-video-editor
-version: 1.1.9
+version: 1.2.0
 manifest_version: 2
 # surface:start name=hermes-description (generated: npm run docs:generate in mcp-server/)
 description: "AI video editor and agentic video editing agent via Levea for creators, podcasters and marketing teams: turn long videos, podcasts and interviews into Shorts, Reels and TikToks (trim, 9:16 active-speaker reframe, animated captions, B-roll, multicam, audio cleanup, voiceover, music, color grading, motion graphics, MP4 export). Your agent plans the edit and drives Levea's direct canonical actions with rendered-frame previews (the same direct tools as levea-mcp-server 0.8.16), then exports. Includes job and task status polling tools."
@@ -120,8 +120,9 @@ provides_tools:
   - levea_load_skill
   - levea_read_skill_resource
   - levea_asset_upload_url
-requires_env:
+# Browser sign-in needs no key: see README.md. The levea_* tools register for the model only when a key is set.
+optional_env:
   - name: LEVEA_API_KEY
-    description: "Levea API key (sign in at livecore.ai and generate one from your account)"
+    description: "Only for servers without a browser: Levea API key (sign in at livecore.ai and generate one from your account)"
     url: "https://livecore.ai/?utm_source=hermes-plugin"
     secret: true
