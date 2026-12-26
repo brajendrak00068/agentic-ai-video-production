@@ -16,7 +16,7 @@ You plan the edit; Levea's direct tools run each canonical action exactly as giv
 
 - `levea_*` tools listed: Levea is connected with an API key. Use the names in this skill.
 - Tools of an MCP server named `levea` listed: the user signed in with OAuth. They are the same tools without the `levea_` prefix; job and task status are its `check_` tools.
-- Neither listed: Levea is not connected. Ask the user to run `hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth --connect-timeout 300` in a terminal, sign in, and start a new session. Without a browser they can set `LEVEA_API_KEY` instead.
+- Neither listed: Levea is not connected. Ask the user to run `hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth` in a terminal, sign in, and start a new session. Without a browser they can set `LEVEA_API_KEY` instead.
 
 ## When to use
 

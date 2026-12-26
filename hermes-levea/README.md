@@ -17,7 +17,7 @@ resolve from the environment and `~/.hermes/.env`). Point it at the hosted
 Levea MCP endpoint (Streamable HTTP) and sign in with your browser, no API key:
 
 ```bash
-hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth --connect-timeout 300
+hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth
 ```
 
 The same entry written by hand:

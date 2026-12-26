@@ -59,7 +59,7 @@ https://api.livecore.ai/api/v1/misc/mcp
 | Windsurf | `{"mcpServers":{"levea":{"serverUrl":"https://api.livecore.ai/api/v1/misc/mcp"}}}` in `mcp_config.json` |
 | Cline | `{"mcpServers":{"levea":{"type":"streamableHttp","url":"https://api.livecore.ai/api/v1/misc/mcp"}}}` |
 | OpenClaw | `openclaw mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --transport streamable-http --auth oauth --oauth-scope levea`, then `openclaw mcp login levea`. With an API key instead: the ClawHub plugin `openclaw-ai-video-editor` |
-| Hermes | `hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth --connect-timeout 300` |
+| Hermes | `hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth` |
 
 **2. Sign in** — the client opens the Levea sign-in page once (free account at **[livecore.ai](https://livecore.ai/?openclaw=1&utm_source=npm&utm_medium=listing&utm_campaign=mcp)**).
 
