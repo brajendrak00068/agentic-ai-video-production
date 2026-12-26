@@ -123,7 +123,7 @@ const FILES_PROP: Record<string, JsonSchema> = {
   files: {
     type: 'array',
     items: HOST_FILE_SCHEMA,
-    description: 'Video / audio / image files the user attached in this chat (ChatGPT fills this in). They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. Use this instead of asset_upload_url when the user uploaded the file to the chat.',
+    description: 'Video / audio / image files the user attached in this chat, as download URLs your host provides (ChatGPT fills this in). Send EVERY attached file, before the first edit. They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. No download URLs (e.g. Codex, files on disk)? Upload them all with asset_upload_url.',
   },
 };
 /** Tools that take chat-attached files (`openai/fileParams`). */
@@ -634,7 +634,7 @@ const TOOL_DEFS: Tool[] = [
   // ── Assets ───────────────────────────────────────────────────────────────
   {
     name: 'asset_upload_url',
-    description: 'Signed upload URL for a file on the caller\'s own disk. Several files: pass files: [{ fileName, fileSize }] (up to 100) for one entry per file in uploads[], in order; PUT about 5 at a time, then call { action: "confirm", fileUrls } and check that the count matches what the user gave before editing. One file: pass fileName and fileSize (bytes). Up to 5 GB it returns { uploadUrl, fileUrl }: PUT the bytes to uploadUrl, then pass fileUrl as video_url / in assets[]. Over 5 GB (any size up to 5 TiB) it returns a multipart plan { uploadType: "s3_multipart", uploadId, key, partSize, partCount, parts: [{ partNumber, url, offset, length }] }: PUT exactly bytes offset..offset+length-1 of the file to each part url (Content-Length = length) and keep each ETag response header; get more part URLs with { action: "sign_parts", uploadId, key, fileSize }; finish with { action: "complete", uploadId, key, fileSize, parts: [{ partNumber, etag }] }, then use fileUrl. A file the user attached in a chat (ChatGPT) needs no upload: pass it in `files` on execute_batch / execute_action.',
+    description: 'Signed upload URL for a file on the caller\'s own disk. When the user attached or named local files, upload EVERY one before the first edit. Several files: pass files: [{ fileName, fileSize }] (up to 100) for one entry per file in uploads[], in order; PUT about 5 at a time, then call { action: "confirm", fileUrls } and check that the count matches what the user gave before editing. One file: pass fileName and fileSize (bytes). Up to 5 GB it returns { uploadUrl, fileUrl }: PUT the bytes to uploadUrl, then pass fileUrl as video_url / in assets[]. Over 5 GB (any size up to 5 TiB) it returns a multipart plan { uploadType: "s3_multipart", uploadId, key, partSize, partCount, parts: [{ partNumber, url, offset, length }] }: PUT exactly bytes offset..offset+length-1 of the file to each part url (Content-Length = length) and keep each ETag response header; get more part URLs with { action: "sign_parts", uploadId, key, fileSize }; finish with { action: "complete", uploadId, key, fileSize, parts: [{ partNumber, etag }] }, then use fileUrl. Only when your host provides download URLs for attached files (ChatGPT), skip the upload and pass them in `files` on execute_batch / execute_action.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -679,7 +679,7 @@ const TOOL_DEFS: Tool[] = [
   },
   {
     name: 'list_assets',
-    description: 'List your uploaded assets, optionally by projectId / fileType.',
+    description: 'List your uploaded assets, optionally by projectId / fileType. Older assets never stand in for files the user just attached or named: get those into Levea first (`files` or asset_upload_url), and use older ones instead only if the user agrees.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1733,6 +1733,7 @@ export function mcpInstructions(firstStep?: string): string {
 const DIRECT_LOOP = 'Start with search_tools {}. Inspect the current project with timeline_view and source_map. Review source frames and dialogue before choosing cuts. Plan picture edits before timing captions and audio. Inspect changes with render_preview at cuts and titles, check the mix, then run VERIFY_EDIT. Repair findings and recheck before EXPORT_VIDEO. After export run FINAL_DELIVERY_CHECK. Report what remains unmeasured.';
 
 const SHARED_INSTRUCTIONS: readonly string[] = [
+  'User files first: when the user attached or named local media, get EVERY file into Levea before the first edit: `files` when your host provides download URLs (ChatGPT), otherwise asset_upload_url from disk (Codex; several at once with its `files`, then confirm). Compare the number that arrived with the number the user gave; name any missing file to the user before editing. Never use older library assets instead unless the user agrees.',
   'Brief first: before the first edit, ONE short message, never a flood of questions. Read what the user already gave (attachments, links, the prompt) and never ask for it. Then send at most 4 lines, each pre-filled with a default so the user can reply "ok": (1) from scratch or from their material (what is attached and how you will use it); (2) of script, characters, voiceover, music / OST, B-roll, motion graphics, on-screen text, captions, the ones this video needs, each "yours" or "I\'ll make it"; (3) platform and length (a reel / Short / TikTok is 9:16, YouTube 16:9); (4) type (cinematic, documentary, educational, promo), mood, narration language and voice / accent. Leave out lines already answered; ask once, no follow-ups: build with the reply and list the defaults you used. Never ask for resolution, frame rate, bitrate or safe area. A named platform ("make a reel") is the format: set it first with CONFIGURE_CANVAS { platform: "reels" | "shorts" | "tiktok" | "youtube" } (1080x1920 for 9:16) and never build it 16:9. Pass brief: "<the user\'s own words>" on the first call so EXPORT_VIDEO is held while a requirement such as the reel\'s 9:16 frame is unmet.',
   'search_tools {} (no limit) or catalog overview gives the editing map. Search by outcome, follow nextOffset for more, and inspect selected schemas. Capabilities include trimming, multicam, speech, music, captions, motion, color, tracking, GPU effects, generation and delivery. A query returns the matching actions with their parameter specs; get_action_schema returns an action\'s parameter schema (actions: [..] for several).',
   'State lives in a project. A call that sends video_url / assets without project_id creates a project and returns its projectId; pass project_id on every later call. Any other call without project_id is not saved (persisted: false). The server keeps the project\'s scene: calls with project_id do not send scene back (an inline scene is ignored when the project has one).',

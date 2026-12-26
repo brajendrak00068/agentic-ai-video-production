@@ -1,7 +1,7 @@
 {
   "name": "list_assets",
   "title": "List assets",
-  "description": "List your uploaded assets, optionally by projectId / fileType.",
+  "description": "List your uploaded assets, optionally by projectId / fileType. Older assets never stand in for files the user just attached or named: get those into Levea first (`files` or asset_upload_url), and use older ones instead only if the user agrees.",
   "inputSchema": {
     "type": "object",
     "properties": {

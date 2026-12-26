@@ -29,6 +29,11 @@ for (const hosted of [true, false]) test('direct discovery, hosted=' + hosted, a
   await server.connect(b);
   await client.connect(a);
   assert.match(client.getInstructions(), /FINAL_DELIVERY_CHECK/);
+  // The user's own files come before the brief, early enough for hosts that truncate the instructions.
+  const lines = client.getInstructions().split('\n');
+  const filesFirst = lines.findIndex(l => l.startsWith('User files first:'));
+  assert.equal(filesFirst, 1);
+  for (const part of ['EVERY file', '`files`', 'asset_upload_url', 'older library assets']) assert.ok(lines[filesFirst].includes(part), part);
   const tool = (await client.listTools()).tools.find(t => t.name === 'search_tools');
   assert.ok(tool.inputSchema.properties.catalog.enum.includes('overview'));
   const page = {catalog:'actions',query:'slip',offset:2,limit:4};
