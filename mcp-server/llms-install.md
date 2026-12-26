@@ -63,7 +63,7 @@ https://api.livecore.ai/api/v1/misc/mcp
   {"mcpServers":{"levea":{"type":"streamableHttp","url":"https://api.livecore.ai/api/v1/misc/mcp"}}}
   ```
 - OpenClaw: `openclaw mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --transport streamable-http --auth oauth --oauth-scope levea`, then `openclaw mcp login levea`
-- Hermes: `hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth --connect-timeout 300`
+- Hermes: `hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth`
 
 ## Fallback: local stdio server (clients without remote-MCP support)
 Only when the client cannot connect to a URL. Runs via npx (the package has no

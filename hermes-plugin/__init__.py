@@ -27,9 +27,9 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Optional, Tuple
 
-PLUGIN_VERSION = "1.2.0"
+PLUGIN_VERSION = "1.2.1"
 OAUTH_CONNECT_COMMAND = (
-    "hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth --connect-timeout 300")
+    "hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth")
 TOOLSET = "levea_video_editor"
 DEFAULT_API_URL = "https://api.livecore.ai"
 def _env_seconds(name: str, fallback: float) -> float:

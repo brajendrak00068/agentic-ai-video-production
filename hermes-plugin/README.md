@@ -22,7 +22,7 @@ Then connect your Levea account, one of two ways:
 **Sign in with your browser (OAuth, no API key):**
 
 ```bash
-hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth --connect-timeout 300
+hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth
 ```
 
 Hermes opens the Levea sign-in page, then stores and refreshes the sign-in itself. Your agent gets the tools of the
@@ -69,7 +69,8 @@ A bundled skill, `levea-video-editor:levea-video-editing`, teaches the agent the
   downloaded and processed by Levea.
 - **Usage:** edits and exports consume your Levea account quota. Tool calls run without an extra approval prompt.
 - **Long calls:** a direct call with a slow step (generation, `EXPORT_VIDEO`) and `levea_job_status` with `wait: true` can block for up to 10 minutes. A call that outlives the wait answers `running` with a `dc_…` taskId and keeps running: follow it with `levea_task_status`, or resend the identical call (it is never run twice).
-- **No telemetry pings.** Requests identify the client as `hermes-plugin/<version>` (`X-Levea-Client`). No background processes, no shell commands, no files read or written outside the plugin.
+- **No telemetry pings.** Requests identify the client as `hermes-plugin/<version>` (`X-Levea-Client`). No background processes, no shell commands, no local files read.
+- **Local writes:** preview frames from `levea_render_preview` are saved as JPEGs in a `levea-hermes-frames` folder in the system temp directory.
 - Credentials are read only through Hermes's secret scope.
 
 ## License

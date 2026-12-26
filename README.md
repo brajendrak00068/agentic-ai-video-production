@@ -55,7 +55,7 @@
 | **Grok Bot / Mistral Le Chat** | Add an MCP server by URL: `https://api.livecore.ai/api/v1/misc/mcp` |
 | **OpenClaw** | `openclaw mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --transport streamable-http --auth oauth --oauth-scope levea` → `openclaw mcp login levea` → sign in |
 | **OpenClaw (plugin + skill, API key)** | `openclaw plugins install clawhub:openclaw-ai-video-editor` and `clawhub install levea-ai-video-editor` |
-| **Hermes** | `hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth --connect-timeout 300` → sign in |
+| **Hermes** | `hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth` → sign in |
 | **Hermes (plugin + skill)** | `hermes plugins install levea-video-editor && hermes plugins enable levea-video-editor`, then the line above or an API key |
 | **No MCP at all** | Web studio at [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=github&utm_medium=listing&utm_campaign=mcp) · Telegram [@Levea_editing_bot](https://telegram.me/Levea_editing_bot) |
 
