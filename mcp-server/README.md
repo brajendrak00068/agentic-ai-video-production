@@ -490,7 +490,7 @@ curl -sS -X POST "$LEVEA_API_URL/api/v1/misc/openclaw/v1/execute" \
       "actions": [
         { "action": "REMOVE_SILENCES", "params": { "layer_id": "@primary" } },
         { "action": "VERTICAL_REFRAME", "params": { "mode": "track_face", "aspect_ratio": "9:16" } },
-        { "action": "GENERATE_CAPTIONS", "params": { "style": "hormozi" } }
+        { "action": "GENERATE_CAPTIONS", "params": { "style": "impact" } }
       ]
     }
   }'
