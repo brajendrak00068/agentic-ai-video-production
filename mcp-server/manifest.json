@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.3",
   "name": "levea-mcp-server",
-  "version": "0.8.16",
+  "version": "0.8.17",
   "description": "The video editor for AI agents — Claude, ChatGPT, Cursor, Codex and any MCP client get a real editor: cuts, captions, vertical reframes and exports, with rendered-frame previews. MCP server for the Levea cloud video editor: your agent plans the edit and Levea's direct tools run each canonical action, render preview frames and export.",
   "author": {
     "name": "levea_ai",
@@ -1560,7 +1560,7 @@
         }
       },
       "check_job_status": {
-        "description": "Poll an export / async job by job_id (the numeric jobId an export returns). wait: true waits up to 25 s for it to finish (progress notifications while it renders); a job still running then answers with its status and percent and a \"still running\" line: call again (it keeps running).",
+        "description": "Poll an export / async job by job_id (the numeric jobId an export returns). Waits up to 45 s for it to finish (progress notifications while it renders; wait: false answers at once); a job still running then answers with its status and percent and a \"still running\" line: call again (it keeps running).",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1570,7 +1570,7 @@
             },
             "wait": {
               "type": "boolean",
-              "description": "Wait up to 25 s for a terminal state; past that, the current status and a \"still running\" line (call again)."
+              "description": "Default true: wait up to 45 s for it to finish; past that, the current status and a \"still running\" line (call again). false answers at once."
             }
           },
           "required": [
@@ -1617,7 +1617,7 @@
         }
       },
       "check_task_status": {
-        "description": "Poll a direct call that answered status \"running\" or that finished (taskId \"dc_…\" = an edit reply's callId: waits up to ~25 s; once finished its result is that call's compact reply, detail: \"full\" returns its full reply — every step receipt — without running it again). Exports use check_job_status.",
+        "description": "Poll a direct call that answered status \"running\" or that finished (taskId \"dc_…\" = an edit reply's callId: waits up to ~50 s; once finished its result is that call's compact reply, detail: \"full\" returns its full reply — every step receipt — without running it again). Exports use check_job_status.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -2985,11 +2985,11 @@
     },
     {
       "name": "check_job_status",
-      "description": "Poll an export / async job by job_id (the numeric jobId an export returns). wait: true waits up to 25 s for it to finish (progress notifications while it renders); a job still running then answers with its status and percent and a \"still running\" line: call again (it keeps running)."
+      "description": "Poll an export / async job by job_id (the numeric jobId an export returns). Waits up to 45 s for it to finish (progress notifications while it renders; wait: false answers at once); a job still running then answers with its status and percent and a \"still running\" line: call again (it keeps running)."
     },
     {
       "name": "check_task_status",
-      "description": "Poll a direct call that answered status \"running\" or that finished (taskId \"dc_…\" = an edit reply's callId: waits up to ~25 s; once finished its result is that call's compact reply, detail: \"full\" returns its full reply — every step receipt — without running it again). Exports use check_job_status."
+      "description": "Poll a direct call that answered status \"running\" or that finished (taskId \"dc_…\" = an edit reply's callId: waits up to ~50 s; once finished its result is that call's compact reply, detail: \"full\" returns its full reply — every step receipt — without running it again). Exports use check_job_status."
     },
     {
       "name": "list_caption_templates",

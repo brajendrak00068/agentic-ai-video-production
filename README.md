@@ -53,8 +53,10 @@
 | **Cline** | `{"mcpServers":{"levea":{"type":"streamableHttp","url":"https://api.livecore.ai/api/v1/misc/mcp"}}}` |
 | **Gemini CLI** | `gemini extensions install https://github.com/brajendrak00068/agentic-ai-video-production` |
 | **Grok Bot / Mistral Le Chat** | Add an MCP server by URL: `https://api.livecore.ai/api/v1/misc/mcp` |
-| **OpenClaw** | `openclaw plugins install clawhub:openclaw-ai-video-editor` and `clawhub install levea-ai-video-editor` |
-| **Hermes** | `hermes plugins install levea-video-editor && hermes plugins enable levea-video-editor` |
+| **OpenClaw** | `openclaw mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --transport streamable-http --auth oauth --oauth-scope levea` → `openclaw mcp login levea` → sign in |
+| **OpenClaw (plugin + skill, API key)** | `openclaw plugins install clawhub:openclaw-ai-video-editor` and `clawhub install levea-ai-video-editor` |
+| **Hermes** | `hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth` → sign in |
+| **Hermes (plugin + skill)** | `hermes plugins install levea-video-editor && hermes plugins enable levea-video-editor`, then the line above or an API key |
 | **No MCP at all** | Web studio at [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=github&utm_medium=listing&utm_campaign=mcp) · Telegram [@Levea_editing_bot](https://telegram.me/Levea_editing_bot) |
 
 > Client can't do OAuth? Send `Authorization: Bearer <your Levea API key>` to the same URL, or use the [local stdio server](#local-stdio-server-fallback). Get a free key at [livecore.ai](https://livecore.ai/?openclaw=1&utm_source=github&utm_medium=listing&utm_campaign=mcp).
@@ -198,7 +200,7 @@ Useful things to know:
 Through the direct tools your agent reaches **210+ editing actions**, **read and inspection tools**, and **200+ craft skills**.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.16 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
+`levea-mcp-server` 0.8.17 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -218,7 +220,7 @@ Through the direct tools your agent reaches **210+ editing actions**, **read and
 
 37 tools. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
-<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.16); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
+<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.17); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
 How to call them well (the loop, long calls, history, errors): the [Agent guide](./mcp-server/README.md#agent-guide), also in [`llms.txt`](./llms.txt).
@@ -362,7 +364,7 @@ The Claude Code equivalent is `claude mcp add levea -e LEVEA_API_KEY=... -- npx 
 Those generate locked pixels. Levea edits *your* footage into a structured, editable project. Generative models are only optional steps for things like B-roll or music.
 
 **Why not just let Claude Code run ffmpeg?**
-ffmpeg can't see faces, speakers, shots or words. Levea can: it tracks faces for reframes, cuts on word boundaries, keeps captions off faces, mixes to broadcast loudness, and renders on cloud GPUs up to 4K. You also get an editable project instead of a re-encode.
+For a trim or a format change, it should. ffmpeg gives you filters; for a full edit Claude still has to work out who is speaking, where the faces are and which words to cut. Levea does that part: it tracks faces for reframes, cuts on word boundaries, keeps captions off faces, mixes to a loudness target, and renders on cloud GPUs up to 4K. You also get an editable project instead of a re-encode.
 
 **Is it safe for client work?**
 Every change runs through a typed, allow-listed action engine, and every version is saved and restorable. To check a plan before anything runs, send it to `execute_batch` with `dry_run: true`.
@@ -389,15 +391,15 @@ Yes. Create a brand kit (`create_brand_kit`) and pass its id. Off-palette colors
 | | Local `ffmpeg` / MoviePy | HTML / headless-Chrome video tools | **Levea (cloud GPU editor over MCP)** |
 | :--- | :--- | :--- | :--- |
 | **Best for** | Remuxing, fixed-coordinate trims | Code-driven motion design, HTML decks, website promos | **Editing real footage**: talking heads, podcasts, interviews, shorts, with graphics on top |
-| **Sees the footage** | ❌ Blind to faces, speakers, words, shots | ❌ No vision models on video | ✅ Faces and active speakers, identity, shots, on-screen text (OCR), hands, depth, word-level transcripts |
-| **9:16 reframe** | ❌ A fixed crop you compute by hand, so a moving speaker drifts out | ❌ No face tracking | ✅ Follows the active speaker; automatic split-screen when two people share the frame |
-| **Captions** | ⚠️ Flat `drawtext` / `.srt` that can sit on a face | ⚠️ Hand-coded CSS per video | ✅ Kinetic caption templates, word-timed, kept off faces and platform UI |
-| **Cuts** | ⚠️ `silencedetect` clips word tails | ❌ Not an NLE | ✅ Word-boundary cuts, filler removal, multicam sync, J/L and match cuts, speed ramps |
-| **Audio** | ⚠️ Manual filter chains | ❌ `<video>` tags drift on long multi-track edits | ✅ Speech-aware ducking, EBU R128 loudness per platform, stems, voiceover, dubbing |
-| **Compositing & color** | ⚠️ Basic `chromakey`, no 3D or depth | ⚠️ Limited by headless Chrome | ✅ Despilled keying, AI mattes, depth bokeh, LUTs, GPU VFX, 168 transitions, real 3D camera moves |
-| **Motion graphics** | ❌ None | ✅ Full HTML/CSS/GSAP/Three.js | ✅ Titles, charts, After Effects-style shape layers and 2D/3D motion-graphic films, composited over tracked footage |
-| **Rendering** | CPU on your laptop; 4K is slow | Frame capture on your laptop | Cloud GPUs, up to 4K at 60 fps |
-| **Afterwards** | Edit the command and re-encode | Edit the code and re-render | An editable project: fix it by prompt, or drag a caption in the web studio |
+| **Sees the footage** | ⚠️ Shot detection and, in recent builds, Whisper transcription; no face or speaker tracking | ⚠️ Separate tools for transcription or mattes | ✅ Faces and active speakers, identity, shots, on-screen text (OCR), hands, depth, word-level transcripts |
+| **9:16 reframe** | ❌ A crop you set by hand, so a moving speaker can drift out | ❌ You keyframe the crop yourself | ✅ Follows the active speaker; automatic split-screen when two people share the frame |
+| **Captions** | ⚠️ Styled subtitles (ASS, `drawtext`) that can sit on a face | ⚠️ Components or your own CSS; you check them against faces | ✅ Kinetic caption templates, word-timed, kept off faces and platform UI |
+| **Cuts** | ⚠️ Silence detection works on sound level, not words | ⚠️ Clips placed and trimmed in code | ✅ Word-boundary cuts, filler removal, multicam sync, J/L and match cuts, speed ramps |
+| **Audio** | ✅ Ducking and loudness filters you set up yourself | ⚠️ Tracks and mixing you set up yourself | ✅ Speech-aware ducking, EBU R128 loudness per platform, stems, voiceover, dubbing |
+| **Compositing & color** | ⚠️ `chromakey` with `despill`, 3D LUTs, `xfade`; no 3D scene or depth | ⚠️ CSS / WebGL effects; keying needs your own shader or a separate tool | ✅ Despilled keying, AI mattes, depth bokeh, LUTs, GPU VFX, 168 transitions, real 3D camera moves |
+| **Motion graphics** | ❌ Text and simple shapes only | ✅ Full HTML/CSS/GSAP/Three.js | ✅ Titles, charts, After Effects-style shape layers and 2D/3D motion-graphic films, composited over tracked footage |
+| **Rendering** | Your computer, using its video chip where it has one | Browser frame capture, on your computer or a cloud renderer | Cloud GPUs, up to 4K at 60 fps |
+| **Afterwards** | Edit the command and re-encode | Edit the code, or a studio where the tool has one, and re-render | An editable project: fix it by prompt, or drag a caption in the web studio |
 
 For pure code-driven motion design with no footage, a hand-written HTML/GSAP composition is still the more flexible tool.
 

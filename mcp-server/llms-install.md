@@ -12,7 +12,7 @@ alpha `.mov` export), plus shader-effect, job status, brand kit, project, asset,
 skill and caption-template tools.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.16 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
+`levea-mcp-server` 0.8.17 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -32,7 +32,7 @@ skill and caption-template tools.
 
 37 tools. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
-<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.16); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
+<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.17); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
 The agent plans the edit and the direct tools run it. Levea's former
@@ -62,6 +62,8 @@ https://api.livecore.ai/api/v1/misc/mcp
   ```json
   {"mcpServers":{"levea":{"type":"streamableHttp","url":"https://api.livecore.ai/api/v1/misc/mcp"}}}
   ```
+- OpenClaw: `openclaw mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --transport streamable-http --auth oauth --oauth-scope levea`, then `openclaw mcp login levea`
+- Hermes: `hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth`
 
 ## Fallback: local stdio server (clients without remote-MCP support)
 Only when the client cannot connect to a URL. Runs via npx (the package has no
@@ -89,7 +91,7 @@ dependencies; Node 18+) and needs an API key:
 ```
 
 - Claude Code (stdio): `claude mcp add levea -e LEVEA_API_KEY=... -- npx -y levea-mcp-server`
-- OpenClaw: `openclaw mcp add levea --command "npx -y levea-mcp-server" --env LEVEA_API_KEY=...`
+- OpenClaw: `openclaw mcp add levea --command npx --arg -y --arg levea-mcp-server --env LEVEA_API_KEY=...`
 
 ## Verify
 Call the `editor_health` tool — it should report the backend as healthy.

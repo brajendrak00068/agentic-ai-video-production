@@ -5,6 +5,18 @@
 ### Caption discovery
 - `list_caption_templates` defaults to primary. Pass `collection` set to `legacy` or `saved` to browse those separately. Saved templates accept an optional `project_id`.
 
+## 0.8.17
+
+### Status checks wait longer, so agents ask less often
+- `check_job_status` waits by default (`wait: false` answers at once), and a waiting check holds up to 45 s instead of 25 s, under Codex's 60 s tool limit. Status checks were 43% of one client's calls.
+
+### `initialize` instructions: 4,809 → about 1,750 characters
+- Claude Code cuts instructions at 4,096 characters (2,048 in older versions) and Codex asks for the essentials in the first 512, so agents lost the end of ours. The first 512 characters now say what Levea is for and name the whole loop; the rest is the preview checks, the user's files, the brief and how saving works. What was dropped is in the tools' own descriptions, the agent guide and `search_tools {}`. No tool name or parameter changed.
+
+### The agent guide and instructions say what a good result looks like
+- The guide described the calls but not what to look for in a preview, so an agent could follow it and still deliver text over a face, captions on top of the source's own, or a leftover copy of a clip. It now has a nine-step loop, a checklist with the fix for each fault, and a finish line (`deliveryVerdict.readiness: production_ready`).
+- The `initialize` instructions carry the same loop and checklist, first, because some clients cut long instructions short. The rest was trimmed, so the total stayed the same length. No tool name or parameter changed.
+
 ### The user's own files come first
 - An agent whose user attached several new clips sent none of them, found older clips with `list_assets` and edited those without saying so. Nothing told it otherwise. The `initialize` instructions now say, before the brief: get every attached or named local file into Levea before the first edit (`files` when the host provides download URLs, otherwise `asset_upload_url` from disk, several at once with its `files`, then confirm), compare the count with what the user gave and name any missing file, and never use older library assets instead unless the user agrees.
 - The descriptions of `files` (`execute_action`, `execute_batch`), `asset_upload_url` and `list_assets` say the same for their part. No tool name or parameter changed.

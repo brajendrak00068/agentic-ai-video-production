@@ -13,18 +13,20 @@
 
 Levea goes further across the whole workflow: it runs **2D and 3D motion graphics** *inside* its cloud **GPU NLE timeline**, alongside computer vision and GPU video shaders:
 
-| Capability | Raw `ffmpeg` / MoviePy (Local CLI) | Standalone HTML/DOM Video Tools (Local Headless Chrome) | **Levea MCP (`livecore.ai` Cloud GPU NLE + Motion Graphics)** |
+| Capability | Raw `ffmpeg` / MoviePy (local) | HTML/DOM video tools (headless Chrome, e.g. HyperFrames) | **Levea MCP (`livecore.ai` cloud GPU NLE + motion graphics)** |
 | :--- | :--- | :--- | :--- |
-| **Real-Time 3D Camera & Volumetric Shaders** | ❌ 2D pixel filters only; no 3D camera, depth-of-field, or volumetric lighting | ⚠️ Browser DOM/WebGL limited by headless Chrome CPU/GPU readback bottlenecks | ✅ **Real-time 3D GPU engine**: physical 3D camera (`FOV`, aperture DOF bokeh, focus pull), 3D volumetric & raymarched shaders, god rays, anamorphic flares, ACES Filmic tone mapping & 3D particles |
-| **4K UHD Cloud Export (up to 60fps)** | ⚠️ CPU encoding 4K melts laptop and takes hours | ❌ Headless Chrome DOM screenshot capture OOMs or crawls at 4K | ✅ **Cloud GPU streaming compositor**: native **1080p, 2K & 4K (`3840×2160`) UHD** exports at up to **60fps** |
-| **Cloud Computer Vision Models** | ❌ Zero neural vision; blind to faces, hands, depth, objects & burned-in text | ❌ Browser DOM cannot run vision models on video streams | ✅ **Dedicated cloud vision models**: face/speaker re-ID, 68-point face landmarks, full-body pose & hand tracking, video depth, hair-accurate AI matting, dense point tracking, scene OCR, shot detection, watermark inpainting, optical-flow slow-mo, 4× super-resolution & lip-sync |
-| **9:16 Active-Speaker Reframe** | ❌ No face tracking: you compute a fixed crop by hand (`crop=ih*9/16:ih`), so a moving speaker drifts out of frame | ❌ DOM/CSS has no per-frame face or mouth landmark detector | ✅ **68-point face & active-mouth tracking** per frame + auto 2-up split-screen |
-| **3D Camera Tracking & Hand Tracking** | ❌ None | ❌ Browser DOM cannot solve 3D camera motion or track hands/masks on video | ✅ **3D camera solve**, world-space 3D layer pinning, hand palm tracking, 2D region tracker, non-destructive stabilizer (smoothed camera path, border-hiding zoom, rolling-shutter correction) & AI person mattes |
-| **Green Screen & GPU VFX Compositing** | ❌ Basic `chromakey` leaves green halos; no 3D LUT/bokeh pipeline | ❌ Headless Chrome captures DOM screenshots; no native video shader pipeline | ✅ **Cloud GPU compositor**: Keylight-grade despilled keying, two-stage Matte Choker, foreground Light Wrap, depth bokeh, AE distort & fractal noise/match-grain shaders, GPU VFX presets, 168 transitions, `.cube` 3D LUTs & always-on 180° shutter motion blur |
-| **Kinetic Captions (Template Library)** | ❌ Flat static `.srt` / `drawtext` that collides with faces | ⚠️ Must hand-code CSS per video; no automatic face/chin collision solver | ✅ **GPU kinetic templates** (`hormozi`, `mrbeast`, `karaoke`) + measured **face/chin & TikTok safe-zone solver** |
-| **Multicam Podcast & Broadcast Audio** | ❌ `silencedetect` clips word tails; no multicam speaker switching | ❌ Not an audio/multicam NLE; `<video>` tags in headless Chrome desync on long multi-track cuts | ✅ **Waveform multicam sync**, ASR word-boundary cuts, filler removal, `-18 LUFS` auto-ducking, stem separation & lip-synced dubbing |
-| **Motion Graphics & 3D Rigs** | ❌ None | ✅ Full HTML/CSS/GSAP/Three.js compositions | ✅ **Included natively** — 2D/3D motion graphics, 3D Null parenting rigs, 3D lights, physical camera DOF, stacked 3D text animators & After Effects shape layers (Trim Paths, Repeaters, Merge Paths, gradients), composited *over* real tracked footage |
-| **Human Final Polish (GUI)** | ❌ Edit the command and re-encode to nudge one word | ❌ Must edit HTML/CSS code and re-render headless Chrome frames | ✅ **1-Click `livecore.ai` Web Studio**: scrub multi-source timelines, drag captions, or swap templates without re-rendering |
+| **Real-Time 3D Camera & Volumetric Shaders** | ❌ 2D filters; no 3D scene, camera or depth-of-field | ✅ Three.js / WebGL scenes, captured frame by frame | ✅ **Real-time 3D GPU engine**: physical 3D camera (`FOV`, aperture DOF bokeh, focus pull), 3D volumetric & raymarched shaders, god rays, anamorphic flares, ACES Filmic tone mapping & 3D particles |
+| **4K UHD Cloud Export (up to 60fps)** | ⚠️ Exports 4K on your own computer, using its video chip where it has one; speed depends on your machine and filters | ⚠️ 4K by capturing browser frames, on your computer or on a cloud renderer (HyperFrames has one) | ✅ **Cloud GPU streaming compositor**: native **1080p, 2K & 4K (`3840×2160`) UHD** exports at up to **60fps** |
+| **Cloud Computer Vision Models** | ⚠️ Shot detection and, in recent builds, Whisper transcription; no built-in face, speaker, hand or depth tracking workflow | ⚠️ Not part of the browser page; you add separate tools for transcription, mattes or tracking | ✅ **Dedicated cloud vision models**: face/speaker re-ID, 68-point face landmarks, full-body pose & hand tracking, video depth, hair-accurate AI matting, dense point tracking, scene OCR, shot detection, watermark inpainting, optical-flow slow-mo, 4× super-resolution & lip-sync |
+| **9:16 Active-Speaker Reframe** | ❌ No active-speaker tracking: you set the crop yourself (`crop=ih*9/16:ih`), so a moving speaker can drift out of frame | ❌ You position and keyframe the crop yourself | ✅ **68-point face & active-mouth tracking** per frame + auto 2-up split-screen |
+| **3D Camera Tracking & Hand Tracking** | ⚠️ 2D stabilization (`deshake`, `vidstab`); no 3D camera solve or hand tracking | ❌ No 3D camera solve or hand tracking on footage | ✅ **3D camera solve**, world-space 3D layer pinning, hand palm tracking, 2D region tracker, non-destructive stabilizer (smoothed camera path, border-hiding zoom, rolling-shutter correction) & AI person mattes |
+| **Green Screen & GPU VFX Compositing** | ⚠️ `chromakey` with `despill`, 3D LUTs (`lut3d`) and `xfade` transitions; no light wrap or depth-aware bokeh, and you tune every filter by hand | ⚠️ CSS / WebGL effects and shader transitions; keying footage takes your own shader or a separate tool | ✅ **Cloud GPU compositor**: Keylight-grade despilled keying, two-stage Matte Choker, foreground Light Wrap, depth bokeh, AE distort & fractal noise/match-grain shaders, GPU VFX presets, 168 transitions, `.cube` 3D LUTs & always-on 180° shutter motion blur |
+| **Kinetic Captions (Template Library)** | ⚠️ Styled subtitles through ASS / `drawtext`; nothing keeps them off a face | ⚠️ Animated captions from components or your own CSS; you check them against faces yourself | ✅ **GPU kinetic templates** (`hormozi`, `mrbeast`, `karaoke`) + measured **face/chin & TikTok safe-zone solver** |
+| **Multicam Podcast & Broadcast Audio** | ⚠️ Ducking (`sidechaincompress`), loudness (`loudnorm`) and silence detection by sound level, not by word; no multicam speaker switching | ⚠️ Audio tracks and mixing, but no multicam sync or speaker switching | ✅ **Waveform multicam sync**, ASR word-boundary cuts, filler removal, automatic music ducking, loudness mastering (−14 LUFS for most platforms), stem separation & lip-synced dubbing |
+| **Motion Graphics & 3D Rigs** | ❌ Text and simple shapes only | ✅ Full HTML/CSS/GSAP/Three.js compositions | ✅ **Included natively** — 2D/3D motion graphics, 3D Null parenting rigs, 3D lights, physical camera DOF, stacked 3D text animators & After Effects shape layers (Trim Paths, Repeaters, Merge Paths, gradients), composited *over* real tracked footage |
+| **Human Final Polish (GUI)** | ❌ Edit the command and re-encode | ⚠️ Edit the code, or a studio where the tool has one (HyperFrames does), then re-render | ✅ **1-Click `livecore.ai` Web Studio**: scrub multi-source timelines, drag captions, or swap templates without re-rendering |
+
+`ffmpeg` gives you filters, and HTML tools are the more flexible choice for code-driven motion design. Levea looks at the footage and does the whole edit.
 
 ---
 
@@ -58,8 +60,8 @@ https://api.livecore.ai/api/v1/misc/mcp
 | Cursor | `{"mcpServers":{"levea":{"url":"https://api.livecore.ai/api/v1/misc/mcp"}}}` in `~/.cursor/mcp.json` |
 | Windsurf | `{"mcpServers":{"levea":{"serverUrl":"https://api.livecore.ai/api/v1/misc/mcp"}}}` in `mcp_config.json` |
 | Cline | `{"mcpServers":{"levea":{"type":"streamableHttp","url":"https://api.livecore.ai/api/v1/misc/mcp"}}}` |
-| OpenClaw | The ClawHub plugin `openclaw-ai-video-editor` (chat-native), or the stdio fallback below |
-| Hermes | Register the hosted URL as a remote MCP server in your Hermes config, or the stdio fallback below |
+| OpenClaw | `openclaw mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --transport streamable-http --auth oauth --oauth-scope levea`, then `openclaw mcp login levea`. With an API key instead: the ClawHub plugin `openclaw-ai-video-editor` |
+| Hermes | `hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth` |
 
 **2. Sign in** — the client opens the Levea sign-in page once (free account at **[livecore.ai](https://livecore.ai/?openclaw=1&utm_source=npm&utm_medium=listing&utm_campaign=mcp)**).
 
@@ -94,7 +96,7 @@ Only needed when your client cannot connect to a URL. It runs this package local
 | Client (stdio fallback) | How |
 |---|---|
 | Claude Code | `claude mcp add levea -e LEVEA_API_KEY=... -- npx -y levea-mcp-server` |
-| OpenClaw | `openclaw mcp add levea --command "npx -y levea-mcp-server" --env LEVEA_API_KEY=...` |
+| OpenClaw | `openclaw mcp add levea --command npx --arg -y --arg levea-mcp-server --env LEVEA_API_KEY=...` |
 | Any `mcpServers` client | the block above |
 
 `LEVEA_API_URL` defaults to `https://api.livecore.ai`; set it only to point elsewhere.
@@ -137,7 +139,7 @@ Every client calls the **same backend**: this MCP server, the hosted endpoint, t
 Your agent drives the **210+ canonical actions**, **read/inspection tools** and **200+ editing craft skills** directly, with GPU screenshot inspection, plus typed state-management and polling tools. The direct tools are the way agents edit: `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`. With [autonomous mode](#autonomous-mode-hosted-endpoint-opt-in-locally) on (local package only), an agent that can't run its own look-and-fix loop can instead delegate a whole brief; those tools are listed after the direct ones.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.16 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
+`levea-mcp-server` 0.8.17 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -157,7 +159,7 @@ Your agent drives the **210+ canonical actions**, **read/inspection tools** and 
 
 37 tools. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
-<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.16); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
+<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.17); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
 <details>
@@ -183,7 +185,7 @@ Your agent drives the **210+ canonical actions**, **read/inspection tools** and 
 | `apply_shader_effect` | **Apply shader effect.** Put a ShaderFX effect on a project (committed at once): a saved effect_id, or inline source + manifest. | — |
 | `delete_shader_effect` | **Delete shader effect.** Delete a saved ShaderFX effect. | destructive |
 | `check_job_status` | **Check job status.** Poll an export / async job by job_id (the numeric jobId an export returns). | read-only |
-| `check_task_status` | **Check task status.** Poll a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply's callId: waits up to ~25 s; once finished its result is that call's compact reply, detail: "full" returns its full reply — every step receipt — without running it again). | read-only |
+| `check_task_status` | **Check task status.** Poll a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply's callId: waits up to ~50 s; once finished its result is that call's compact reply, detail: "full" returns its full reply — every step receipt — without running it again). | read-only |
 | `list_caption_templates` | **List caption templates.** List primary caption templates by default. | read-only |
 | `apply_caption_template` | **Apply caption template.** Apply a caption template to a project directly. | — |
 | `save_caption_template` | **Save caption template.** Save a caption template you can re-apply later. | destructive |
@@ -206,7 +208,7 @@ Your agent drives the **210+ canonical actions**, **read/inspection tools** and 
 
 Full input schemas: `tools/list` over MCP, or [`mcp-server/surface/default/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface/default) (one JSON file per tool).
 
-<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.16); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
+<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.17); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
 </details>
@@ -241,11 +243,40 @@ Your agent plans the edit and the direct tools run it, on every surface. Levea's
 ## Agent guide
 
 <!-- surface:start name=agent-guide -->
-How to drive the Levea MCP server (`levea-mcp-server` 0.8.16) well. This block is generated from [`scripts/templates/agent-guide.md`](https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/scripts/templates/agent-guide.md) and the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface); the same facts reach a connected client in the server's `initialize` instructions and tool descriptions.
+How to drive the Levea MCP server (`levea-mcp-server` 0.8.17) well. This block is generated from [`scripts/templates/agent-guide.md`](https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/scripts/templates/agent-guide.md) and the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface); the same facts reach a connected client in the server's `initialize` instructions and tool descriptions.
 
 **The surface.** The hosted endpoint (`https://api.livecore.ai/api/v1/misc/mcp`) and `npx -y levea-mcp-server` list the same 37 tools: your agent plans the edit and the direct tools execute each action exactly as given. Levea does not plan edits from a prompt for agents: the old autonomous tools were removed, and a call to one is answered with this loop. Through `execute_action` / `execute_batch` your agent reaches the canonical editing actions and read tools that `search_tools` lists.
 
-**The loop.** `search_tools` → `source_map` → `execute_batch` → `render_preview` (look; fix with another `execute_batch`) → `VERIFY_EDIT` → `EXPORT_VIDEO`.
+**The loop.** A video is good because someone looked at it, not because the calls succeeded. Do every step:
+
+1. **Brief.** Read what the user gave. Send one short message with your defaults (material, length, platform, captions, music) that they can answer with "ok". Pass their own words as `brief` on the first call and set the format with `CONFIGURE_CANVAS { platform }`.
+2. **Inspect the source.** `source_map` and `timeline_view`, then `render_preview` at a few moments. When they show captions, titles or logos already in the footage, `DETECT_TEXT` says where and when (call it with `execute_action`: a batch shortens its list). Note where faces and existing text sit.
+3. **Load the craft.** `search_skills` → `load_skill` for the kind of video (podcast clip, reel, promo, explainer).
+4. **Cut and reframe.** Settle the picture first: every later title and caption is timed to it.
+5. **Titles and captions**, in space that is free of faces and of the source's own text.
+6. **Sound.** Voice first, music ducked under it; check with `measure_audio`.
+7. **Look.** `render_preview` at the first frame, both sides of cuts, every title, the busiest caption and the last frame. Go through the checklist below, fix with another `execute_batch`, and look at the same moments again.
+8. **`VERIFY_EDIT { prompt: "<the brief>" }`.** Fix every error, and every warning a viewer would notice (a voice cut off at the end is only a warning), then rerun it. For a finished piece add `depth: "editorial"` (1-3 min), which also judges hook, pacing and ending.
+9. **`EXPORT_VIDEO`**, then poll `check_job_status`, then `FINAL_DELIVERY_CHECK`, which measures the exported file.
+
+**The checklist.** Look for these in every preview; they are the faults that most often reach a finished video:
+
+| Check | If it fails |
+|---|---|
+| No title, caption or lower third covers a face | Move the text; a hook title goes above the head, not on it |
+| No text on text, including text already in the source | Leave `caption_overlay_policy` on `auto`, move ours, or remove the source's with `REPLACE_ON_SCREEN_TEXT { match: "all", area: "subtitles" }` |
+| The crop does not slice source text, a logo or a head | Reframe, or set the words again with `RETYPESET_SOURCE_TEXT` |
+| The subject fills the frame; a talking person is not a small picture over a blurred background | `VERTICAL_REFRAME` following the face |
+| No leftover copy of a clip in a corner or behind the picture | Find it with `timeline_view` and delete the layer |
+| Captions are readable on a phone, one group at a time, and cover all the speech | Larger or plainer template; regenerate the missing part |
+| A name label shows while that person is on screen | Retime the label |
+| Length, format and number of clips match the request; several clips do not repeat the same footage | Recut before exporting |
+| It opens on something worth watching and ends on a finished sentence | Move the start or end with `TRIM_LAYER` |
+| The voice is clear, music sits under it, nothing is silent by accident | `AUTO_DUCK`, `MASTER_AUDIO` |
+
+**When it is finished.** Only when `deliveryVerdict.readiness` is `production_ready`. `ready_with_unmeasured_checks` and `delivered_with_defects` are not finished: fix what is listed, or tell the user plainly what is wrong or was not measured. `FINAL_DELIVERY_CHECK` does not look for text over faces or overlapping overlays, so a pass there never replaces looking at the frames.
+
+**Working with the tools.**
 - `get_action_schema` returns an action's exact parameters (`actions: [...]` for several). Inside `execute_batch` each step takes `params`; `execute_action` takes `action_params`.
 - State lives in a project. `video_url` / `assets` without `project_id` creates one and returns its `projectId`; pass `project_id` on every later call.
 - Work in NLE order: inspect (`timeline_view`, `source_map`, `query_transcript`) → structure and cuts (`SET_SOURCE_RANGE`, `TRIM_LAYER`, `SPLIT_LAYER`, `REMOVE_SILENCES`, `VERTICAL_REFRAME`) → look and overlays (`COLOR_GRADE`, `APPLY_VFX`, `TITLE_CARD`, `GENERATE_CAPTIONS`) → audio (`CLEAN_AUDIO`, `GENERATE_MUSIC`, `AUTO_DUCK`) → `render_preview` → `EXPORT_VIDEO`. Cut and resize before adding timed overlays.
@@ -255,13 +286,13 @@ How to drive the Levea MCP server (`levea-mcp-server` 0.8.16) well. This block i
 - Step params accept references instead of ids: `@primary`, `@last`, `@all:caption`, `@end-3`, `@last.end+0.5`, and parts of the edit: `@track:A2`, `@marker:"Key moment"+0.5`, `@word:"so"#3.start`, `@caption_word:<group>#12`, `@kf:title_1.opacity[1]`, `@mask:<layer>[0]`. An unresolved or ambiguous one fails typed (`REFERENCE_UNRESOLVED`, `REFERENCE_AMBIGUOUS` with `candidates`).
 - `get_action_schema` lists required, core and the action's own params first and counts the rest per category; `params_for_category`, `params_for_fx: "<fx_type>"` and `params_for_template: "<template>"` list one group, `params: [...]` names params in full.
 - `search_tools({ query })` also returns `editorialPlaybook.workflows`: recipes for common tasks (source window, exact length, captions, music + ducking, reframe, export with loudness).
-- Caption looks: `list_caption_templates` lists the built-in and saved template ids (the library lives on the server, so read it rather than assume a count); `apply_caption_template` applies one.
+- Caption looks: `list_caption_templates` lists the primary template ids, or with `collection` the `saved` or `legacy` ones (the library lives on the server, so read it rather than assume a count); `apply_caption_template` applies one.
 
 **Long calls.** Slow steps (generation, `FACE_RETOUCH`, `LIPSYNC_VIDEO`, `DETECT_*` on a long source) keep the call open until the result is ready, up to `LEVEA_REQUEST_TIMEOUT_MS`. A call that still answers ⏳ `running` with a `dc_…` taskId is followed with `check_task_status`, or by resending the identical call (it is never run twice). Do not change its params or start other edits on the project meanwhile. Exports may return a `jobId` for `check_job_status` (`wait: true` blocks until it finishes). A generation step still running when its call ends returns `pendingJobs`; attach them later with `execute_action APPLY_PENDING { task_ids, wait_for_completion: true }`.
 
 **History and variants.** Every committed call is a saved version. `UNDO` / `REDO` step one version; `restore_version { revision | label }` jumps to any version or checkpoint (itself undoable, no confirmation); `checkpoint { label }` names one; `list_versions` and `scene_diff` show history. `fork_variant { label }` → edit with `variant: "<id or label>"` → `compare_variants { a, b, judge: true }` → `promote_variant` tries alternatives without touching the main scene; only `delete_variant` needs `confirm_destructive: true`.
 
-**Skills.** `search_skills` → `load_skill` → `read_skill_resource` load Levea's craft playbooks (`SKILL.md`) as optional reference. `save_skill` stores the user's own `SKILL.md` as `user/<slug>` (`skill_md`, or `path` with the local server); `search_skills` lists the user's skills first and `delete_skill` removes one.
+**Skills.** `search_skills` → `load_skill` → `read_skill_resource` load Levea's craft playbooks (`SKILL.md`): load the one that matches the video before you edit. The user's request wins where they differ. `save_skill` stores the user's own `SKILL.md` as `user/<slug>` (`skill_md`, or `path` with the local server); `search_skills` lists the user's skills first and `delete_skill` removes one.
 
 **Response shape.** Every call returns `content` (a short text summary), `structuredContent` (the full result: read this in agent loops) and `isError: true` on failure. Success fields: `success`, `message`, `videoUrl`, `jobId`, `status`, `data`.
 
@@ -273,7 +304,7 @@ How to drive the Levea MCP server (`levea-mcp-server` 0.8.16) well. This block i
 | `isError: true` + 5xx / network | Transient backend | Retry once with backoff, then surface. |
 | `status: "running"` with `taskId: "dc_…"` | A direct call is still running on the server | Resend the identical call or call `check_task_status`. |
 | `jobId` present | An export or render is still running | Poll `check_job_status`; never re-run the edit to check progress. |
-| `videoUrl` present | Export landed | Show the URL. Only `verificationReport.status: "verified"` means it passed its checks on the rendered frames; mention `qualityNotes`. |
+| `videoUrl` present | Export landed | Show the URL with `deliveryVerdict.readiness` and its `error_findings` (see "When it is finished"). |
 | `REMOTE_SOURCE_UNAVAILABLE` / `REMOTE_SOURCE_NOT_FOUND` / `REMOTE_SOURCE_ACCESS_DENIED` / `SOURCE_MEDIA_INVALID_DATA` | The source link or file cannot be used | Final for that link: do not retry. Ask for another link or an upload (`asset_upload_url`). `REMOTE_SOURCE_QUOTA_EXCEEDED` can clear later. |
 
 **Diagnostics and safety.** `editor_health` is an unauthenticated connectivity probe, not an auth check. Shell, ffmpeg flags, raw timeline JSON and the filesystem are deliberately not exposed: the backend allowlists canonical actions server-side, and every direct tool runs through them.
@@ -459,7 +490,7 @@ curl -sS -X POST "$LEVEA_API_URL/api/v1/misc/openclaw/v1/execute" \
       "actions": [
         { "action": "REMOVE_SILENCES", "params": { "layer_id": "@primary" } },
         { "action": "VERTICAL_REFRAME", "params": { "mode": "track_face", "aspect_ratio": "9:16" } },
-        { "action": "GENERATE_CAPTIONS", "params": { "style": "hormozi" } }
+        { "action": "GENERATE_CAPTIONS", "params": { "style": "impact" } }
       ]
     }
   }'
@@ -534,7 +565,7 @@ This isn't an editor with AI features bolted on — it's an editor built for you
 - Concurrent identical requests are deduplicated server-side.
 - Rate-limited per account. Most direct edits apply in about a second; generation steps and exports take from seconds to a few minutes.
 - Long calls outlive a single MCP request: a direct call (`execute_action` / `execute_batch` / `render_preview`) waits up to 5 minutes (`LEVEA_REQUEST_TIMEOUT_MS`); one still running then answers status `running` with a `dc_…` taskId that `check_task_status` reads, and an identical resend waits for it (it is never run twice).
-- A waiting status check (`check_job_status` / `check_task_status` with `wait: true`) waits up to 25 s (`LEVEA_STATUS_WAIT_MS`); a job still running then answers with its status and percent and a "still running" line, so one check never outlasts an MCP host's tool timeout. `check_task_status { task_id: "dc_…", detail: "full" }` returns a finished direct call's full reply (every step receipt).
+- A status check (`check_job_status`, `check_task_status`) waits up to 45 s (`LEVEA_STATUS_WAIT_MS`; `check_job_status { wait: false }` answers at once); a job still running then answers with its status and percent and a "still running" line, so one check never outlasts an MCP host's tool timeout. `check_task_status { task_id: "dc_…", detail: "full" }` returns a finished direct call's full reply (every step receipt).
 
 ---
 

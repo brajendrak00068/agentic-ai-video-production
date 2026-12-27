@@ -450,19 +450,19 @@ const TOOL_DEFS: Tool[] = [
   // ── Job / task polling ───────────────────────────────────────────────────
   {
     name: 'check_job_status',
-    description: 'Poll an export / async job by job_id (the numeric jobId an export returns). wait: true waits up to 25 s for it to finish (progress notifications while it renders); a job still running then answers with its status and percent and a "still running" line: call again (it keeps running).',
+    description: 'Poll an export / async job by job_id (the numeric jobId an export returns). Waits up to 45 s for it to finish (progress notifications while it renders; wait: false answers at once); a job still running then answers with its status and percent and a "still running" line: call again (it keeps running).',
     inputSchema: {
       type: 'object',
       properties: {
         job_id: { type: 'string', description: 'Job id to poll (numeric).' },
-        wait: { type: 'boolean', description: 'Wait up to 25 s for a terminal state; past that, the current status and a "still running" line (call again).' },
+        wait: { type: 'boolean', description: 'Default true: wait up to 45 s for it to finish; past that, the current status and a "still running" line (call again). false answers at once.' },
       },
       required: ['job_id'],
     },
   },
   {
     name: 'check_task_status',
-    description: 'Poll a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply\'s callId: waits up to ~25 s; once finished its result is that call\'s compact reply, detail: "full" returns its full reply — every step receipt — without running it again). Exports use check_job_status.',
+    description: 'Poll a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply\'s callId: waits up to ~50 s; once finished its result is that call\'s compact reply, detail: "full" returns its full reply — every step receipt — without running it again). Exports use check_job_status.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1291,7 +1291,7 @@ async function dispatchTool(name: string, a: Record<string, unknown>, ctx: Dispa
     case 'check_job_status': {
       const id = str(a.job_id);
       if (!id) return fail('❌ `job_id` is required.');
-      const job = a.wait === true
+      const job = a.wait !== false
         ? await waitForJob(id, { signal: ctx.signal, onProgress: ctx.progress })
         : await getJobStatus(id, ctx.signal);
       return ok(
@@ -1733,29 +1733,27 @@ export function listedTools(): typeof TOOLS {
 export function mcpInstructions(firstStep?: string): string {
   const first = typeof firstStep === 'string' ? firstStep.trim() : '';
   return [
-    `Levea is a cloud video editor. You plan the edit; the direct tools (execute_action, execute_batch, render_preview, the shader-effect tools) execute each action exactly as given and report what happened. ${DIRECT_LOOP}`,
+    DIRECT_LEAD,
     ...(first ? [first] : []),
     ...SHARED_INSTRUCTIONS,
-    'The user\'s own skills: save_skill stores a SKILL.md (skill_md, or path with the local server) as "user/<slug>"; search_skills lists them first; load_skill returns it; delete_skill removes it.',
   ].join('\n');
 }
 
-/** The direct tools' look-and-fix loop, named in the instructions. */
-const DIRECT_LOOP = 'Start with search_tools {}. Inspect the current project with timeline_view and source_map. Review source frames and dialogue before choosing cuts. Plan picture edits before timing captions and audio. Inspect changes with render_preview at cuts and titles, check the mix, then run VERIFY_EDIT. Repair findings and recheck before EXPORT_VIDEO. After export run FINAL_DELIVERY_CHECK. Report what remains unmeasured.';
+/**
+ * What Levea is for and the loop. The first 512 characters must stand alone:
+ * Codex reads those first, and Claude Code cuts instructions at 4,096
+ * characters (2,048 before v2.1.296). instructionsLength.test.mjs holds both.
+ */
+const DIRECT_LEAD = 'Levea edits real video in the cloud. Use it when a request needs cuts, captions, reframing, multicam, titles, sound, motion graphics or generated media, and a checked MP4. You plan; the tools run each action exactly as given. Loop: search_tools { query } → source_map { video_url } (creates the project) → execute_batch → render_preview and look → fix → VERIFY_EDIT { prompt: "<the brief>" } → EXPORT_VIDEO → check_job_status → FINAL_DELIVERY_CHECK. Never export what you have not previewed.';
 
+/** The rest, most useful first. How each tool behaves in detail is in its own description and in search_tools {}. */
 const SHARED_INSTRUCTIONS: readonly string[] = [
-  'User files first: when the user attached or named local media, get EVERY file into Levea before the first edit: `files` when your host provides download URLs (ChatGPT), otherwise asset_upload_url from disk (Codex; several at once with its `files`, then confirm). Compare the number that arrived with the number the user gave; name any missing file to the user before editing. Never use older library assets instead unless the user agrees.',
-  'Brief first: before the first edit, ONE short message, never a flood of questions. Read what the user already gave (attachments, links, the prompt) and never ask for it. Then send at most 4 lines, each pre-filled with a default so the user can reply "ok": (1) from scratch or from their material (what is attached and how you will use it); (2) of script, characters, voiceover, music / OST, B-roll, motion graphics, on-screen text, captions, the ones this video needs, each "yours" or "I\'ll make it"; (3) platform and length (a reel / Short / TikTok is 9:16, YouTube 16:9); (4) type (cinematic, documentary, educational, promo), mood, narration language and voice / accent. Leave out lines already answered; ask once, no follow-ups: build with the reply and list the defaults you used. Never ask for resolution, frame rate, bitrate or safe area. A named platform ("make a reel") is the format: set it first with CONFIGURE_CANVAS { platform: "reels" | "shorts" | "tiktok" | "youtube" } (1080x1920 for 9:16) and never build it 16:9. Pass brief: "<the user\'s own words>" on the first call so EXPORT_VIDEO is held while a requirement such as the reel\'s 9:16 frame is unmet.',
-  'search_tools {} (no limit) or catalog overview gives the editing map. Search by outcome, follow nextOffset for more, and inspect selected schemas. Capabilities include trimming, multicam, speech, music, captions, motion, color, tracking, GPU effects, generation and delivery. A query returns the matching actions with their parameter specs; get_action_schema returns an action\'s parameter schema (actions: [..] for several).',
-  'State lives in a project. A call that sends video_url / assets without project_id creates a project and returns its projectId; pass project_id on every later call. Any other call without project_id is not saved (persisted: false). The server keeps the project\'s scene: calls with project_id do not send scene back (an inline scene is ignored when the project has one).',
-  'execute_batch is validated before anything runs (INVALID_PARAMS lists every problem). Deletes, clears and ripple edits run without a confirmation (every call is saved as a new version: UNDO / restore_version / revert_steps bring it back); only delete_variant needs confirm_destructive: true. It stops at the first failed step and saves nothing (failureCode BATCH_STEP_FAILED, failedStepIndex), unless allow_partial is set.',
-  'After a call changes the scene, a structural finishing pass (safe-zone repair, timeline reconcile, layout de-stacking) runs unless reconcile: false; the response lists each run in finishingApplied and what it changed in structuralChanges.',
-  'Step params accept references instead of ids: @last, @last:<kind>, @step<N>, @primary, @first:<kind>, @all:<kind>, and times such as @end-3 or @last.end+0.5. Receipts list createdLayerIds.',
-  'A call still running on the server answers ⏳ running: an identical resend waits for it and is never applied twice.',
-  'EXPORT_VIDEO masters loudness to a delivery target first when the edit has no MASTER_AUDIO (master_audio: false on the step skips it).',
-  'render_preview returns GPU-composited frames of the timeline; the measure_* read tools (measure_audio, measure_picture, measure_color) return measurements.',
-  'Craft skills (search_skills, load_skill, read_skill_resource) are optional reference material.',
-  'A response that carries first_result (search_tools, list_projects, list_assets) means the user has no projects or media yet: offer to make a first result from first_result.sample_video_url with one of its next_steps, or ask for their own video.',
+  'User files first: get EVERY file they attached or named in before the first edit (`files` when the host gives download URLs, else asset_upload_url). Name any that is missing; never use older library assets instead unless the user agrees.',
+  'Look for, in every preview (first frame, cuts, titles, last frame): text on a face or on other text (the source\'s too), anything cut off by the crop, a subject too small, captions unreadable or missing, an unfinished last sentence. Finished only when deliveryVerdict.readiness is production_ready; otherwise say what is wrong or unmeasured.',
+  'Brief first: before the first edit send ONE message of at most 4 lines, with defaults the user can answer "ok": their material, what to add (captions, voice, music, graphics), platform and length, mood and language. Never ask for what they gave. A reel / Short / TikTok is 9:16: run CONFIGURE_CANVAS { platform } first. Pass brief: "<their words>" on the first call.',
+  'Pass project_id on every call after the first, or nothing is saved. A batch that fails saves nothing. Every edit is a version: UNDO, restore_version.',
+  '⏳ running: follow with check_task_status, never start the edit again.',
+  'search_skills → load_skill gives the craft for a kind of video (podcast clip, reel, promo).',
 ];
 
 /** The MCP server createLeveaMcpServer returns (an SDK `Server`; typed structurally so the package's .d.ts needs no SDK install). */
