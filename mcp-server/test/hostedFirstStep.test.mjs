@@ -35,8 +35,8 @@ test('the host first step is in the initialize instructions, after the loop and 
   const withStep = await hostedInstructions({ ...base, firstStep: STEP });
   const lines = withStep.split('\n');
   assert.ok(lines.includes(STEP));
-  // The first shared fact starts with search_tools (worded by the overview change in 0.8.12).
-  const firstShared = lines.findIndex((l) => l.startsWith('search_tools '));
+  // The first shared fact is the user's own files.
+  const firstShared = lines.findIndex((l) => l.startsWith('User files first:'));
   assert.ok(firstShared > 0);
   assert.ok(lines.indexOf(STEP) < firstShared);
   assert.equal(withStep, mcpInstructions(STEP));

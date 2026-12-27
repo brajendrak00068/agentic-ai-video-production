@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### `initialize` instructions: 4,809 → about 1,750 characters
+- Claude Code cuts instructions at 4,096 characters (2,048 in older versions) and Codex asks for the essentials in the first 512, so agents lost the end of ours. The first 512 characters now say what Levea is for and name the whole loop; the rest is the preview checks, the user's files, the brief and how saving works. What was dropped is in the tools' own descriptions, the agent guide and `search_tools {}`. No tool name or parameter changed.
+
 ### The agent guide and instructions say what a good result looks like
 - The guide described the calls but not what to look for in a preview, so an agent could follow it and still deliver text over a face, captions on top of the source's own, or a leftover copy of a clip. It now has a nine-step loop, a checklist with the fix for each fault, and a finish line (`deliveryVerdict.readiness: production_ready`).
 - The `initialize` instructions carry the same loop and checklist, first, because some clients cut long instructions short. The rest was trimmed, so the total stayed the same length. No tool name or parameter changed.

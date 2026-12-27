@@ -122,7 +122,7 @@ test('the initialize instructions describe only the direct tools, whatever the o
   for (const v of ['', '1']) {
     const ins = (await session({ LEVEA_ENABLE_AUTONOMOUS: v })).init.instructions;
     for (const r of REMOVED) assert.ok(!ins.includes(r), `instructions name ${r}`);
-    assert.ok(ins.startsWith('Levea is a cloud video editor. You plan the edit'), ins);
+    assert.ok(ins.startsWith('Levea edits real video in the cloud.') && ins.includes('You plan; the tools run each action'), ins);
     assert.ok(ins.includes('execute_batch'));
   }
 });
