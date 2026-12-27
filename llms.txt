@@ -62,7 +62,7 @@ How to drive the Levea MCP server (`levea-mcp-server` 0.8.16) well. This block i
 **The loop.** A video is good because someone looked at it, not because the calls succeeded. Do every step:
 
 1. **Brief.** Read what the user gave. Send one short message with your defaults (material, length, platform, captions, music) that they can answer with "ok". Pass their own words as `brief` on the first call and set the format with `CONFIGURE_CANVAS { platform }`.
-2. **Inspect the source.** `source_map` and `timeline_view`, then `render_preview` at a few moments. When they show captions, titles or logos already in the footage, `DETECT_TEXT` says where and when (its own `execute_action`: the reply can be very long). Note where faces and existing text sit.
+2. **Inspect the source.** `source_map` and `timeline_view`, then `render_preview` at a few moments. When they show captions, titles or logos already in the footage, `DETECT_TEXT` says where and when (call it with `execute_action`: a batch shortens its list). Note where faces and existing text sit.
 3. **Load the craft.** `search_skills` → `load_skill` for the kind of video (podcast clip, reel, promo, explainer).
 4. **Cut and reframe.** Settle the picture first: every later title and caption is timed to it.
 5. **Titles and captions**, in space that is free of faces and of the source's own text.
