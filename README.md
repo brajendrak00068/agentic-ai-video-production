@@ -364,7 +364,7 @@ The Claude Code equivalent is `claude mcp add levea -e LEVEA_API_KEY=... -- npx 
 Those generate locked pixels. Levea edits *your* footage into a structured, editable project. Generative models are only optional steps for things like B-roll or music.
 
 **Why not just let Claude Code run ffmpeg?**
-ffmpeg can't see faces, speakers, shots or words. Levea can: it tracks faces for reframes, cuts on word boundaries, keeps captions off faces, mixes to broadcast loudness, and renders on cloud GPUs up to 4K. You also get an editable project instead of a re-encode.
+For a trim or a format change, it should. ffmpeg gives you filters; for a full edit Claude still has to work out who is speaking, where the faces are and which words to cut. Levea does that part: it tracks faces for reframes, cuts on word boundaries, keeps captions off faces, mixes to a loudness target, and renders on cloud GPUs up to 4K. You also get an editable project instead of a re-encode.
 
 **Is it safe for client work?**
 Every change runs through a typed, allow-listed action engine, and every version is saved and restorable. To check a plan before anything runs, send it to `execute_batch` with `dry_run: true`.
@@ -391,15 +391,15 @@ Yes. Create a brand kit (`create_brand_kit`) and pass its id. Off-palette colors
 | | Local `ffmpeg` / MoviePy | HTML / headless-Chrome video tools | **Levea (cloud GPU editor over MCP)** |
 | :--- | :--- | :--- | :--- |
 | **Best for** | Remuxing, fixed-coordinate trims | Code-driven motion design, HTML decks, website promos | **Editing real footage**: talking heads, podcasts, interviews, shorts, with graphics on top |
-| **Sees the footage** | ❌ Blind to faces, speakers, words, shots | ❌ No vision models on video | ✅ Faces and active speakers, identity, shots, on-screen text (OCR), hands, depth, word-level transcripts |
-| **9:16 reframe** | ❌ A fixed crop you compute by hand, so a moving speaker drifts out | ❌ No face tracking | ✅ Follows the active speaker; automatic split-screen when two people share the frame |
-| **Captions** | ⚠️ Flat `drawtext` / `.srt` that can sit on a face | ⚠️ Hand-coded CSS per video | ✅ Kinetic caption templates, word-timed, kept off faces and platform UI |
-| **Cuts** | ⚠️ `silencedetect` clips word tails | ❌ Not an NLE | ✅ Word-boundary cuts, filler removal, multicam sync, J/L and match cuts, speed ramps |
-| **Audio** | ⚠️ Manual filter chains | ❌ `<video>` tags drift on long multi-track edits | ✅ Speech-aware ducking, EBU R128 loudness per platform, stems, voiceover, dubbing |
-| **Compositing & color** | ⚠️ Basic `chromakey`, no 3D or depth | ⚠️ Limited by headless Chrome | ✅ Despilled keying, AI mattes, depth bokeh, LUTs, GPU VFX, 168 transitions, real 3D camera moves |
-| **Motion graphics** | ❌ None | ✅ Full HTML/CSS/GSAP/Three.js | ✅ Titles, charts, After Effects-style shape layers and 2D/3D motion-graphic films, composited over tracked footage |
-| **Rendering** | CPU on your laptop; 4K is slow | Frame capture on your laptop | Cloud GPUs, up to 4K at 60 fps |
-| **Afterwards** | Edit the command and re-encode | Edit the code and re-render | An editable project: fix it by prompt, or drag a caption in the web studio |
+| **Sees the footage** | ⚠️ Shot detection and, in recent builds, Whisper transcription; no face or speaker tracking | ⚠️ Separate tools for transcription or mattes | ✅ Faces and active speakers, identity, shots, on-screen text (OCR), hands, depth, word-level transcripts |
+| **9:16 reframe** | ❌ A crop you set by hand, so a moving speaker can drift out | ❌ You keyframe the crop yourself | ✅ Follows the active speaker; automatic split-screen when two people share the frame |
+| **Captions** | ⚠️ Styled subtitles (ASS, `drawtext`) that can sit on a face | ⚠️ Components or your own CSS; you check them against faces | ✅ Kinetic caption templates, word-timed, kept off faces and platform UI |
+| **Cuts** | ⚠️ Silence detection works on sound level, not words | ⚠️ Clips placed and trimmed in code | ✅ Word-boundary cuts, filler removal, multicam sync, J/L and match cuts, speed ramps |
+| **Audio** | ✅ Ducking and loudness filters you set up yourself | ⚠️ Tracks and mixing you set up yourself | ✅ Speech-aware ducking, EBU R128 loudness per platform, stems, voiceover, dubbing |
+| **Compositing & color** | ⚠️ `chromakey` with `despill`, 3D LUTs, `xfade`; no 3D scene or depth | ⚠️ CSS / WebGL effects; keying needs your own shader or a separate tool | ✅ Despilled keying, AI mattes, depth bokeh, LUTs, GPU VFX, 168 transitions, real 3D camera moves |
+| **Motion graphics** | ❌ Text and simple shapes only | ✅ Full HTML/CSS/GSAP/Three.js | ✅ Titles, charts, After Effects-style shape layers and 2D/3D motion-graphic films, composited over tracked footage |
+| **Rendering** | Your computer, using its video chip where it has one | Browser frame capture, on your computer or a cloud renderer | Cloud GPUs, up to 4K at 60 fps |
+| **Afterwards** | Edit the command and re-encode | Edit the code, or a studio where the tool has one, and re-render | An editable project: fix it by prompt, or drag a caption in the web studio |
 
 For pure code-driven motion design with no footage, a hand-written HTML/GSAP composition is still the more flexible tool.
 
