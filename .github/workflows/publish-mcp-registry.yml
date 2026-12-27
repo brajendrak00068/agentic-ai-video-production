@@ -1,13 +1,8 @@
 name: Publish to Official MCP Registry
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'mcp-server/server.json'
-      - 'mcp-server/package.json'
-      - '.github/workflows/publish-mcp-registry.yml'
-  # Again once the npm release is out, so the registry lists the version just published.
+  # Only once the npm release is out: the registry entry of a version cannot be changed, so an entry written before
+  # npm has the package would point at the previous one for good (0.8.17 did).
   workflow_run:
     workflows: ['Publish to npm']
     types: [completed]
@@ -30,29 +25,20 @@ jobs:
           curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
           sudo mv mcp-publisher /usr/local/bin/mcp-publisher
 
-      - name: Prepare server.json with live npm package version
+      - name: Wait until npm serves the package version server.json names
         working-directory: mcp-server
         run: |
-          node -e '
-            const fs = require("fs");
-            (async () => {
-              const s = JSON.parse(fs.readFileSync("server.json", "utf8"));
-              const npmLatest = await fetch("https://registry.npmjs.org/levea-mcp-server/latest").then(r => r.json());
-              if (s.packages && s.packages[0] && npmLatest && npmLatest.version) {
-                const targetVer = s.packages[0].version;
-                const check = await fetch(`https://registry.npmjs.org/levea-mcp-server/${targetVer}`);
-                if (!check.ok) {
-                  console.log(`npm v${targetVer} not yet published; pinning packages[0].version to live npm v${npmLatest.version}`);
-                  s.packages[0].version = npmLatest.version;
-                  fs.writeFileSync("server.json", JSON.stringify(s, null, 2) + "\n");
-                }
-              }
-            })();
-          '
+          version=$(node -p 'require("./server.json").packages[0].version')
+          for _ in $(seq 60); do
+            curl -sf "https://registry.npmjs.org/levea-mcp-server/$version" > /dev/null && exit 0
+            sleep 10
+          done
+          echo "npm does not serve levea-mcp-server@$version after 10 minutes"
+          exit 1
 
       - name: Authenticate via GitHub OIDC & Publish to MCP Registry
         working-directory: mcp-server
         run: |
           mcp-publisher login github-oidc
           mcp-publisher validate server.json
-          mcp-publisher publish server.json
+          mcp-publisher publish --skip-existing server.json
