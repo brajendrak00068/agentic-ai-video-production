@@ -450,19 +450,19 @@ const TOOL_DEFS: Tool[] = [
   // ── Job / task polling ───────────────────────────────────────────────────
   {
     name: 'check_job_status',
-    description: 'Poll an export / async job by job_id (the numeric jobId an export returns). wait: true waits up to 25 s for it to finish (progress notifications while it renders); a job still running then answers with its status and percent and a "still running" line: call again (it keeps running).',
+    description: 'Poll an export / async job by job_id (the numeric jobId an export returns). Waits up to 45 s for it to finish (progress notifications while it renders; wait: false answers at once); a job still running then answers with its status and percent and a "still running" line: call again (it keeps running).',
     inputSchema: {
       type: 'object',
       properties: {
         job_id: { type: 'string', description: 'Job id to poll (numeric).' },
-        wait: { type: 'boolean', description: 'Wait up to 25 s for a terminal state; past that, the current status and a "still running" line (call again).' },
+        wait: { type: 'boolean', description: 'Default true: wait up to 45 s for it to finish; past that, the current status and a "still running" line (call again). false answers at once.' },
       },
       required: ['job_id'],
     },
   },
   {
     name: 'check_task_status',
-    description: 'Poll a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply\'s callId: waits up to ~25 s; once finished its result is that call\'s compact reply, detail: "full" returns its full reply — every step receipt — without running it again). Exports use check_job_status.',
+    description: 'Poll a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply\'s callId: waits up to ~50 s; once finished its result is that call\'s compact reply, detail: "full" returns its full reply — every step receipt — without running it again). Exports use check_job_status.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1284,7 +1284,7 @@ async function dispatchTool(name: string, a: Record<string, unknown>, ctx: Dispa
     case 'check_job_status': {
       const id = str(a.job_id);
       if (!id) return fail('❌ `job_id` is required.');
-      const job = a.wait === true
+      const job = a.wait !== false
         ? await waitForJob(id, { signal: ctx.signal, onProgress: ctx.progress })
         : await getJobStatus(id, ctx.signal);
       return ok(

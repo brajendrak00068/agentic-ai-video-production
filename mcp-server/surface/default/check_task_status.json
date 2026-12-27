@@ -1,7 +1,7 @@
 {
   "name": "check_task_status",
   "title": "Check task status",
-  "description": "Poll a direct call that answered status \"running\" or that finished (taskId \"dc_…\" = an edit reply's callId: waits up to ~25 s; once finished its result is that call's compact reply, detail: \"full\" returns its full reply — every step receipt — without running it again). Exports use check_job_status.",
+  "description": "Poll a direct call that answered status \"running\" or that finished (taskId \"dc_…\" = an edit reply's callId: waits up to ~50 s; once finished its result is that call's compact reply, detail: \"full\" returns its full reply — every step receipt — without running it again). Exports use check_job_status.",
   "inputSchema": {
     "type": "object",
     "properties": {

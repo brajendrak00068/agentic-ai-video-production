@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.8.17
+
+### Status checks wait longer, so agents ask less often
+- `check_job_status` waits by default (`wait: false` answers at once), and a waiting check holds up to 45 s instead of 25 s, under Codex's 60 s tool limit. Status checks were 43% of one client's calls.
+
 ### `initialize` instructions: 4,809 → about 1,750 characters
 - Claude Code cuts instructions at 4,096 characters (2,048 in older versions) and Codex asks for the essentials in the first 512, so agents lost the end of ours. The first 512 characters now say what Levea is for and name the whole loop; the rest is the preview checks, the user's files, the brief and how saving works. What was dropped is in the tools' own descriptions, the agent guide and `search_tools {}`. No tool name or parameter changed.
 

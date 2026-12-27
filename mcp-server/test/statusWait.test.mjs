@@ -1,4 +1,4 @@
-// A waiting status check returns within the status wait (LEVEA_STATUS_WAIT_MS, default 25 s), never at an MCP
+// A waiting status check returns within the status wait (LEVEA_STATUS_WAIT_MS, default 45 s), never at an MCP
 // host's tool timeout: check_job_status { wait: true } on a 59 s export blocked 162 s on 2026-12-11 (it waited up
 // to 600 s). check_task_status passes detail: "full" to the backend (it was dropped, so the full reply of a direct
 // call could not be read). Runs against the built package: `npm run build && npm test`.
@@ -59,6 +59,14 @@ test('check_job_status { wait: true } on a job still rendering answers at the en
   assert.equal(result.structuredContent.stillRunning, true);
   assert.ok(ms < 12_000, `the wait took ${ms} ms`);
   assert.ok(urls.filter((u) => u.includes('/jobs/4242')).length >= 1);
+});
+
+test('check_job_status waits without being told to; wait: false answers at once', async () => {
+  const waited = await callTool('check_job_status', { job_id: '4242' }, { LEVEA_STATUS_WAIT_MS: '1500' });
+  assert.equal(waited.result.structuredContent.stillRunning, true);
+  const atOnce = await callTool('check_job_status', { job_id: '4242', wait: false }, { LEVEA_STATUS_WAIT_MS: '1500' });
+  assert.notEqual(atOnce.result.structuredContent.stillRunning, true);
+  assert.equal(atOnce.urls.filter((u) => u.includes('/jobs/4242')).length, 1);
 });
 
 test('check_task_status passes detail: "full" to the backend for a direct call', async () => {

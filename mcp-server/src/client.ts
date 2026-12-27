@@ -729,14 +729,15 @@ export async function getJobStatus(jobId: string, signal?: AbortSignal, requestT
 }
 
 /**
- * How long a waiting status check (check_job_status / check_task_status with `wait: true`) waits before it answers
- * with the job's current status: LEVEA_STATUS_WAIT_MS, default 25 s, the backend's own cap on a waiting status check
- * (/v1/execute check_task_status, a direct call's poll). MCP hosts end a tool call at their own limit (often 60–120 s);
+ * How long a waiting status check (check_job_status, check_task_status) waits before it answers
+ * with the job's current status: LEVEA_STATUS_WAIT_MS, default 45 s: under the backend's own
+ * cap (50 s) and the shortest known host limit (Codex, 60 s). At 25 s, agents spent up to 43% of their calls asking
+ * again (Dec 2026). MCP hosts end a tool call at their own limit (often 60–120 s);
  * a job still running at the end of the wait is returned as it stands, marked stillRunning, and the caller checks
  * again. It used to wait up to 600 s: a 59 s export's check_job_status blocked 162 s, past a 120 s tool timeout
  * (2026-12-11).
  */
-export const STATUS_WAIT_MAX_MS = envMs('LEVEA_STATUS_WAIT_MS', 25_000);
+export const STATUS_WAIT_MAX_MS = envMs('LEVEA_STATUS_WAIT_MS', 45_000);
 /** One status request inside a wait may sit idle at least this long (a slow answer is still read). */
 const STATUS_POLL_MIN_REQUEST_MS = 5_000;
 

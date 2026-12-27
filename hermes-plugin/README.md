@@ -46,7 +46,7 @@ Start a new session after connecting.
 | Hermes tool | Same as MCP tool | What it does |
 | --- | --- | --- |
 | `levea_job_status` | `check_job_status` | Check job status: Poll an export / async job by job_id (the numeric jobId an export returns). |
-| `levea_task_status` | `check_task_status` | Check task status: Poll a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply's callId: waits up to ~25 s; once finished its result is that call's compact reply, detail: "full" returns its full reply — every step receipt — without running it again). |
+| `levea_task_status` | `check_task_status` | Check task status: Poll a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply's callId: waits up to ~50 s; once finished its result is that call's compact reply, detail: "full" returns its full reply — every step receipt — without running it again). |
 | `levea_search_tools` | `search_tools` | Find editing tools and recipes: Start here: search the directly callable editing actions, read/inspection tools and preset catalogs (caption templates, GPU VFX, transitions, color LUTs, title cards, fonts, blend modes). |
 | `levea_get_action_schema` | `get_action_schema` | Get canonical action schema: Full input schema and constraints of canonical actions (e.g. COLOR_GRADE, TRIM_LAYER, GENERATE_CAPTIONS, EXPORT_VIDEO) or read tools (e.g. query_transcript, inspect_layer). |
 | `levea_execute_action` | `execute_action` | Edit video (one action): Run one canonical editor action or read tool (timeline_view, list_layers, inspect_layer, query_transcript, list_sources, shot_timeline, measure_audio, measure_picture, …) on a project. |
@@ -57,7 +57,7 @@ Start a new session after connecting.
 | `levea_read_skill_resource` | `read_skill_resource` | Read skill reference resource: Read a bundled reference or template file ("references/…", "templates/…") of a skill. |
 | `levea_asset_upload_url` | `asset_upload_url` | Get asset upload URL: Signed upload URL for a file on the caller's own disk. |
 
-This plugin calls the Levea REST API with your key and offers the same direct tools as the MCP server (`levea-mcp-server` 0.8.16): your agent plans the edit, the tools run it.
+This plugin calls the Levea REST API with your key and offers the same direct tools as the MCP server (`levea-mcp-server` 0.8.17): your agent plans the edit, the tools run it.
 <!-- surface:end -->
 
 A bundled skill, `levea-video-editor:levea-video-editing`, teaches the agent the direct-tool loop: `levea_search_tools` → `levea_execute_batch` → `levea_render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
