@@ -229,8 +229,8 @@
             "readOnlyHint": true,
             "openWorldHint": false
           },
-          "descriptionSha256": "b332c91d28de543eef25b10714e1ab6750e18602a0bcf2373fdd1b259cf6727f",
-          "inputSchemaSha256": "ab7bd4d62ff6dceead46c152b2ebb362c3ff9bd30b5e7894f5d8835830218dcb"
+          "descriptionSha256": "e440ea88fb56b3232aa4ff22ff39ca4f3e4a6ed8d4c2d9e1d7cae5672c153129",
+          "inputSchemaSha256": "372c1fcfa50f016621c1a8bdb878b22593d681274c2fa9fc4b5913c316013a57"
         },
         {
           "name": "apply_caption_template",

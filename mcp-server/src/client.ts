@@ -787,8 +787,16 @@ export async function health(): Promise<{ ok: boolean; detail: string }> {
 // Caption templates  (/openclaw/v1/caption-templates)
 // ───────────────────────────────────────────────────────────────────────────
 
-export const listCaptionTemplates = (): Promise<unknown> =>
-  callJson('listCaptionTemplates', 'GET', '/caption-templates', { retry: true, auth: hasConfiguredApiKey() });
+export const listCaptionTemplates = async (collection: 'primary' | 'legacy' | 'saved' = 'primary', projectId?: string): Promise<unknown> => {
+  const query = new URLSearchParams({ collection });
+  if (projectId) query.set('projectId', projectId);
+  const result = await callJson('listCaptionTemplates', 'GET', '/caption-templates?' + query, { retry: true, auth: hasConfiguredApiKey() });
+  // Older servers return all three marked collections even with a filter.
+  if (result && typeof result === 'object' && 'templates' in result && Array.isArray(result.templates)) {
+    return { ...result, templates: result.templates.filter(t => t?.collection === collection) };
+  }
+  return result;
+};
 
 export const saveCaptionTemplate = (template: Record<string, unknown>): Promise<unknown> =>
   callJson('saveCaptionTemplate', 'POST', '/caption-templates', { body: template });

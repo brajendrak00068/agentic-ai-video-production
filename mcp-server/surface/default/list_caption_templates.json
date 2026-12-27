@@ -1,10 +1,24 @@
 {
   "name": "list_caption_templates",
   "title": "List caption templates",
-  "description": "List caption templates (builtin + your saved ones): slugs, names, style summaries.",
+  "description": "List primary caption templates by default. Request legacy only for an older design or saved for your own templates. Omit the template on GENERATE_CAPTIONS for automatic primary selection.",
   "inputSchema": {
     "type": "object",
-    "properties": {},
+    "properties": {
+      "collection": {
+        "type": "string",
+        "enum": [
+          "primary",
+          "legacy",
+          "saved"
+        ],
+        "default": "primary"
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Project for saved templates."
+      }
+    },
     "required": []
   },
   "annotations": {

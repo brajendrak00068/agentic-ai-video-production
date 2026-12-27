@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Caption discovery
+- `list_caption_templates` defaults to primary. Pass `collection` set to `legacy` or `saved` to browse those separately. Saved templates accept an optional `project_id`.
+
 ## 0.8.17
 
 ### Status checks wait longer, so agents ask less often

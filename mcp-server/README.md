@@ -186,7 +186,7 @@ Your agent drives the **210+ canonical actions**, **read/inspection tools** and 
 | `delete_shader_effect` | **Delete shader effect.** Delete a saved ShaderFX effect. | destructive |
 | `check_job_status` | **Check job status.** Poll an export / async job by job_id (the numeric jobId an export returns). | read-only |
 | `check_task_status` | **Check task status.** Poll a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply's callId: waits up to ~50 s; once finished its result is that call's compact reply, detail: "full" returns its full reply — every step receipt — without running it again). | read-only |
-| `list_caption_templates` | **List caption templates.** List caption templates (builtin + your saved ones): slugs, names, style summaries. | read-only |
+| `list_caption_templates` | **List caption templates.** List primary caption templates by default. | read-only |
 | `apply_caption_template` | **Apply caption template.** Apply a caption template to a project directly. | — |
 | `save_caption_template` | **Save caption template.** Save a caption template you can re-apply later. | destructive |
 | `save_current_caption_template` | **Save current captions as template.** Save the caption styling currently on a project as a reusable template. | destructive |
@@ -286,7 +286,7 @@ How to drive the Levea MCP server (`levea-mcp-server` 0.8.17) well. This block i
 - Step params accept references instead of ids: `@primary`, `@last`, `@all:caption`, `@end-3`, `@last.end+0.5`, and parts of the edit: `@track:A2`, `@marker:"Key moment"+0.5`, `@word:"so"#3.start`, `@caption_word:<group>#12`, `@kf:title_1.opacity[1]`, `@mask:<layer>[0]`. An unresolved or ambiguous one fails typed (`REFERENCE_UNRESOLVED`, `REFERENCE_AMBIGUOUS` with `candidates`).
 - `get_action_schema` lists required, core and the action's own params first and counts the rest per category; `params_for_category`, `params_for_fx: "<fx_type>"` and `params_for_template: "<template>"` list one group, `params: [...]` names params in full.
 - `search_tools({ query })` also returns `editorialPlaybook.workflows`: recipes for common tasks (source window, exact length, captions, music + ducking, reframe, export with loudness).
-- Caption looks: `list_caption_templates` lists the built-in and saved template ids (the library lives on the server, so read it rather than assume a count); `apply_caption_template` applies one.
+- Caption looks: `list_caption_templates` lists the primary template ids, or with `collection` the `saved` or `legacy` ones (the library lives on the server, so read it rather than assume a count); `apply_caption_template` applies one.
 
 **Long calls.** Slow steps (generation, `FACE_RETOUCH`, `LIPSYNC_VIDEO`, `DETECT_*` on a long source) keep the call open until the result is ready, up to `LEVEA_REQUEST_TIMEOUT_MS`. A call that still answers ⏳ `running` with a `dc_…` taskId is followed with `check_task_status`, or by resending the identical call (it is never run twice). Do not change its params or start other edits on the project meanwhile. Exports may return a `jobId` for `check_job_status` (`wait: true` blocks until it finishes). A generation step still running when its call ends returns `pendingJobs`; attach them later with `execute_action APPLY_PENDING { task_ids, wait_for_completion: true }`.
 
