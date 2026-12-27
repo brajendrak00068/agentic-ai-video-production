@@ -45,7 +45,7 @@ You plan the edit; Levea's direct tools run each canonical action exactly as giv
   "actions": [
     { "action": "SET_SOURCE_RANGE", "params": { "layer_id": "@primary", "source_in": 12.0, "source_out": 42.0 } },
     { "action": "VERTICAL_REFRAME", "params": { "mode": "track_face", "aspect_ratio": "9:16" } },
-    { "action": "GENERATE_CAPTIONS", "params": { "style": "hormozi" } }
+    { "action": "GENERATE_CAPTIONS", "params": { "style": "impact" } }
   ]
 }
 ```

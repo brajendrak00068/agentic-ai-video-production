@@ -46,7 +46,7 @@ For "Generate word-by-word captions at the bottom of the frame using the viral-p
 {
   "project_id": "project_example_01",
   "actions": [
-    { "action": "GENERATE_CAPTIONS", "params": { "style": "viral-pop", "position": "bottom", "max_words_per_chunk": 1 } }
+    { "action": "GENERATE_CAPTIONS", "params": { "style": "chunky-colour-cycle", "position": "bottom", "max_words_per_chunk": 1 } }
   ]
 }
 ```
