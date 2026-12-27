@@ -10,6 +10,21 @@ LEVEA_API_KEY=lc_... node evals/run.mjs                      # every case on eve
 LEVEA_API_KEY=lc_... node evals/run.mjs --agents codex --cases title,grade --jobs 1
 ```
 
+## Whole edits
+
+`--suite edit` gives each agent five real jobs on a 26-second sample video: a captioned reel, a highlight, a title over a talking face, music under speech, and a fix to an existing edit (`jobs.mjs`).
+
+```bash
+LEVEA_API_KEY=lc_... node evals/run.mjs --suite edit --agents claude --cases captioned-reel
+```
+
+- The saved project is judged by `VERIFY_EDIT`, not by what the agent says: the head clear of text, the ending on a finished sentence, the text readable, the shape and length asked for.
+- An edit not finished in 12 minutes fails.
+- It edits in your account and uses your plan. Nothing is exported, and each project is deleted afterwards; `--keep` keeps them so you can watch the result.
+- One edit runs at a time by default. All five on three agents can take over an hour.
+
+## Notes
+
 - The CLIs must be installed and signed in. The runs use your own model quota, so this is run by hand, not in CI.
 - `LEVEA_API_URL` tests another server and `LEVEA_MCP_SERVER` another build. `--out results.json` keeps the results, to compare two versions.
 - A case passes when the agent used the tools and named an accepted action (`cases.mjs`). A run that hit a rate limit, the time limit or never connected is **inconclusive**, not a failure.
