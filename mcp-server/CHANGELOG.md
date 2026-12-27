@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Caption discovery
+- `list_caption_templates` defaults to primary. Pass `collection` set to `legacy` or `saved` to browse those separately. Saved templates accept an optional `project_id`.
+
 ### The user's own files come first
 - An agent whose user attached several new clips sent none of them, found older clips with `list_assets` and edited those without saying so. Nothing told it otherwise. The `initialize` instructions now say, before the brief: get every attached or named local file into Levea before the first edit (`files` when the host provides download URLs, otherwise `asset_upload_url` from disk, several at once with its `files`, then confirm), compare the count with what the user gave and name any missing file, and never use older library assets instead unless the user agrees.
 - The descriptions of `files` (`execute_action`, `execute_batch`), `asset_upload_url` and `list_assets` say the same for their part. No tool name or parameter changed.

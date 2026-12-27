@@ -184,7 +184,7 @@ Your agent drives the **210+ canonical actions**, **read/inspection tools** and 
 | `delete_shader_effect` | **Delete shader effect.** Delete a saved ShaderFX effect. | destructive |
 | `check_job_status` | **Check job status.** Poll an export / async job by job_id (the numeric jobId an export returns). | read-only |
 | `check_task_status` | **Check task status.** Poll a direct call that answered status "running" or that finished (taskId "dc_…" = an edit reply's callId: waits up to ~25 s; once finished its result is that call's compact reply, detail: "full" returns its full reply — every step receipt — without running it again). | read-only |
-| `list_caption_templates` | **List caption templates.** List caption templates (builtin + your saved ones): slugs, names, style summaries. | read-only |
+| `list_caption_templates` | **List caption templates.** List primary caption templates by default. | read-only |
 | `apply_caption_template` | **Apply caption template.** Apply a caption template to a project directly. | — |
 | `save_caption_template` | **Save caption template.** Save a caption template you can re-apply later. | destructive |
 | `save_current_caption_template` | **Save current captions as template.** Save the caption styling currently on a project as a reusable template. | destructive |

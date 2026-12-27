@@ -43,3 +43,34 @@ for (const hosted of [true, false]) test('direct discovery, hosted=' + hosted, a
   }
   assert.deepEqual(bodies.map(b => b.params), [{},{},page]);
 });
+
+test('caption discovery forwards collection and filters mixed replies from older servers', async t => {
+  const saved = {...process.env};
+  t.after(() => { process.env = saved; });
+  Object.assign(process.env, {LEVEA_API_URL:'http://test.invalid', LEVEA_API_KEY:'test', LEVEA_TELEMETRY:'off'});
+  const urls = [];
+  t.mock.method(http, 'request', (url, _opts, cb) => {
+    urls.push(new URL(url));
+    const req = new PassThrough();
+    req.setTimeout = () => req;
+    req.on('finish', () => {
+      const templates = ['primary','legacy','saved'].map(collection => ({collection,slug:collection+'-design'}));
+      cb(Object.assign(Readable.from([Buffer.from(JSON.stringify({success:true,templates}))]), {statusCode:200,headers:{}}));
+    });
+    return req;
+  });
+  const [a,b] = InMemoryTransport.createLinkedPair();
+  const server = createLeveaMcpServer({hosted:true});
+  const client = new Client({name:'caption-discovery',version:'1'});
+  t.after(async () => { await client.close(); await server.close(); });
+  await server.connect(b);
+  await client.connect(a);
+  for (const args of [{}, {collection:'legacy'}, {collection:'saved',project_id:'a & b'}]) {
+    const result = await client.callTool({name:'list_caption_templates',arguments:args});
+    assert.ok(!result.isError, JSON.stringify(result));
+    const expected = args.collection ?? 'primary';
+    assert.equal(urls.at(-1).searchParams.get('collection'), expected);
+    assert.equal(urls.at(-1).searchParams.get('projectId'), args.project_id ?? null);
+    for (const key of ['primary','legacy','saved']) assert.equal(JSON.stringify(result).includes(key+'-design'), key === expected);
+  }
+});

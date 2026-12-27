@@ -1678,10 +1678,24 @@
         }
       },
       "list_caption_templates": {
-        "description": "List caption templates (builtin + your saved ones): slugs, names, style summaries.",
+        "description": "List primary caption templates by default. Request legacy only for an older design or saved for your own templates. Omit the template on GENERATE_CAPTIONS for automatic primary selection.",
         "inputSchema": {
           "type": "object",
-          "properties": {},
+          "properties": {
+            "collection": {
+              "type": "string",
+              "enum": [
+                "primary",
+                "legacy",
+                "saved"
+              ],
+              "default": "primary"
+            },
+            "project_id": {
+              "type": "string",
+              "description": "Project for saved templates."
+            }
+          },
           "required": []
         },
         "outputSchema": {
@@ -2979,7 +2993,7 @@
     },
     {
       "name": "list_caption_templates",
-      "description": "List caption templates (builtin + your saved ones): slugs, names, style summaries."
+      "description": "List primary caption templates by default. Request legacy only for an older design or saved for your own templates. Omit the template on GENERATE_CAPTIONS for automatic primary selection."
     },
     {
       "name": "apply_caption_template",

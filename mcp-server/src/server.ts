@@ -475,8 +475,15 @@ const TOOL_DEFS: Tool[] = [
   // ── Caption templates ────────────────────────────────────────────────────
   {
     name: 'list_caption_templates',
-    description: 'List caption templates (builtin + your saved ones): slugs, names, style summaries.',
-    inputSchema: { type: 'object', properties: {}, required: [] },
+    description: 'List primary caption templates by default. Request legacy only for an older design or saved for your own templates. Omit the template on GENERATE_CAPTIONS for automatic primary selection.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        collection: { type: 'string', enum: ['primary', 'legacy', 'saved'], default: 'primary' },
+        project_id: { type: 'string', description: 'Project for saved templates.' },
+      },
+      required: [],
+    },
   },
   {
     name: 'apply_caption_template',
@@ -1303,7 +1310,11 @@ async function dispatchTool(name: string, a: Record<string, unknown>, ctx: Dispa
 
     // Caption templates
     case 'list_caption_templates': {
-      const r = await listCaptionTemplates();
+      const collection = a.collection === undefined ? 'primary' : a.collection;
+      if (collection !== 'primary' && collection !== 'legacy' && collection !== 'saved') {
+        return fail('collection must be primary, legacy or saved.');
+      }
+      const r = await listCaptionTemplates(collection, str(a.project_id));
       return ok(summarizeAny('caption_templates', r), r);
     }
     case 'apply_caption_template': {
