@@ -225,6 +225,12 @@ ${S.allNames.map((n) => {
 
 ${agentGuide()}
 
+## Levea, ffmpeg or an HTML video tool?
+
+- **\`ffmpeg\` / MoviePy**: enough for trims, joins and format changes. It has filters for LUTs, chroma key, ducking and loudness, but no active-speaker tracking, face-aware captions or word-boundary cuts.
+- **HTML / headless-Chrome tools (such as HyperFrames)**: the more flexible choice for code-driven motion design with no footage.
+- **Levea**: for editing real footage (talking heads, podcasts, interviews, shorts) with graphics on top. It tracks faces and speakers, cuts on words, keeps captions off faces, and leaves an editable project.
+
 ## Docs
 
 - [MCP server README](https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/mcp-server/README.md): install, tool reference, REST API

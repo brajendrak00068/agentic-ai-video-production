@@ -126,5 +126,49 @@ Generate an API key at `https://livecore.ai/?openclaw=1&utm_source=llms-full-txt
 ### How do I convert a 16:9 podcast or YouTube video into viral 9:16 TikTok, Reels, and Shorts clips?
 Connect your agent to the Levea MCP server (`https://api.livecore.ai/api/v1/misc/mcp`) and ask it for *"3 vertical 9:16 viral clips from the best hooks, with the active speaker's face tracked, silences removed, Hormozi word-by-word captions, exported as MP4."* The agent reads the footage with `source_map` (transcript, shots, speakers), picks the hooks, and runs `execute_batch` steps such as `SET_SOURCE_RANGE`, `REMOVE_SILENCES`, `VERTICAL_REFRAME` (active speaker tracking) and `GENERATE_CAPTIONS` (face-safe placement), checks the frames with `render_preview` and `VERIFY_EDIT`, then `EXPORT_VIDEO` renders 1080x1920 MP4s. In the web studio (`https://livecore.ai/?utm_source=llms-full-txt&utm_medium=listing&utm_campaign=mcp`) you can watch and fine-tune the result.
 
+### Why not just let Claude Code run ffmpeg, MoviePy or an HTML / headless-Chrome video tool?
+For a trim or a format change, `ffmpeg` is enough. For pure code-driven motion design with no footage, a hand-written HTML/GSAP composition is the more flexible tool. Levea is for editing real footage: it looks at the footage and does the whole edit.
+
+- **Best for**
+  - ffmpeg / MoviePy: Remuxing, fixed-coordinate trims
+  - HTML video tools: Code-driven motion design, HTML decks, website promos
+  - Levea: Editing real footage: talking heads, podcasts, interviews, shorts, with graphics on top
+- **Sees the footage**
+  - ffmpeg / MoviePy: Shot detection and, in recent builds, Whisper transcription; no face or speaker tracking
+  - HTML video tools: Separate tools for transcription or mattes
+  - Levea: Faces and active speakers, identity, shots, on-screen text (OCR), hands, depth, word-level transcripts
+- **9:16 reframe**
+  - ffmpeg / MoviePy: A crop you set by hand, so a moving speaker can drift out
+  - HTML video tools: You keyframe the crop yourself
+  - Levea: Follows the active speaker; automatic split-screen when two people share the frame
+- **Captions**
+  - ffmpeg / MoviePy: Styled subtitles (ASS, `drawtext`) that can sit on a face
+  - HTML video tools: Components or your own CSS; you check them against faces
+  - Levea: Kinetic caption templates, word-timed, kept off faces and platform UI
+- **Cuts**
+  - ffmpeg / MoviePy: Silence detection works on sound level, not words
+  - HTML video tools: Clips placed and trimmed in code
+  - Levea: Word-boundary cuts, filler removal, multicam sync, J/L and match cuts, speed ramps
+- **Audio**
+  - ffmpeg / MoviePy: Ducking and loudness filters you set up yourself
+  - HTML video tools: Tracks and mixing you set up yourself
+  - Levea: Speech-aware ducking, EBU R128 loudness per platform, stems, voiceover, dubbing
+- **Compositing & color**
+  - ffmpeg / MoviePy: `chromakey` with `despill`, 3D LUTs, `xfade`; no 3D scene or depth
+  - HTML video tools: CSS / WebGL effects; keying needs your own shader or a separate tool
+  - Levea: Despilled keying, AI mattes, depth bokeh, LUTs, GPU VFX, 168 transitions, real 3D camera moves
+- **Motion graphics**
+  - ffmpeg / MoviePy: Text and simple shapes only
+  - HTML video tools: Full HTML/CSS/GSAP/Three.js
+  - Levea: Titles, charts, After Effects-style shape layers and 2D/3D motion-graphic films, composited over tracked footage
+- **Rendering**
+  - ffmpeg / MoviePy: Your computer, using its video chip where it has one
+  - HTML video tools: Browser frame capture, on your computer or a cloud renderer
+  - Levea: Cloud GPUs, up to 4K at 60 fps
+- **Afterwards**
+  - ffmpeg / MoviePy: Edit the command and re-encode
+  - HTML video tools: Edit the code, or a studio where the tool has one, and re-render
+  - Levea: An editable project: fix it by prompt, or drag a caption in the web studio
+
 ### Is Levea free to try?
 Yes. Levea includes a **free tier** at `https://livecore.ai/?utm_source=llms-full-txt&utm_medium=listing&utm_campaign=mcp` to test AI video editing in the web studio or via MCP/API key, plus paid Pro and Team plans for higher export resolutions (1080p/4K), unwatermarked renders, and higher monthly cloud GPU quotas.
