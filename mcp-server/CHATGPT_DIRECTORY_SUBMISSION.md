@@ -105,7 +105,7 @@ Payments:           No in-connector checkout; edits consume the user's
 > generate AI voiceover; color grade; and export 8-bit/10-bit HEVC MP4s or ProRes
 > 4444 alpha `.mov` files. ChatGPT can render preview frames to check the edit before exporting. Every edit
 > is saved as a new version you can undo or restore, and exports run as trackable
-> jobs. Requires a Levea account (free tier available).
+> jobs. Requires a Levea account.
 
 **Step 4 — confirmations + Submit for review.** One version in review at a time per
 MCP integration; to amend, **Cancel Review** and resubmit the same draft. Status by

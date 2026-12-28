@@ -80,7 +80,14 @@ export interface LeveaClientConfig {
    * instructions so an agent reads it before its first tool call.
    */
   firstStep?: string | undefined;
+  /**
+   * 'editing': the editing-only surface (editing.ts). Sent as X-Levea-Surface,
+   * which makes the API refuse AI media generation. Default: every tool.
+   */
+  surface?: LeveaSurface | undefined;
 }
+
+export type LeveaSurface = 'editing';
 
 const requestConfig = new AsyncLocalStorage<LeveaClientConfig>();
 
@@ -189,6 +196,8 @@ function request(method: string, url: string, opts: RequestOpts = {}): Promise<H
     Accept: 'application/json',
     'X-Levea-Client': clientHeader(),
   };
+  const surface = requestConfig.getStore()?.surface;
+  if (surface) headers['X-Levea-Surface'] = surface;
   if (opts.auth !== false) headers.Authorization = `Bearer ${apiKey()}`;
   const u = new URL(url);
   for (const [k, v] of Object.entries(opts.params || {})) if (v !== undefined) u.searchParams.set(k, v);
