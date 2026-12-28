@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.8.18
+
+### PowerPoint and PDF files attached in the chat
+- `files` (`execute_action`, `execute_batch`) takes a .pptx or PDF deck. It was described as video, audio and image only, so ChatGPT fell back to an upload link it cannot use, and a deck sent anyway was taken for a video.
+- An attached deck fills the `slides_url` of the call's `IMPORT_SLIDES` steps that have no web link, and comes back in `attached_files.continue_with.slides_urls`.
+
 ### Caption discovery
 - `list_caption_templates` defaults to primary. Pass `collection` set to `legacy` or `saved` to browse those separately. Saved templates accept an optional `project_id`.
 
