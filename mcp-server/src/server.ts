@@ -123,7 +123,7 @@ const FILES_PROP: Record<string, JsonSchema> = {
   files: {
     type: 'array',
     items: HOST_FILE_SCHEMA,
-    description: 'Video / audio / image files the user attached in this chat, as download URLs your host provides (ChatGPT fills this in). Send EVERY attached file, before the first edit. They are copied into Levea; the first video seeds the project (unless video_url is set), the rest become assets. No download URLs (e.g. Codex, files on disk)? Upload them all with asset_upload_url.',
+    description: 'Files the user attached in this chat (video, audio, image, PowerPoint .pptx, PDF), as download URLs your host provides (ChatGPT fills this in). Send EVERY attached file, before the first edit. They are copied into Levea; the first video seeds the project (unless video_url is set), other media become assets. A .pptx / PDF deck goes with an IMPORT_SLIDES step: leave its slides_url out, the attached deck fills it. No download URLs (e.g. Codex, files on disk)? Upload them all with asset_upload_url.',
   },
 };
 /** Tools that take chat-attached files (`openai/fileParams`). */
@@ -1144,7 +1144,7 @@ interface AttachmentReport {
   /** Not copied before this call's time was up. */
   remaining: { index: number; name: string; file_id?: string }[];
   /** The same media as Levea URLs: later calls send these instead of `files`. */
-  continue_with: { video_url?: string; assets?: unknown[] };
+  continue_with: { video_url?: string; assets?: unknown[]; slides_urls?: string[] };
 }
 
 interface ResolvedInput {
@@ -1190,7 +1190,10 @@ async function resolveHostFiles(a: Record<string, unknown>, ctx: DispatchCtx): P
 
   const input: Record<string, unknown> = { ...rest };
   const assets = Array.isArray(rest.assets) ? [...(rest.assets as unknown[])] : [];
+  const decks: string[] = [];
   const place = (file: ImportedFile, mayBeMain: boolean) => {
+    // A deck is no media: it reaches the edit as an IMPORT_SLIDES step's slides_url.
+    if (file.kind === 'document') { decks.push(file.url); return; }
     if (mayBeMain && file.kind === 'video' && !str(input.video_url)) input.video_url = file.url;
     else assets.push({ url: file.url, type: file.kind, ...(file.mimeType ? { mimeType: file.mimeType } : {}) });
   };
@@ -1213,7 +1216,9 @@ async function resolveHostFiles(a: Record<string, unknown>, ctx: DispatchCtx): P
   report.continue_with = {
     ...(str(input.video_url) ? { video_url: String(input.video_url) } : {}),
     ...(assets.length > 0 ? { assets } : {}),
+    ...(decks.length > 0 ? { slides_urls: decks } : {}),
   };
+  fillSlidesUrls(input, decks);
   if (report.remaining.length > 0) {
     return { input, report, stop: {
       code: 'ATTACHMENTS_INCOMPLETE',
@@ -1229,12 +1234,36 @@ async function resolveHostFiles(a: Record<string, unknown>, ctx: DispatchCtx): P
   return { input, report };
 }
 
+/** Attached decks, in order, as the slides_url of the call's IMPORT_SLIDES steps that name no web link of their own. */
+function fillSlidesUrls(input: Record<string, unknown>, decks: string[]): void {
+  if (decks.length === 0) return;
+  let next = 0;
+  // A batch step carries its settings in `params`; execute_action in `action_params` (or `params`).
+  const fill = (step: unknown, paramsKey: string): unknown => {
+    if (!step || typeof step !== 'object') return step;
+    const s = step as Record<string, unknown>;
+    if (String(s.action || '').toUpperCase() !== 'IMPORT_SLIDES') return step;
+    const own = s[paramsKey];
+    const params = own && typeof own === 'object' && !Array.isArray(own) ? own as Record<string, unknown> : {};
+    const given = str(params.slides_url) || str(s.slides_url) || '';
+    if (given.startsWith('https://') || given.startsWith('http://')) return step;
+    // One deck may be imported in several steps (slide ranges): the last deck serves every step after it.
+    const url = decks[Math.min(next++, decks.length - 1)];
+    const { slides_url: _placeholder, ...rest } = s;
+    return { ...rest, [paramsKey]: { ...params, slides_url: url } };
+  };
+  const lists = ['actions', 'steps'].filter((key) => Array.isArray(input[key]));
+  for (const key of lists) input[key] = (input[key] as unknown[]).map((step) => fill(step, 'params'));
+  if (lists.length === 0) Object.assign(input, fill(input, input.action_params === undefined && input.params !== undefined ? 'params' : 'action_params'));
+}
+
 /** The attached files' outcome in one or two lines: how many arrived, and every one that did not, by name. */
 function attachmentLine(r: AttachmentReport): string {
   const lines = [`📎 Attached files: copied ${r.copied} of ${r.expected}.`];
   if (r.failed.length > 0) {
     lines.push(`⚠️ Not copied (tell the user): ${r.failed.map((f) => `${f.name} (${f.reason})`).join('; ')}.`);
   }
+  if (r.continue_with.slides_urls?.length) lines.push(`Attached deck(s), for IMPORT_SLIDES slides_url: ${r.continue_with.slides_urls.join(', ')}`);
   if (r.remaining.length === 0) {
     lines.push('To repeat or follow up this call, send attached_files.continue_with instead of `files`: sending `files` again copies them again.');
   }

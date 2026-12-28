@@ -930,9 +930,12 @@ export interface HostFile {
   file_name?: string;
 }
 
+/** `document`: a PowerPoint or PDF deck, which IMPORT_SLIDES reads; never media. */
+export type HostFileKind = 'video' | 'audio' | 'image' | 'document';
+
 export interface ImportedFile {
   url: string;
-  kind: 'video' | 'audio' | 'image';
+  kind: HostFileKind;
   name: string;
   mimeType?: string;
   /** true when the bytes now live in Levea storage; false = the host's own (expiring) URL is passed on as-is. */
@@ -954,13 +957,22 @@ const VIDEO_EXT = new Set(['mp4', 'mov', 'm4v', 'webm', 'mkv', 'avi', 'mpg', 'mp
 const AUDIO_EXT = new Set(['mp3', 'wav', 'm4a', 'aac', 'ogg', 'oga', 'flac', 'opus', 'weba']);
 const IMAGE_EXT = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'heic', 'heif', 'avif', 'tif', 'tiff', 'svg']);
 
-/** video / audio / image from the MIME type, else the file extension; video when nothing says otherwise. */
-export function hostFileKind(mime: string | undefined, name: string | undefined): 'video' | 'audio' | 'image' {
+const DOCUMENT_MIME: Record<string, string> = {
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  ppt: 'application/vnd.ms-powerpoint',
+  pdf: 'application/pdf',
+};
+const DOCUMENT_MIMES = new Set(Object.values(DOCUMENT_MIME));
+
+/** video / audio / image / document from the MIME type, else the file extension; video when nothing says otherwise. */
+export function hostFileKind(mime: string | undefined, name: string | undefined): HostFileKind {
   const m = (mime || '').toLowerCase();
   if (m.startsWith('video/')) return 'video';
   if (m.startsWith('audio/')) return 'audio';
   if (m.startsWith('image/')) return 'image';
+  if (DOCUMENT_MIMES.has(m.split(';')[0].trim())) return 'document';
   const ext = (name || '').toLowerCase().split('?')[0].split('.').pop() || '';
+  if (ext in DOCUMENT_MIME) return 'document';
   if (AUDIO_EXT.has(ext)) return 'audio';
   if (IMAGE_EXT.has(ext)) return 'image';
   if (VIDEO_EXT.has(ext)) return 'video';
@@ -1094,6 +1106,10 @@ function putSigned(uploadUrl: string, headers: Record<string, string>, body: Rea
 function fileNameFor(f: HostFile, kind: string, mime: string | undefined): string {
   const given = (f.file_name || '').trim();
   if (given) return given;
+  if (kind === 'document') {
+    const type = (mime || '').toLowerCase().split(';')[0].trim();
+    return `deck-${(f.file_id || randomUUID()).replace(/[^A-Za-z0-9_-]/g, '').slice(-24)}.${Object.keys(DOCUMENT_MIME).find((e) => DOCUMENT_MIME[e] === type) || 'pptx'}`;
+  }
   const sub = (mime || '').split('/')[1]?.split(';')[0];
   const ext = sub && /^[a-z0-9.+-]{1,12}$/i.test(sub) ? sub.replace('quicktime', 'mov') : (kind === 'image' ? 'png' : kind === 'audio' ? 'mp3' : 'mp4');
   return `${kind}-${(f.file_id || randomUUID()).replace(/[^A-Za-z0-9_-]/g, '').slice(-24)}.${ext}`;
@@ -1140,7 +1156,7 @@ export async function importHostFile(f: HostFile, signal?: AbortSignal): Promise
       body = Readable.from(held.chunks);
       size = held.size;
     }
-    const contentType = mime || (kind === 'image' ? 'image/png' : kind === 'audio' ? 'audio/mpeg' : 'video/mp4');
+    const contentType = mime || (kind === 'document' ? DOCUMENT_MIME[name.toLowerCase().split('.').pop() || ''] || DOCUMENT_MIME.pptx : kind === 'image' ? 'image/png' : kind === 'audio' ? 'audio/mpeg' : 'video/mp4');
     const signed = await assetUploadUrl({ fileName: name, fileType: kind, contentType, fileSize: size }, signal);
     const uploadUrl = typeof signed.uploadUrl === 'string' ? signed.uploadUrl : (typeof signed.signedUrl === 'string' ? signed.signedUrl : '');
     const fileUrl = typeof signed.fileUrl === 'string' ? signed.fileUrl : (typeof signed.publicUrl === 'string' ? signed.publicUrl : '');

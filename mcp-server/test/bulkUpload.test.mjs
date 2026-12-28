@@ -103,6 +103,27 @@ test('attachments with the same name are stored under their own names', async ()
   assert.deepEqual(puts.map((p) => p.path).sort(), ['/put/1-IMG.mov', '/put/2-IMG.mov', '/put/other.mov']);
 });
 
+test('an attached deck is never media: it fills the slides_url of the IMPORT_SLIDES steps that have no link', async () => {
+  const pptx = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+  const r = await batch([file('lesson.pptx', '', pptx), file('teacher.mp4'), file('notes.pdf', '', 'application/octet-stream')], { steps: undefined, actions: [
+    { action: 'IMPORT_SLIDES', params: { slide_numbers: [1, 2] } },
+    { action: 'IMPORT_SLIDES', params: { slides_url: 'https://docs.google.com/presentation/d/x/edit' } },
+    { action: 'IMPORT_SLIDES', params: { slides_url: '/mnt/data/notes.pdf' } },
+  ] });
+  assert.ok(!r.isError, textOf(r));
+  const { params } = executed()[0].body;
+  assert.equal(params.video_url, 'https://cdn.example/teacher.mp4');
+  assert.equal(params.assets, undefined);
+  const sent = JSON.stringify(params);
+  for (const want of ['"slides_url":"https://cdn.example/lesson.pptx"', '"slides_url":"https://docs.google.com/presentation/d/x/edit"', '"slides_url":"https://cdn.example/notes.pdf"']) assert.ok(sent.includes(want), `${want} in ${sent}`);
+  assert.ok(!sent.includes('/mnt/data'));
+  assert.deepEqual(r.structuredContent.attached_files.continue_with.slides_urls, ['https://cdn.example/lesson.pptx', 'https://cdn.example/notes.pdf']);
+
+  const one = await client.callTool({ name: 'execute_action', arguments: { action: 'IMPORT_SLIDES', action_params: { seconds_per_slide: 6 }, files: [file('lesson.pptx', '', pptx)] } });
+  assert.ok(!one.isError, textOf(one));
+  assert.deepEqual(executed()[1].body.params.action_params, { seconds_per_slide: 6, slides_url: 'https://cdn.example/lesson.pptx' });
+});
+
 test('no usable attachment: the edit does not run', async () => {
   const r = await batch([{ file_id: 'x', file_name: 'disk.mp4' }]);
   assert.equal(r.isError, true);
