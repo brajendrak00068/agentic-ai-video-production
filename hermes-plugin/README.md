@@ -70,8 +70,9 @@ A bundled skill, `levea-video-editor:levea-video-editing`, teaches the agent the
 - **Usage:** edits and exports consume your Levea account quota. Tool calls run without an extra approval prompt.
 - **Long calls:** a direct call with a slow step (generation, `EXPORT_VIDEO`) and `levea_job_status` with `wait: true` can block for up to 10 minutes. A call that outlives the wait answers `running` with a `dc_…` taskId and keeps running: follow it with `levea_task_status`, or resend the identical call (it is never run twice).
 - **No telemetry pings.** Requests identify the client as `hermes-plugin/<version>` (`X-Levea-Client`). No background processes, no shell commands, no local files read.
-- **Local writes:** preview frames from `levea_render_preview` are saved as JPEGs in a `levea-hermes-frames` folder in the system temp directory.
-- Credentials are read only through Hermes's secret scope.
+- **Uploads:** `levea_asset_upload_url` does more than return a URL: for files over 5 GB it can also complete a multipart upload (the parts become a stored file) or abort one (the parts already sent are discarded).
+- **Local writes:** preview frames from `levea_render_preview` are saved as image files in the active profile's own folder, `<hermes home>/plugin-data/levea-video-editor/frames`, readable only by your user. Frames older than 7 days are deleted when a new one is saved.
+- **Credentials:** `LEVEA_API_KEY` is read only through Hermes's secret scope for the active profile. If that lookup finds no key or fails, the `levea_*` tools stay hidden and no call is sent.
 
 ## License
 

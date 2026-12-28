@@ -12,7 +12,6 @@ override with LEVEA_API_URL) with the user's LEVEA_API_KEY. No telemetry.
 
 from __future__ import annotations
 
-import hashlib
 import http.client
 import json
 import os
@@ -27,7 +26,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Optional, Tuple
 
-PLUGIN_VERSION = "1.2.1"
+PLUGIN_VERSION = "1.2.2"
 OAUTH_CONNECT_COMMAND = (
     "hermes mcp add levea --url https://api.livecore.ai/api/v1/misc/mcp --auth oauth")
 TOOLSET = "levea_video_editor"
@@ -54,6 +53,8 @@ EXPORT_WAIT_MARGIN_SEC = 10
 EXPORT_JOB_PENDING = {"running", "queued", "processing", "pending", "rendering"}
 # Image payload keys a render answer carries (~50 KB of base64 per frame); never sent to the model as text.
 IMAGE_DATA_KEYS = {"base64", "dataUrl", "frameImages", "mcpContent"}
+# Preview frames older than this are deleted when a new one is saved.
+FRAME_MAX_AGE_SEC = 7 * 24 * 3600
 KEY_PORTAL_URL = "https://livecore.ai/?utm_source=hermes-plugin"
 
 TERMINAL_JOB_STATES = {
@@ -76,26 +77,17 @@ PENDING_TOOL_STATES = {
 # ---------------------------------------------------------------------------
 
 def _secret(name: str) -> Optional[str]:
-    """Hermes' profile secret scope first, then the process environment.
+    """A setting of the active Hermes profile, read only through Hermes' secret scope.
 
-    Older Hermes builds (and plain Python imports) have no ``agent.secret_scope``.
+    A missing value or a failed lookup is "not set": this never reads ``os.environ`` itself,
+    where one process serving several profiles could hold another profile's key.
     """
-    value: Any = None
     try:
         from agent.secret_scope import get_secret  # type: ignore[import-not-found]
-    except ImportError:
-        get_secret = None
-    if get_secret is not None:
-        try:
-            value = get_secret(name)
-        except Exception:  # a broken secret store must not hide the env value
-            value = None
-    if isinstance(value, str) and value.strip():
-        return value.strip()
-    value = os.environ.get(name)
-    if isinstance(value, str) and value.strip():
-        return value.strip()
-    return None
+        value = get_secret(name)
+    except Exception:  # no scope bound, or the store failed: fail closed
+        return None
+    return value.strip() if isinstance(value, str) and value.strip() else None
 
 
 def _first_string(*values: Any) -> Optional[str]:
@@ -220,7 +212,7 @@ class _TransportError(Exception):
 def _missing_key_message() -> str:
     return (f"Levea is not connected. Sign in with your browser: `{OAUTH_CONNECT_COMMAND}`. "
             f"Without a browser, generate a key at {KEY_PORTAL_URL} "
-            "and add it with `hermes config set LEVEA_API_KEY <key>` (or export LEVEA_API_KEY).")
+            "and add it to this profile with `hermes config set LEVEA_API_KEY <key>`.")
 
 
 def _has_api_key() -> bool:
@@ -547,13 +539,27 @@ def _with_export_job(reply: dict, job: dict) -> dict:
 
 
 def _frame_dir() -> Path:
-    path = Path(tempfile.gettempdir()) / "levea-hermes-frames"
-    path.mkdir(parents=True, exist_ok=True)
+    """The active profile's private frame folder: ``<hermes home>/plugin-data/levea-video-editor/frames``."""
+    from plugins.plugin_storage import plugin_data_dir  # type: ignore[import-not-found]
+    path = plugin_data_dir("levea-video-editor") / "frames"
+    path.mkdir(mode=0o700, exist_ok=True)
+    path.chmod(0o700)
     return path
 
 
+def _prune_frames(folder: Path) -> None:
+    """Delete this plugin's own old frames, so previews do not pile up in the profile."""
+    cutoff = time.time() - FRAME_MAX_AGE_SEC
+    for old in folder.glob("frame-*"):
+        try:
+            if old.lstat().st_mtime < cutoff:
+                old.unlink()
+        except OSError:
+            continue
+
+
 def _save_frame(frame: dict) -> Optional[str]:
-    """Write a frame's base64 JPEG to a local file (deduplicated by content); its path, or None."""
+    """Write a frame's base64 JPEG to a new file only this user can read; its path, or None."""
     raw = frame.get("base64")
     if not isinstance(raw, str) or not raw:
         data_url = frame.get("dataUrl")
@@ -563,10 +569,13 @@ def _save_frame(frame: dict) -> Optional[str]:
     try:
         blob = _b64.b64decode(raw, validate=False)
         ext = "png" if str(frame.get("mimeType") or "").endswith("png") else "jpg"
-        target = _frame_dir() / f"frame-{hashlib.sha1(blob).hexdigest()[:16]}.{ext}"
-        if not target.exists():
-            target.write_bytes(blob)
-        return str(target)
+        folder = _frame_dir()
+        _prune_frames(folder)
+        # mkstemp creates the file exclusively (O_EXCL) under a fresh name with mode 0600.
+        handle, target = tempfile.mkstemp(prefix="frame-", suffix=f".{ext}", dir=folder)
+        with os.fdopen(handle, "wb") as out:
+            out.write(blob)
+        return target
     except Exception:
         return None
 
@@ -1043,7 +1052,9 @@ ASSET_UPLOAD_URL_SCHEMA = {
                     "video_url or assets. Pass fileSize: up to 5 GB the answer is one presigned PUT URL; over 5 GB (up to "
                     "5 TiB) it is a multipart plan (uploadType 's3_multipart': uploadId, key, partSize, parts [{ partNumber, "
                     "url, offset, length }]): PUT each part's bytes to its url, keep each ETag response header, sign more "
-                    "parts with action 'sign_parts', then call action 'complete' with every { partNumber, etag }."),
+                    "parts with action 'sign_parts', then call action 'complete' with every { partNumber, etag }. "
+                    "This tool changes uploads: 'complete' finishes the multipart upload into a stored file, and 'abort' "
+                    "cancels it and discards the parts already sent."),
     "parameters": {
         "type": "object",
         "properties": {
@@ -1052,7 +1063,7 @@ ASSET_UPLOAD_URL_SCHEMA = {
             "projectId": {"type": "string", "description": "Optional project identifier."},
             "fileSize": {"type": "integer", "minimum": 1, "description": "The file's exact size in bytes. Over 5 GB the answer is a multipart plan; also required by sign_parts and complete."},
             "action": {"type": "string", "enum": ["create", "sign_parts", "list_parts", "complete", "abort"],
-                       "description": "Omit (or 'create') to start an upload. The other steps continue a multipart upload by uploadId + key."},
+                       "description": "Omit (or 'create') to start an upload. The other steps act on a multipart upload by uploadId + key: 'sign_parts' and 'list_parts' continue it, 'complete' finishes it, 'abort' cancels it and discards its parts."},
             "uploadId": {"type": "string", "description": "The multipart upload id the start returned."},
             "key": {"type": "string", "description": "The storage key the start returned."},
             "partNumbers": {"type": "array", "items": {"type": "integer", "minimum": 1}, "maxItems": 100,
