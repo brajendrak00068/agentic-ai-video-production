@@ -2,7 +2,8 @@
  * The editing-only tool surface (`LeveaClientConfig.surface: 'editing'`), for
  * directories that accept video editing but not AI media generation.
  *
- * It differs from the default surface in three ways:
+ * It has the default surface's features and account data (projects, brand kits,
+ * saved caption styles, custom effects); it differs in three ways:
  *  - reading, editing and exporting are separate tools, so a client can ask
  *    before an edit and not before a read (the default execute_batch does all);
  *  - every request carries `X-Levea-Surface: editing`. The Levea API then
@@ -95,6 +96,7 @@ const OWN_TOOLS: LeveaTool[] = [
         dry_run: { type: 'boolean', description: 'Validate and preview on a copy; nothing is saved.' },
         reconcile: { type: 'boolean', description: 'Default true: a finishing pass fixes overlaps and safe-zone problems afterwards and reports what it changed.' },
         preview_timestamps: PREVIEW_TIMES,
+        confirm_destructive: { type: 'boolean', description: 'Needed (true) by delete_variant, whose history cannot be brought back.' },
         idempotency_key: { type: 'string', description: 'Id for this call: a resend returns the first answer and is not applied twice.' },
       },
       required: ['project_id', 'edits'],
@@ -103,13 +105,14 @@ const OWN_TOOLS: LeveaTool[] = [
   },
   {
     name: 'export_video',
-    description: 'Render a project to a video file. Returns a job id; check_job_status returns the download link when the render is finished.',
+    description: 'Render a project to a video file, or with action run another delivery: subtitles, a project file for another editor, a platform preset, several platforms. Returns a job id for a render; check_job_status returns the download link when it is finished.',
     inputSchema: {
       type: 'object',
       properties: {
         project_id: PROJECT_ID,
         variant: VARIANT,
-        params: { type: 'object', additionalProperties: true, description: 'EXPORT_VIDEO parameters such as resolution, format and codec (get_action_schema { action: "EXPORT_VIDEO" }).' },
+        action: { type: 'string', description: 'Export action from search_tools, such as EXPORT_SUBTITLES, EXPORT_INTERCHANGE or EXPORT_PRESET. Default EXPORT_VIDEO.' },
+        params: { type: 'object', additionalProperties: true, description: 'Its parameters (get_action_schema), such as resolution, format and codec for EXPORT_VIDEO.' },
       },
       required: ['project_id'],
     },
@@ -117,8 +120,18 @@ const OWN_TOOLS: LeveaTool[] = [
   },
 ];
 
+interface KeptTool { description: string; annotations: Hints; omit?: readonly string[] }
+
+/** The effect tools' actions; each says which kind of step it is, as the edit tools do. */
+const EFFECT_ACTIONS: Readonly<Record<string, { action: string; access: 'read' | 'edit' }>> = {
+  create_shader_effect: { action: 'CREATE_SHADER_EFFECT', access: 'edit' },
+  list_shader_effects: { action: 'LIST_SHADER_EFFECTS', access: 'read' },
+  apply_shader_effect: { action: 'APPLY_SHADER_EFFECT', access: 'edit' },
+  delete_shader_effect: { action: 'DELETE_SHADER_EFFECT', access: 'edit' },
+};
+
 /** Default tools kept under their name, with a description that only says what they do. */
-const KEPT_TOOLS: Record<string, { description: string; annotations: Hints; omit?: readonly string[] }> = {
+const KEPT_TOOLS: Record<string, KeptTool> = {
   search_tools: { description: 'List or search the editing actions, inspection reads and presets (captions, transitions, colour looks, title cards, fonts). Without arguments: an overview of the categories.', annotations: read('Search editing actions') },
   get_action_schema: { description: 'Input schema of one or more editing actions or inspection reads.', annotations: read('Get action schema') },
   timeline_view: { description: 'Read a project\'s timeline as text: every layer with its id, times, text, position, effects and transitions.', annotations: read('View timeline') },
@@ -126,6 +139,22 @@ const KEPT_TOOLS: Record<string, { description: string; annotations: Hints; omit
   check_job_status: { description: 'Status of an export job, with the download link once finished. Waits up to 45 seconds unless wait is false.', annotations: read('Check export status') },
   check_task_status: { description: 'Result of an earlier call that answered with status "running", by its task id.', annotations: read('Check call status') },
   list_caption_templates: { description: 'List caption styles.', annotations: read('List caption styles') },
+  apply_caption_template: { description: 'Apply a caption style to a project\'s captions.', annotations: destructive('Apply caption style'), omit: ['scene'] },
+  save_caption_template: { description: 'Save a caption style to the user\'s library. A saved style with the same name is replaced.', annotations: destructive('Save caption style') },
+  save_current_caption_template: { description: 'Save the caption styling of a project to the user\'s library as a style. A saved style with the same name is replaced.', annotations: destructive('Save project\'s caption style'), omit: ['scene'] },
+  delete_caption_template: { description: 'Permanently delete one of the user\'s saved caption styles.', annotations: destructive('Delete caption style') },
+  list_brand_kits: { description: 'List the user\'s brand kits: colours, fonts, logo and tone.', annotations: read('List brand kits') },
+  get_brand_kit: { description: 'One brand kit by id.', annotations: read('Get brand kit') },
+  create_brand_kit: { description: 'Create a brand kit: name, palette { primary, secondary, accent, neutral, extras }, fonts { primary, secondary }, colour grade, colours to avoid, logo URL and tone.', annotations: write('Create brand kit') },
+  update_brand_kit: { description: 'Change fields of a brand kit; the fields sent replace the stored ones.', annotations: destructive('Update brand kit') },
+  delete_brand_kit: { description: 'Permanently delete a brand kit.', annotations: destructive('Delete brand kit') },
+  list_shader_effects: { description: 'List the custom visual effects in the user\'s library: id, name, kind, output and parameters.', annotations: read('List custom effects') },
+  create_shader_effect: {
+    description: 'Save a custom visual effect (a WGSL function fx(c: FxCtx) -> vec4<f32>) to the user\'s library. The source is compiled first and errors are returned with their line and column. Returns the effect id and its parameters.',
+    annotations: destructive('Save custom effect'),
+  },
+  apply_shader_effect: { description: 'Add a custom visual effect to a project\'s timeline, by effect_id or as inline source with its manifest: a filter over a layer or time range, a transition between two clips, or a drawn pattern.', annotations: destructive('Apply custom effect') },
+  delete_shader_effect: { description: 'Permanently delete a custom visual effect from the user\'s library. Layers that use it keep their own copy.', annotations: destructive('Delete custom effect') },
   list_projects: { description: 'List the signed-in user\'s projects.', annotations: read('List projects') },
   get_project: { description: 'One project\'s name, dates, revision and a short layer index.', annotations: read('Get project'), omit: ['include_scene'] },
   create_project: { description: 'Create an empty project.', annotations: write('Create project') },
@@ -185,11 +214,17 @@ export function toDefaultCall(name: string, a: Record<string, unknown>): Editing
     case 'edit_timeline':
       need('project_id');
       need('edits');
-      return { name: 'execute_batch', args: { ...pick(a, ['project_id', 'variant', 'dry_run', 'reconcile', 'preview_timestamps', 'idempotency_key']), actions: a.edits, step_access: 'edit' } };
+      return { name: 'execute_batch', args: { ...pick(a, ['project_id', 'variant', 'dry_run', 'reconcile', 'preview_timestamps', 'confirm_destructive', 'idempotency_key']), actions: a.edits, step_access: 'edit' } };
     case 'export_video':
       need('project_id');
-      return { name: 'execute_action', args: { ...pick(a, ['project_id', 'variant']), action: 'EXPORT_VIDEO', action_params: a.params ?? {}, step_access: 'export' } };
+      return { name: 'execute_action', args: { ...pick(a, ['project_id', 'variant']), action: a.action ?? 'EXPORT_VIDEO', action_params: a.params ?? {}, step_access: 'export' } };
     default: {
+      const effect = EFFECT_ACTIONS[name];
+      if (effect) {
+        if (name === 'apply_shader_effect') need('project_id');
+        const { project_id, ...params } = a;
+        return { name: 'execute_action', args: { ...(project_id ? { project_id } : {}), action: effect.action, action_params: params, step_access: effect.access } };
+      }
       const omit = KEPT_TOOLS[name]?.omit;
       return { name, args: omit ? Object.fromEntries(Object.entries(a).filter(([k]) => !omit.includes(k))) : a };
     }

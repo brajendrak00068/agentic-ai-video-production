@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.8.19
+
+### The editing-only surface has the default surface's features
+- `LeveaClientConfig.surface: 'editing'` serves 33 tools instead of 20: brand kits, saved caption styles and custom effects are now included. Playbook tools stay out, and so do `execute_action` / `execute_batch`, whose work is done by `read_project`, `edit_timeline` and `export_video`.
+- `export_video` takes `action`, so subtitles, project files, platform presets and Lottie can be exported there; before, it only rendered a video. `edit_timeline` takes `confirm_destructive` for `delete_variant`.
+- The default surface is unchanged.
+
 ## 0.8.18
 
 ### PowerPoint and PDF files attached in the chat
