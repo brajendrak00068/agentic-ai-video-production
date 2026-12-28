@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.8.18
+
+### An editing-only surface for hosts that do not accept AI media generation
+- `LeveaClientConfig.surface: 'editing'` (hosted servers) serves 20 tools instead of the default list: reading, editing and exporting are separate tools (`read_project`, `edit_timeline`, `export_video`), `import_video` creates a project, and the playbook, brand kit and ShaderFX tools are left out. Every request carries `X-Levea-Surface: editing`, and the Levea API refuses actions that generate images, video or audio with an AI model. The default surface is unchanged.
+
 ### Caption discovery
 - `list_caption_templates` defaults to primary. Pass `collection` set to `legacy` or `saved` to browse those separately. Saved templates accept an optional `project_id`.
 
