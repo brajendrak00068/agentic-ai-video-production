@@ -70,7 +70,7 @@
             "openWorldHint": true
           },
           "descriptionSha256": "44c3836f5c24c6564efd82e287d5b100070957f2ebc57f45355e94350c9cf2f5",
-          "inputSchemaSha256": "a8271b2b585a1af118675d504f6079979408bab0d91c3c186c7e7b33e3916a9a"
+          "inputSchemaSha256": "27e88ab592ef8749fb7bb689e23446e53c4a9ea27700761dcd21c4167991d790"
         },
         {
           "name": "execute_batch",
@@ -82,7 +82,7 @@
             "openWorldHint": true
           },
           "descriptionSha256": "47db1a7d121146db35416514bab00319babda860b02328aa4dd0d4778a0872a8",
-          "inputSchemaSha256": "e6345cce4f2ce65961cb9eb1579f9ee7a30c161c1d59b0ae72297c4b8664b267"
+          "inputSchemaSha256": "c667a4002d9cab39478dd77a4d7c5853949db12ca62dea1d42a0053e6a9d85bb"
         },
         {
           "name": "render_preview",
