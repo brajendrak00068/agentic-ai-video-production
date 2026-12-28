@@ -65,7 +65,9 @@ import {
   type ProgressFn,
 } from './client';
 
-export { runWithLeveaConfig, type LeveaClientConfig } from './client';
+export { runWithLeveaConfig, type LeveaClientConfig, type LeveaSurface } from './client';
+import type { LeveaSurface } from './client';
+import { EDITING_INSTRUCTIONS, editingTools, toDefaultCall } from './editing';
 
 export const PKG_VERSION: string =
   // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -1749,9 +1751,9 @@ export function removedAutonomousToolMessage(name: string): string {
     + 'A direct call that answered status "running" is followed with check_task_status { task_id: "dc_…" }.';
 }
 
-/** The tools tools/list offers. */
-export function listedTools(): typeof TOOLS {
-  return TOOLS;
+/** The tools tools/list offers (`surface`: LeveaClientConfig.surface). */
+export function listedTools(surface?: LeveaSurface): typeof TOOLS {
+  return surface === 'editing' ? editingTools(TOOLS) : TOOLS;
 }
 
 /**
@@ -1797,20 +1799,26 @@ export interface LeveaMcpServer {
  * run the process and cannot set its environment.
  * `firstStep`: the hosting service's first step for a user with no video yet
  * (LeveaClientConfig.firstStep), added to the instructions after the loop.
+ * `surface`: 'editing' serves the editing-only tools (editing.ts).
  */
-export function createLeveaMcpServer(opts: { localFiles?: boolean; hosted?: boolean; firstStep?: string | undefined } = {}): LeveaMcpServer {
-  const tools = listedTools();
+export function createLeveaMcpServer(opts: { localFiles?: boolean; hosted?: boolean; firstStep?: string | undefined; surface?: LeveaSurface | undefined } = {}): LeveaMcpServer {
+  const editing = opts.surface === 'editing';
+  const tools = listedTools(opts.surface);
+  const toolNames: ReadonlySet<string> = editing ? new Set(tools.map((t) => t.name)) : TOOL_NAMES;
   const server = new Server(
     { name: 'levea-mcp-server', version: PKG_VERSION },
-    { capabilities: { tools: {} }, instructions: mcpInstructions(opts.firstStep) }
+    { capabilities: { tools: {} }, instructions: editing ? EDITING_INSTRUCTIONS : mcpInstructions(opts.firstStep) }
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: tools as Tool[] }));
 
   server.setRequestHandler(CallToolRequestSchema, async (req: any, extra: any) => {
     const name = req.params.name;
+    if (editing && !toolNames.has(name)) {
+      throw new McpError(ErrorCode.InvalidParams, `Unknown tool "${String(name)}". This server offers: ${[...toolNames].join(', ')}.`);
+    }
     if (typeof name === 'string' && REMOVED_AUTONOMOUS_TOOL_NAMES.has(name)) return fail(removedAutonomousToolMessage(name));
-    if (typeof name !== 'string' || !TOOL_NAMES.has(name)) {
+    if (typeof name !== 'string' || !toolNames.has(name)) {
       throw new McpError(
         ErrorCode.InvalidParams,
         `Unknown tool "${String(name)}". tools/list has the ${tools.length} Levea tools; run a canonical action with execute_action { action: "${String(name)}" } (search_tools lists them).`,
@@ -1840,7 +1848,8 @@ export function createLeveaMcpServer(opts: { localFiles?: boolean; hosted?: bool
       ctx.progress = (message: string) => { n++; void notify(n, undefined, message).catch(() => undefined); };
     }
     try {
-      return await dispatch(name, args, ctx);
+      const call = editing ? toDefaultCall(name, args) : { name, args };
+      return await dispatch(call.name, call.args, ctx);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       return fail(`❌ ${msg}`);
