@@ -6,7 +6,7 @@ This connector only edits. It does not generate video, images, voices or music w
 
 ## Connect
 
-1. In Claude, open **Settings → Connectors** and add Levea. To add it by address, use `https://api.livecore.ai/api/v1/misc/mcp-editing`.
+1. In Claude, open **Settings → Connectors**, search for **Levea Video Editor** and add it.
 2. Sign in to Levea, or create an account, and approve access.
 
 The free plan includes 3 edits a month, exported at 720p with a watermark. See [pricing](https://www.livecore.ai/#pricing) for the current plans.
