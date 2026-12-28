@@ -4,6 +4,10 @@
 
 ## 0.8.18
 
+### PowerPoint and PDF files attached in the chat
+- `files` (`execute_action`, `execute_batch`) takes a .pptx or PDF deck. It was described as video, audio and image only, so ChatGPT fell back to an upload link it cannot use, and a deck sent anyway was taken for a video.
+- An attached deck fills the `slides_url` of the call's `IMPORT_SLIDES` steps that have no web link, and comes back in `attached_files.continue_with.slides_urls`.
+
 ### An editing-only surface for hosts that do not accept AI media generation
 - `LeveaClientConfig.surface: 'editing'` (hosted servers) serves 20 tools instead of the default list: reading, editing and exporting are separate tools (`read_project`, `edit_timeline`, `export_video`), `import_video` creates a project, and the playbook, brand kit and ShaderFX tools are left out. Every request carries `X-Levea-Surface: editing`, and the Levea API refuses actions that generate images, video or audio with an AI model. The default surface is unchanged.
 
