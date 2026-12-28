@@ -18,7 +18,12 @@ Then run `/mcp` inside Claude Code and sign in.
 
 **Claude.ai or Claude Desktop**
 
-Go to **Settings → Connectors → Add custom connector**, paste `https://api.livecore.ai/api/v1/misc/mcp`, and sign in.
+There are two ways to add Levea. Both use the same account and projects, so add only one:
+
+| | How to add it | What it does |
+| :--- | :--- | :--- |
+| **Full version** | **Settings → Connectors → Add custom connector**, paste `https://api.livecore.ai/api/v1/misc/mcp`, and sign in | Edits your footage, and can also generate video, images, music and voices with AI |
+| **Directory version** | Add [Levea from Claude's directory](https://claude.ai/directory/levea) and sign in | Edits your footage only, with no AI generation |
 
 ## Make a first edit
 
