@@ -20,10 +20,7 @@ function actionsIn(reply) {
 }
 
 const [server, log, mode] = process.argv.slice(2);
-if (mode === 'optimize' && process.env.LEVEA_API_URL !== 'https://dev.livecore.ai') {
-  throw new Error('Missing dev endpoint in the MCP process');
-}
-const lookup = mode === 'lookup' || mode === 'optimize';
+const lookup = mode === 'lookup';
 const child = spawn(process.execPath, [server], { stdio: ['pipe', 'pipe', 'inherit'] });
 const open = new Map();
 
