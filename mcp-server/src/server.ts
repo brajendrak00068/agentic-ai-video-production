@@ -1022,13 +1022,23 @@ function slimProject(r: unknown): unknown {
   };
 }
 
-function fail(text: string, structured?: unknown) {
-  const data = (structured as Record<string, unknown>) ?? { error: text };
+/**
+ * A refused call. The reply always carries a typed `failureCode`, so an agent
+ * can tell a wrong argument from a file it does not own without reading prose.
+ */
+function fail(text: string, structured?: unknown, failureCode = 'INVALID_PARAMS') {
+  const data = (structured as Record<string, unknown>) ?? { success: false, failureCode, error: text };
   return {
     content: resultContent(text, structured),
     structuredContent: data,
     isError: true,
   };
+}
+
+/** The typed code a thrown error carries (client.ts `coded`); TOOL_FAILED when it has none. */
+function errorCode(err: unknown): string {
+  const code = (err as { failureCode?: unknown } | null)?.failureCode;
+  return typeof code === 'string' && code ? code : 'TOOL_FAILED';
 }
 
 function summarizeAny(label: string, data: unknown): string {
@@ -1292,7 +1302,10 @@ async function dispatch(name: string, input: Record<string, unknown>, ctx: Dispa
   try {
     return await dispatchTool(name, resolved.input, { ...ctx, startedAt, attachments: report });
   } catch (err) {
-    throw new Error(`${err instanceof Error ? err.message : String(err)}\n${attachmentLine(report)}\ncontinue_with: ${JSON.stringify(report.continue_with)}`);
+    throw Object.assign(
+      new Error(`${err instanceof Error ? err.message : String(err)}\n${attachmentLine(report)}\ncontinue_with: ${JSON.stringify(report.continue_with)}`),
+      { failureCode: errorCode(err) },
+    );
   }
 }
 
@@ -1817,7 +1830,7 @@ export function createLeveaMcpServer(opts: { localFiles?: boolean; hosted?: bool
     if (editing && !toolNames.has(name)) {
       throw new McpError(ErrorCode.InvalidParams, `Unknown tool "${String(name)}". This server offers: ${[...toolNames].join(', ')}.`);
     }
-    if (typeof name === 'string' && REMOVED_AUTONOMOUS_TOOL_NAMES.has(name)) return fail(removedAutonomousToolMessage(name));
+    if (typeof name === 'string' && REMOVED_AUTONOMOUS_TOOL_NAMES.has(name)) return fail(removedAutonomousToolMessage(name), undefined, 'TOOL_REMOVED');
     if (typeof name !== 'string' || !toolNames.has(name)) {
       throw new McpError(
         ErrorCode.InvalidParams,
@@ -1852,7 +1865,7 @@ export function createLeveaMcpServer(opts: { localFiles?: boolean; hosted?: bool
       return await dispatch(call.name, call.args, ctx);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      return fail(`❌ ${msg}`);
+      return fail(`❌ ${msg}`, undefined, errorCode(err));
     }
   });
 

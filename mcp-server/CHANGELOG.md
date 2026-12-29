@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Every refused call says why in a typed code
+- A call the API refused (a file you do not own, no active subscription), a server or network failure, a missing or refused key and a missing argument now carry `success: false` and `failureCode` in the structured result (`FILE_NOT_OWNED`, `NETWORK_ERROR`, `API_KEY_REJECTED`, `INVALID_PARAMS`, …). Before, the API's own code was dropped and only the sentence was left. The text is unchanged.
+
 ## 0.8.19
 
 ### The editing-only surface has the default surface's features
