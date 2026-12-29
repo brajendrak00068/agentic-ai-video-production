@@ -275,9 +275,10 @@ function apiKey(): string {
   const scoped = requestConfig.getStore();
   if (scoped) {
     if (!scoped.apiKey) {
-      throw new Error(
+      throw coded(
         'A Levea API key is required. Generate a free API key in 1 click at https://livecore.ai/?openclaw=1&utm_source=levea-mcp-hosted&utm_medium=missing-key&utm_campaign=levea-mcp-server ' +
-          '(your key is auto-generated immediately on sign-in) and send it as `Authorization: Bearer <key>` (or the `apiKey` connection setting) when connecting to the hosted MCP endpoint.'
+          '(your key is auto-generated immediately on sign-in) and send it as `Authorization: Bearer <key>` (or the `apiKey` connection setting) when connecting to the hosted MCP endpoint.',
+        'API_KEY_REQUIRED',
       );
     }
     return scoped.apiKey;
@@ -285,9 +286,10 @@ function apiKey(): string {
   const key = process.env.LEVEA_API_KEY || process.env.ADSCENE_API_KEY;
   if (!key) {
     sendMcpFunnelTelemetry('auth_missing_local', false);
-    throw new Error(
+    throw coded(
       'LEVEA_API_KEY is required. Generate a free API key in 1 click at https://livecore.ai/?openclaw=1&utm_source=levea-mcp-server&utm_medium=missing-key&utm_campaign=levea-mcp-server ' +
-        '(your key is auto-generated immediately on sign-in) and set LEVEA_API_KEY in your MCP client env / mcpServers config. (Or connect to the hosted endpoint https://api.livecore.ai/api/v1/misc/mcp, which signs in with OAuth and needs no key.)'
+        '(your key is auto-generated immediately on sign-in) and set LEVEA_API_KEY in your MCP client env / mcpServers config. (Or connect to the hosted endpoint https://api.livecore.ai/api/v1/misc/mcp, which signs in with OAuth and needs no key.)',
+      'API_KEY_REQUIRED',
     );
   }
   return key;
@@ -295,12 +297,13 @@ function apiKey(): string {
 
 function authRejected(label: string, code: number): Error {
   const scoped = Boolean(requestConfig.getStore());
-  return new Error(
+  return coded(
     `${label} failed: authentication rejected (HTTP ${code}). ` +
       (scoped
         ? 'Your Levea credential was refused: reconnect / sign in again, or send a fresh key generated at https://livecore.ai/?openclaw=1&utm_source=levea-mcp-hosted&utm_medium=auth-failed&utm_campaign=levea-mcp-server . '
         : 'LEVEA_API_KEY is invalid or revoked: regenerate a key at https://livecore.ai/?openclaw=1&utm_source=levea-mcp-server&utm_medium=auth-failed&utm_campaign=levea-mcp-server and update your MCP client config. ') +
-      'Do not retry with the same key.'
+      'Do not retry with the same key.',
+    'API_KEY_REJECTED',
   );
 }
 
@@ -310,6 +313,17 @@ function upstreamMessage(d: Record<string, unknown>, status: number): string {
   if (e && typeof e === 'object' && typeof (e as { message?: unknown }).message === 'string') return (e as { message: string }).message;
   if (typeof d.message === 'string' && d.message) return d.message;
   return `HTTP ${status}`;
+}
+
+/** The backend's typed code for a refusal (`failureCode`, or `code`), else `fallback`. */
+function upstreamCode(d: Record<string, unknown>, fallback: string): string {
+  for (const v of [d.failureCode, d.code]) if (typeof v === 'string' && v) return v;
+  return fallback;
+}
+
+/** An error that keeps the typed code its tool result reports (server.ts). */
+function coded(message: string, failureCode: string, httpStatus?: number): Error {
+  return Object.assign(new Error(message), { failureCode, ...(httpStatus ? { httpStatus } : {}) });
 }
 
 function isAbort(err: unknown): boolean {
@@ -343,18 +357,19 @@ async function call(
       // Only transport failures (they carry a system code) are retried; a missing key or an abort is final.
       const transient = typeof (err as { code?: unknown })?.code === 'string' && !isAbort(err);
       if (!transient || attempt >= attempts || opts.signal?.aborted) {
-        throw new Error(`${label} failed: ${err instanceof Error ? err.message : String(err)}`);
+        const message = `${label} failed: ${err instanceof Error ? err.message : String(err)}`;
+        throw transient ? coded(message, 'NETWORK_ERROR') : Object.assign(new Error(message), { failureCode: (err as { failureCode?: unknown })?.failureCode });
       }
       await sleep(1000 + Math.random() * 1000, opts.signal);
       continue;
     }
     if (res.status === 401) throw authRejected(label, res.status);
     if (res.status === 403) {
-      throw Object.assign(new Error(`${label} refused (HTTP 403): ${upstreamMessage(res.data, res.status)}`), { httpStatus: res.status });
+      throw coded(`${label} refused (HTTP 403): ${upstreamMessage(res.data, res.status)}`, upstreamCode(res.data, 'FORBIDDEN'), res.status);
     }
     if (res.status >= 500) {
       if (attempt < attempts && !opts.signal?.aborted) { await sleep(1000 + Math.random() * 1000, opts.signal); continue; }
-      throw Object.assign(new Error(`${label} failed (HTTP ${res.status}): ${upstreamMessage(res.data, res.status)}`), { httpStatus: res.status });
+      throw coded(`${label} failed (HTTP ${res.status}): ${upstreamMessage(res.data, res.status)}`, upstreamCode(res.data, 'SERVER_ERROR'), res.status);
     }
     return res;
   }
