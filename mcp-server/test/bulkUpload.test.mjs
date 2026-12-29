@@ -208,3 +208,27 @@ test('bad bulk input is refused before any request', async () => {
   }
   assert.equal(calls.length, 0);
 });
+
+test('the ChatGPT surface uploads attached files on their own: a URL each, no edit, and what is missing is named', async () => {
+  const { createLeveaMcpServer } = await import('../dist/server.js');
+  const own = createLeveaMcpServer({ hosted: true, surface: 'chatgpt' });
+  const chat = new Client({ name: 'chatgpt-test', version: '1' });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  await own.connect(b);
+  await chat.connect(a);
+  const send = (files) => chat.callTool({ name: 'upload_attached_files', arguments: { files } });
+  try {
+    const r = await send([file('a.mp4'), file('gone.mp4', 'status=403'), file('logo.png', '', 'image/png')]);
+    assert.ok(!r.isError, textOf(r));
+    assert.deepEqual(r.structuredContent.uploaded, [
+      { name: 'a.mp4', type: 'video', url: 'https://cdn.example/a.mp4' }, { name: 'logo.png', type: 'image', url: 'https://cdn.example/logo.png' },
+    ]);
+    assert.deepEqual(r.structuredContent.failed.map((f) => f.name), ['gone.mp4']);
+    assert.ok(textOf(r).includes('gone.mp4'));
+    assert.equal(executed().length, 0);
+    assert.equal((await send([file('gone.mp4', 'status=403')])).isError, true);
+  } finally {
+    await chat.close();
+    await own.close();
+  }
+});

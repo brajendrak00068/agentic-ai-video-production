@@ -87,7 +87,8 @@ export interface LeveaClientConfig {
   surface?: LeveaSurface | undefined;
 }
 
-export type LeveaSurface = 'editing';
+/** 'chatgpt': one tool per operation, no generic executor (chatgpt.ts). */
+export type LeveaSurface = 'editing' | 'chatgpt';
 
 const requestConfig = new AsyncLocalStorage<LeveaClientConfig>();
 

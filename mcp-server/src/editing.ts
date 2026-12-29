@@ -120,7 +120,7 @@ const OWN_TOOLS: LeveaTool[] = [
   },
 ];
 
-interface KeptTool { description: string; annotations: Hints; omit?: readonly string[] }
+export interface KeptTool { description: string; annotations: Hints; omit?: readonly string[] }
 
 /** The effect tools' actions; each says which kind of step it is, as the edit tools do. */
 const EFFECT_ACTIONS: Readonly<Record<string, { action: string; access: 'read' | 'edit' }>> = {
@@ -131,7 +131,7 @@ const EFFECT_ACTIONS: Readonly<Record<string, { action: string; access: 'read' |
 };
 
 /** Default tools kept under their name, with a description that only says what they do. */
-const KEPT_TOOLS: Record<string, KeptTool> = {
+export const KEPT_TOOLS: Record<string, KeptTool> = {
   search_tools: { description: 'List or search the editing actions, inspection reads and presets (captions, transitions, colour looks, title cards, fonts). Without arguments: an overview of the categories.', annotations: read('Search editing actions') },
   get_action_schema: { description: 'Input schema of one or more editing actions or inspection reads.', annotations: read('Get action schema') },
   timeline_view: { description: 'Read a project\'s timeline as text: every layer with its id, times, text, position, effects and transitions.', annotations: read('View timeline') },

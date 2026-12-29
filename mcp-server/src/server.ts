@@ -67,6 +67,7 @@ import {
 
 export { runWithLeveaConfig, type LeveaClientConfig, type LeveaSurface } from './client';
 import type { LeveaSurface } from './client';
+import { CHATGPT_INSTRUCTIONS, chatgptReply, chatgptTools, toChatgptCall, UPLOAD_TOOL } from './chatgpt';
 import { EDITING_INSTRUCTIONS, editingTools, toDefaultCall } from './editing';
 
 export const PKG_VERSION: string =
@@ -1246,6 +1247,26 @@ async function resolveHostFiles(a: Record<string, unknown>, ctx: DispatchCtx): P
   return { input, report };
 }
 
+/** Chat-attached files → a stored URL each (chatgpt.ts UPLOAD_TOOL). Files the time ran out on are named, to be sent again. */
+async function uploadAttachedFiles(files: unknown, ctx: DispatchCtx) {
+  const list = Array.isArray(files) ? files : [files];
+  const outcomes = await copyAttachments(list, { budgetMs: COPY_BUDGET_MS, signal: ctx.signal, progress: ctx.progress });
+  const uploaded = outcomes.flatMap((o) => o.state === 'done' && o.file.copied ? [{ name: o.name, type: o.file.kind, url: o.file.url }] : []);
+  const failed = outcomes.flatMap((o) => o.state === 'failed' ? [{ name: o.name, reason: o.reason }]
+    : o.state === 'done' && !o.file.copied ? [{ name: o.name, reason: o.file.note || 'not copied' }] : []);
+  const remaining = outcomes.flatMap((o) => o.state === 'pending' ? [{ name: o.name, ...(o.source.file_id ? { file_id: o.source.file_id } : {}) }] : []);
+  const lines = [
+    ...uploaded.map((f) => `${f.name} (${f.type}): ${f.url}`),
+    ...failed.map((f) => `Not uploaded: ${f.name}: ${f.reason}`),
+    ...(remaining.length > 0 ? [`Not uploaded in the time of one call: ${remaining.map((f) => f.name).join(', ')}. ${uploaded.length > 0 ? 'Send the same call with only these.' : 'Files this large need a public URL.'}`] : []),
+  ];
+  const success = uploaded.length > 0;
+  return ok(`${success ? '✅' : '❌'} ${UPLOAD_TOOL}: ${uploaded.length} of ${list.length} uploaded\n${lines.join('\n')}`, {
+    success, uploaded, ...(failed.length > 0 ? { failed } : {}), ...(remaining.length > 0 ? { remaining } : {}),
+    ...(success ? {} : { failureCode: 'ATTACHMENTS_UNUSABLE' }),
+  });
+}
+
 /** Attached decks, in order, as the slides_url of the call's IMPORT_SLIDES steps that name no web link of their own. */
 function fillSlidesUrls(input: Record<string, unknown>, decks: string[]): void {
   if (decks.length === 0) return;
@@ -1766,6 +1787,7 @@ export function removedAutonomousToolMessage(name: string): string {
 
 /** The tools tools/list offers (`surface`: LeveaClientConfig.surface). */
 export function listedTools(surface?: LeveaSurface): typeof TOOLS {
+  if (surface === 'chatgpt') return chatgptTools(TOOLS, FILES_PROP.files!);
   return surface === 'editing' ? editingTools(TOOLS) : TOOLS;
 }
 
@@ -1812,22 +1834,23 @@ export interface LeveaMcpServer {
  * run the process and cannot set its environment.
  * `firstStep`: the hosting service's first step for a user with no video yet
  * (LeveaClientConfig.firstStep), added to the instructions after the loop.
- * `surface`: 'editing' serves the editing-only tools (editing.ts).
+ * `surface`: 'editing' serves the editing-only tools (editing.ts), 'chatgpt'
+ * one tool per operation (chatgpt.ts).
  */
 export function createLeveaMcpServer(opts: { localFiles?: boolean; hosted?: boolean; firstStep?: string | undefined; surface?: LeveaSurface | undefined } = {}): LeveaMcpServer {
-  const editing = opts.surface === 'editing';
+  const { surface } = opts;
   const tools = listedTools(opts.surface);
-  const toolNames: ReadonlySet<string> = editing ? new Set(tools.map((t) => t.name)) : TOOL_NAMES;
+  const toolNames: ReadonlySet<string> = surface ? new Set(tools.map((t) => t.name)) : TOOL_NAMES;
   const server = new Server(
     { name: 'levea-mcp-server', version: PKG_VERSION },
-    { capabilities: { tools: {} }, instructions: editing ? EDITING_INSTRUCTIONS : mcpInstructions(opts.firstStep) }
+    { capabilities: { tools: {} }, instructions: surface === 'chatgpt' ? CHATGPT_INSTRUCTIONS : surface === 'editing' ? EDITING_INSTRUCTIONS : mcpInstructions(opts.firstStep) }
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: tools as Tool[] }));
 
   server.setRequestHandler(CallToolRequestSchema, async (req: any, extra: any) => {
     const name = req.params.name;
-    if (editing && !toolNames.has(name)) {
+    if (surface && !toolNames.has(name)) {
       throw new McpError(ErrorCode.InvalidParams, `Unknown tool "${String(name)}". This server offers: ${[...toolNames].join(', ')}.`);
     }
     if (typeof name === 'string' && REMOVED_AUTONOMOUS_TOOL_NAMES.has(name)) return fail(removedAutonomousToolMessage(name), undefined, 'TOOL_REMOVED');
@@ -1861,8 +1884,11 @@ export function createLeveaMcpServer(opts: { localFiles?: boolean; hosted?: bool
       ctx.progress = (message: string) => { n++; void notify(n, undefined, message).catch(() => undefined); };
     }
     try {
-      const call = editing ? toDefaultCall(name, args) : { name, args };
-      return await dispatch(call.name, call.args, ctx);
+      const call = surface === 'chatgpt' ? toChatgptCall(tools.find((t) => t.name === name)!, args)
+        : surface === 'editing' ? toDefaultCall(name, args) : { name, args };
+      const result = surface === 'chatgpt' && call.name === UPLOAD_TOOL ? await uploadAttachedFiles(call.args.files, ctx)
+        : await dispatch(call.name, call.args, ctx);
+      return surface === 'chatgpt' ? chatgptReply(name, result) : result;
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       return fail(`❌ ${msg}`, undefined, errorCode(err));
