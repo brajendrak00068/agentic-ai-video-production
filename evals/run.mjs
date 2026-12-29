@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { randomUUID } from 'node:crypto';
 import { CASES } from './cases.mjs';
 import { JOBS, SAMPLE } from './jobs.mjs';
 import { askedProblems, callCost, jobProblems, projectOf, scoreCase } from './score.mjs';
@@ -32,9 +33,9 @@ const lookupPrompt = (ask) => `Use the Levea tools to look up how to do this in 
   + 'Only look it up: do not create a project, edit or export anything, and use no other tools. '
   + 'End with one line naming the single action you would run, exactly like this: ACTION: ACTION_NAME';
 
-const editPrompt = (ask, projectId) => `Use the Levea tools. ${projectId
+const editPrompt = (ask, video, projectId) => `Use the Levea tools. ${projectId
   ? `Work in the existing project ${projectId}`
-  : `Take this video in a new project of its own (new_project: true): ${SAMPLE}`}. The job: ${ask}. `
+  : `Take this video in a new project of its own (new_project: true): ${video}`}. The job: ${ask}. `
   + 'My answer to any question is "ok, use your defaults". Check how it looks and fix problems. '
   + 'Do not export. Use only the Levea tools, no shell and no files.';
 
@@ -59,20 +60,20 @@ const forwarded = Object.fromEntries(Object.entries(process.env).filter(([k]) =>
 const AGENTS = {
   claude: (dir, log, text) => {
     const config = path.join(dir, 'mcp.json');
-    fs.writeFileSync(config, JSON.stringify({ mcpServers: { levea: { command: process.execPath, args: [recorder, server, log] } } }));
+    fs.writeFileSync(config, JSON.stringify({ mcpServers: { levea: { command: process.execPath, args: [recorder, server, log, suite] } } }));
     return ['claude', ['-p', text, '--strict-mcp-config', '--mcp-config', config, '--allowedTools', 'mcp__levea',
       '--disallowedTools', 'Bash', 'Write', 'Edit', 'WebFetch', 'WebSearch', 'Agent']];
   },
   codex: (dir, log, text) => ['codex', ['exec', '--ignore-user-config', '--ephemeral', '--skip-git-repo-check', '-s', 'read-only',
     '-c', `mcp_servers.levea.command=${JSON.stringify(process.execPath)}`,
-    '-c', `mcp_servers.levea.args=${JSON.stringify([recorder, server, log])}`,
+    '-c', `mcp_servers.levea.args=${JSON.stringify([recorder, server, log, suite])}`,
     '-c', `mcp_servers.levea.env_vars=${JSON.stringify(Object.keys(forwarded))}`,
     '-c', 'mcp_servers.levea.default_tools_approval_mode="approve"', text]],
   gemini: (dir, log, text) => {
     fs.mkdirSync(path.join(dir, '.gemini'));
     const env = Object.fromEntries(Object.keys(forwarded).map((k) => [k, `$${k}`]));
     fs.writeFileSync(path.join(dir, '.gemini/settings.json'),
-      JSON.stringify({ mcpServers: { levea: { command: process.execPath, args: [recorder, server, log], env, trust: true } } }));
+      JSON.stringify({ mcpServers: { levea: { command: process.execPath, args: [recorder, server, log, suite], env, trust: true } } }));
     return ['gemini', ['--allowed-mcp-server-names', 'levea', '--skip-trust', '-y', '-p', text]];
   },
 };
@@ -92,7 +93,10 @@ function runAgent(agent, text) {
     const timer = setTimeout(() => { timedOut = true; process.kill(-child.pid, 'SIGTERM'); }, CASE_LIMIT_MS);
     child.stdout.on('data', (d) => { output += d; });
     child.stderr.on('data', (d) => { errors += d; });
+    let finished = false;
     const finish = (code, failure) => {
+      if (finished) return;
+      finished = true;
       clearTimeout(timer);
       const lines = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
       fs.rmSync(dir, { recursive: true, force: true });
@@ -114,7 +118,8 @@ async function runCase(agent, testCase) {
   const run = await runAgent(agent, lookupPrompt(testCase.ask));
   const result = { agent, ...scoreCase(testCase, run.output, run.calls), seconds: run.seconds };
   // Not installed, not signed in, out of time: not a verdict on the tools.
-  const broken = run.broken ?? (run.timedOut ? 'time limit' : result.action === null ? run.exitError : undefined);
+  const broken = run.broken ?? (run.timedOut ? 'time limit' : run.exitError);
+  if (run.calls.some(c => c.tool === 'blocked')) result.pass = false;
   return broken ? { ...result, pass: false, inconclusive: broken } : result;
 }
 
@@ -123,15 +128,17 @@ async function runJob(agent, job) {
   let projectId;
   let given;
   let before;
+  // Its own address: the server runs identical calls made at the same time once, and two runs would share a project.
+  const video = `${SAMPLE}&run=${randomUUID()}`;
   let run = { calls: [], seconds: 0 };
   try {
     if (job.setup) {
-      given = (await levea('source_map', { video_url: SAMPLE, new_project: true })).projectId;
+      given = (await levea('source_map', { video_url: video, new_project: true })).projectId;
       projectId = given;
       await levea('execute_batch', { project_id: given, actions: job.setup });
       before = await sceneOf(given);
     }
-    run = await runAgent(agent, editPrompt(job.ask, given));
+    run = await runAgent(agent, editPrompt(job.ask, video, given));
     projectId = given ?? projectOf(run.calls);
     const result = { agent, id: job.id, projectId: projectId ?? null, ...callCost(run.calls), seconds: run.seconds };
     if (run.broken) return { ...result, pass: false, inconclusive: run.broken };
@@ -154,6 +161,9 @@ const agents = option('agents', 'claude,codex,gemini').split(',');
 const only = option('cases', '').split(',').filter(Boolean);
 const all = suite === 'edit' ? JOBS : CASES;
 const cases = only.length > 0 ? all.filter((c) => only.includes(c.id)) : all;
+if (!agents.length || agents.some(a => !Object.hasOwn(AGENTS, a)) || new Set(agents).size !== agents.length || !cases.length) {
+  throw new Error('Select distinct supported agents and at least one case');
+}
 const trials = Math.max(1, Number(option('trials', '1')) || 1);
 const queue = Array.from({ length: trials }, () => cases.flatMap((c) => agents.map((a) => [a, c]))).flat();
 const results = [];
