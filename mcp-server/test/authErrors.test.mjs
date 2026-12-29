@@ -34,7 +34,7 @@ async function callTool(name, args, status, body) {
       send({ jsonrpc: '2.0', method: 'notifications/initialized' });
       send({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name, arguments: args } });
     });
-    return { isError: result.isError === true, text: (result.content || []).map((c) => c.text || '').join('\n') };
+    return { isError: result.isError === true, code: result.structuredContent?.failureCode, text: (result.content || []).map((c) => c.text || '').join('\n') };
   } finally {
     child.kill();
     backend.close();
@@ -42,8 +42,9 @@ async function callTool(name, args, status, body) {
 }
 
 test('a 403 reports the server\'s reason and never calls the key invalid', async () => {
-  const r = await callTool('transcribe_asset', { fileName: 'someone-else/clip.mp4' }, 403, { success: false, error: 'Unauthorized — you do not own this file' });
+  const r = await callTool('transcribe_asset', { fileName: 'someone-else/clip.mp4' }, 403, { success: false, error: 'Unauthorized — you do not own this file', failureCode: 'FILE_NOT_OWNED' });
   assert.equal(r.isError, true);
+  assert.equal(r.code, 'FILE_NOT_OWNED');
   assert.ok(r.text.includes('HTTP 403'), r.text);
   assert.ok(r.text.includes('you do not own this file'), r.text);
   assert.ok(!r.text.includes('invalid or revoked'), r.text);
@@ -53,6 +54,7 @@ test('a 403 reports the server\'s reason and never calls the key invalid', async
 test('a 403 for a missing subscription says so', async () => {
   const r = await callTool('list_projects', {}, 403, { success: false, error: 'No active subscription. Please upgrade your plan.', code: 'SUBSCRIPTION_REQUIRED' });
   assert.equal(r.isError, true);
+  assert.equal(r.code, 'SUBSCRIPTION_REQUIRED');
   assert.ok(r.text.includes('No active subscription'), r.text);
   assert.ok(!r.text.includes('invalid or revoked'), r.text);
 });
@@ -60,6 +62,7 @@ test('a 403 for a missing subscription says so', async () => {
 test('a 401 is still the refused-key error', async () => {
   const r = await callTool('transcribe_asset', { fileName: 'mine/clip.mp4' }, 401, { success: false, error: 'Invalid API key' });
   assert.equal(r.isError, true);
+  assert.equal(r.code, 'API_KEY_REJECTED');
   assert.ok(r.text.includes('invalid or revoked'), r.text);
   assert.ok(r.text.includes('Do not retry with the same key'), r.text);
 });
