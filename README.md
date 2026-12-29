@@ -223,6 +223,20 @@ Through the direct tools your agent reaches **210+ editing actions**, **read and
 <sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.20); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
+### What each tool may do
+
+No tool buys anything, sends a message or publishes a post. Exports and AI generations count toward your Levea plan. These labels come from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`), so your agent can ask before it changes something. To let an agent look but not edit, sign in with read-only access (OAuth scope `levea:read`).
+
+<!-- surface:start name=tool-access -->
+| Access | Tools | What it means |
+| --- | --- | --- |
+| **Read** (17) | `search_tools`, `get_action_schema`, `timeline_view`, `render_preview`, `search_skills`, `load_skill`, `read_skill_resource`, `list_shader_effects`, `check_job_status`, `check_task_status`, `list_caption_templates`, `list_brand_kits`, `get_brand_kit`, `list_projects`, `get_project`, `list_assets`, `editor_health` | Returns information. Changes nothing in your account. |
+| **Write** (14) | `source_map`, `execute_action`, `execute_batch`, `save_skill`, `create_shader_effect`, `apply_shader_effect`, `apply_caption_template`, `save_caption_template`, `save_current_caption_template`, `create_brand_kit`, `update_brand_kit`, `create_project`, `asset_upload_url`, `transcribe_asset` | Creates or changes something. Edits made with `execute_action` / `execute_batch` are saved as versions you can go back to; `delete_variant` inside them is permanent and runs only with `confirm_destructive: true`. A save under a name you already use replaces that item. |
+| **Sensitive write** (6) | `delete_skill`, `delete_shader_effect`, `delete_caption_template`, `delete_brand_kit`, `delete_project`, `delete_asset` | Deletes a stored item for good. Ask the user every time. |
+
+<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.20); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
+<!-- surface:end -->
+
 How to call them well (the loop, long calls, history, errors): the [Agent guide](./mcp-server/README.md#agent-guide), also in [`llms.txt`](./llms.txt).
 
 **Read tools** (run inside `execute_batch` / `execute_action`):

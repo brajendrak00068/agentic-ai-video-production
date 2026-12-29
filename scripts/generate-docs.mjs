@@ -74,6 +74,19 @@ function fill(template, file) {
 }
 const agentGuide = () => fill(read('scripts/templates/agent-guide.md'), 'scripts/templates/agent-guide.md').trim();
 
+// Access level of a tool, from its own annotations. A sensitive write removes a
+// stored item for good; every tool that does so is a destructive delete_* tool.
+const ACCESS_LEVELS = [
+  { id: 'read', label: 'Read', meaning: 'Returns information. Changes nothing in your account.' },
+  { id: 'write', label: 'Write', meaning: 'Creates or changes something. Edits made with `execute_action` / `execute_batch` are saved as versions you can go back to; `delete_variant` inside them is permanent and runs only with `confirm_destructive: true`. A save under a name you already use replaces that item.' },
+  { id: 'sensitive', label: 'Sensitive write', meaning: 'Deletes a stored item for good. Ask the user every time.' },
+];
+function accessOf(t) {
+  const a = t.annotations || {};
+  if (a.readOnlyHint) return 'read';
+  return a.destructiveHint && t.name.startsWith('delete_') ? 'sensitive' : 'write';
+}
+
 // ── Block renderers ─────────────────────────────────────────────────────────
 const BLOCKS = {
   // One line: version and counts.
@@ -89,6 +102,18 @@ const BLOCKS = {
     ...TOOL_GROUPS.map((g) => `| **${g.label}** | ${list(groupTools(g))} |`),
     '',
     `${S.defaultNames.length} tools. Read tools such as \`timeline_view\`, \`list_layers\`, \`query_transcript\` and \`measure_audio\` also run inside \`execute_batch\` / \`execute_action\`; \`search_tools\` lists them.`,
+    '',
+    generatedNote('the table'),
+  ].join('\n'),
+
+  // Every tool by what it may do: read, write or sensitive write.
+  'tool-access': () => [
+    '| Access | Tools | What it means |',
+    '| --- | --- | --- |',
+    ...ACCESS_LEVELS.map((l) => {
+      const names = S.allNames.filter((n) => accessOf(tool(n)) === l.id);
+      return `| **${l.label}** (${names.length}) | ${list(names)} | ${l.meaning} |`;
+    }),
     '',
     generatedNote('the table'),
   ].join('\n'),
@@ -143,7 +168,7 @@ const BLOCKS = {
 
 // ── Which file carries which blocks (a missing marker fails the check) ──────
 const BLOCK_FILES = {
-  'README.md': ['surface-summary', 'tool-groups'],
+  'README.md': ['surface-summary', 'tool-groups', 'tool-access'],
   'AGENTS.md': ['surface-summary'],
   'mcp-server/README.md': ['surface-summary', 'tool-groups', 'tool-reference', 'agent-guide'],
   'mcp-server/llms-install.md': ['surface-summary', 'tool-groups'],
