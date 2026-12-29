@@ -27,5 +27,21 @@ LEVEA_API_KEY=lc_... node evals/run.mjs --suite edit --agents claude --cases cap
 
 - The CLIs must be installed and signed in. The runs use your own model quota, so this is run by hand, not in CI.
 - `LEVEA_API_URL` tests another server and `LEVEA_MCP_SERVER` another build. `--out results.json` keeps the results, to compare two versions.
-- A case passes when the agent used the tools and named an accepted action (`cases.mjs`). A run that hit a rate limit, the time limit or never connected is **inconclusive**, not a failure.
+- A lookup passes when a successful discovery response contains the accepted action the agent named (`cases.mjs`). A run that hit a rate limit, the time limit or never connected is **inconclusive**, not a failure.
 - "Repeated" counts identical calls sent twice, usually a sign that an answer was too long for the agent to read. Clients pass the model either an answer's text or its structured copy, so both sizes are reported.
+
+## Improve discovery on dev
+
+Use a clean checkout with dependencies installed and signed-in clients. Supply the dev API key in the environment. Start with a single client to limit quota.
+
+```bash
+LEVEA_API_URL=https://dev.livecore.ai node evals/run.mjs --optimize --agents codex --out /tmp/discovery.json
+```
+
+The runner groups repeated calls and wrong answers across two trials per development case. Two observations trigger a proposal of up to three reviewed search terms. Only those terms can enter the provider description. It never inserts prompts, model text or answer keys. No terms qualify on a clean run.
+
+It builds a detached candidate, regenerates the snapshot and docs, and runs the package tests. Then it compares both builds on ten separate questions twice, reversing order. Budget up to 60 CLI sessions per client. These public paraphrases test transfer within known tasks. Rotate them before drawing wider conclusions.
+
+A candidate needs two additional passes or two fewer repeated calls for at least one client. Any lost pass, increased per-client total calls, errors, repeats or response KB, or missing evidence from an inconclusive trial blocks the patch. This is a review threshold, not statistical proof. The report contains case IDs, aggregate proposal evidence, paired metrics and the eligible diff. Raw calls stay in short-lived local recorder files. Use a private output path outside the checkout.
+
+Add `--draft-pr` to push a new branch and open a draft only after the comparison passes. Requires GitHub CLI, git credentials and the canonical repository as origin. No automatic merge, release or production access. Lookup recording allows only discovery and schema calls. Whole edits remain separate. This command runs on demand and does not collect customer traffic.
