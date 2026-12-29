@@ -54,6 +54,7 @@
         "logoDark": "./assets/logo-dark.png"
       },
       "review": {
+        "demo_recording_url": "https://assets.livecore.ai/landing/samples/review/levea-chatgpt-demo.mp4",
         "test_cases": {
           "positive": [
             {
