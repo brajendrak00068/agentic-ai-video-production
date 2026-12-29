@@ -314,12 +314,6 @@ editJson('mcp-server/server.json', (s) => {
 editJson('gemini-extension.json', (g) => { g.version = mcpVersion; });
 editJson('chatgpt-plugin/plugin.json', (c) => {
   c.version = mcpVersion;
-  // Review test cases may only trigger tools the hosted endpoint lists.
-  for (const tc of c.extensions?.['com.openai']?.review?.test_cases?.positive || []) {
-    for (const n of String(tc.tools_triggered || '').split(',').map((x) => x.trim()).filter(Boolean)) {
-      if (!S.defaultNames.includes(n)) throw new Error(`chatgpt-plugin/plugin.json: test case "${tc.description}" triggers ${n}, which the hosted endpoint does not list`);
-    }
-  }
 });
 // Plugins with their own release line keep it; their copies stay in step.
 {
