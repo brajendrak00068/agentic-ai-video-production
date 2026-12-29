@@ -89,6 +89,15 @@ test('tool counts in docs are the snapshot\'s, and no doc puts a number on the c
   assert.deepEqual(problems, []);
 });
 
+test('the ChatGPT plugin connects to its own surface, and its review cases trigger only tools listed there', () => {
+  const plugin = JSON.parse(read('chatgpt-plugin/plugin.json')).extensions['com.openai'];
+  assert.ok(JSON.parse(read('chatgpt-plugin/mcp.json')).mcpServers.levea.url.endsWith('/api/v1/misc/mcp-chatgpt'));
+  const names = new Set(listedTools('chatgpt').map((t) => t.name));
+  const { positive, negative } = plugin.review.test_cases;
+  assert.deepEqual([positive.length, negative.length], [5, 3]);
+  for (const tc of positive) for (const n of tc.tools_triggered.split(', ')) assert.ok(names.has(n), `"${tc.description}" triggers ${n}`);
+});
+
 test('manifests carry the package version and, where they list tools, the default list', () => {
   const v = S.version;
   const manifest = JSON.parse(read('mcp-server/manifest.json'));

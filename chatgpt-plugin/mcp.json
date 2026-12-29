@@ -3,7 +3,7 @@
   "mcpServers": {
     "levea": {
       "type": "streamable-http",
-      "url": "https://api.livecore.ai/api/v1/misc/mcp",
+      "url": "https://api.livecore.ai/api/v1/misc/mcp-chatgpt",
       "extensions": {
         "com.openai": {
           "auth": {
