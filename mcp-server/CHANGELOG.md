@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.8.21
+
+### A surface with one tool per operation, for the ChatGPT / Codex directory
+- `LeveaClientConfig.surface: 'chatgpt'` (hosted servers) serves each edit as its own tool (`trim_layer`, `generate_captions`, `vertical_reframe`, `export_video`, …) with its own closed input. `execute_action`, `execute_batch`, `search_tools`, `get_action_schema`, the playbooks and the custom shader tools are not there: OpenAI's plugin guidelines do not accept an action search with a generic executor. A field a tool does not declare is refused before anything is sent.
+- `import_video` takes a URL or files attached to the chat; `upload_attached_files` returns a URL for each further attached file.
+- Every tool states all three hints, and account and trace ids are left out of replies.
+- The default and editing surfaces are unchanged.
+
 ## 0.8.20
 
 ### Every refused call says why in a typed code
