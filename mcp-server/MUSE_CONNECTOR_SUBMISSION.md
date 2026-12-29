@@ -14,7 +14,7 @@ else is paste-ready.
 | MCP server (<!-- surface:start name=tool-counts -->37 tools<!-- surface:end -->) | ✅ Published: npm `levea-mcp-server`, registry `io.github.brajendrak00068/levea-mcp-server` |
 | Hosted Streamable HTTP transport (multi-tenant, per-request auth) | ✅ In production via misc-service `src/routes/mcp.routes.ts` (serves this package's 37 default tools); `levea-mcp-http-server` binary added for self-host parity |
 | **Public hosted endpoint** | ✅ **LIVE** — `https://api.livecore.ai/api/v1/misc/mcp` (Streamable HTTP; OAuth 2.1 + API-key Bearer; RFC 9728 challenge verified 2026-11-05) |
-| OAuth 2.1 | ✅ Built-in authorization server (`McpOAuthService.ts`), scope `levea`; read-only-scope note in §5 |
+| OAuth 2.1 | ✅ Built-in authorization server (`McpOAuthService.ts`), scopes `levea` and `levea:read` (read-only), see §5 |
 | Backend API | ✅ Live: `https://api.livecore.ai/api/v1/misc/openclaw/v1/*` |
 | Per-user auth | ✅ `LEVEA_API_KEY` → `Authorization: Bearer <key>`; no shared key in hosted mode (scoped config never reads env) |
 | Async job pattern (§1.1 "preserve progress") | ✅ export `jobId`→`check_job_status`; a direct call that outlives the request answers `status:"running"` with a `taskId` (`dc_…`)→`check_task_status`; an identical resend waits for the running call and is never applied twice |
@@ -151,11 +151,9 @@ stateless (POST only; GET/DELETE → 405 by design).
 metadata at `/.well-known/oauth-protected-resource/api/v1/misc/mcp`; RFC 9728 challenge
 on 401) — preferred — or `Authorization: Bearer <LEVEA_API_KEY>`; alternates
 `x-levea-api-key` header / `?apiKey=` query for URL registries. Test credentials: see §6.
-**Scopes:** single OAuth scope `levea` covering the tools below. Read-only scope option
-(guidelines §3.1): not offered today. Mitigation for review: Muse asks on first use for
-every write and on every use for sensitive writes, and every edit is saved as a version
-that `UNDO` / `restore_version` revert. `[VERIFY: ship a levea.readonly scope before submission, or
-answer this in review.]`
+**Scopes:** `levea` (full access, the tools below) and `levea:read` (read-only access,
+guidelines §3.1: a write is refused with `READ_ONLY_OAUTH_SCOPE`). Every edit is saved as
+a version that `UNDO` / `restore_version` revert.
 **Rate limits:** `[VERIFY: current per-key limits]`. Long-running operations use the async
 job pattern instead of repeated calls; clients are instructed to poll, never re-invoke.
 
