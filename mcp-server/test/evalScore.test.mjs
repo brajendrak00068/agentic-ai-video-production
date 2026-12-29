@@ -11,7 +11,7 @@ test('the last ACTION line is the answer, whatever its markdown', () => {
 });
 
 test('a case passes on an accepted action found with the tools, and counts repeated calls', () => {
-  const calls = [call('search_tools', { query: 'title' }, 6000), call('search_tools', { query: 'title' }, 6000), call('get_action_schema', {}, 500, true)];
+  const calls = [{ ...call('search_tools', { query: 'title' }, 6000), evidence: ['TITLE_CARD'] }, call('search_tools', { query: 'title' }, 6000), call('get_action_schema', {}, 500, true)];
   const r = scoreCase(testCase, 'ACTION: TITLE_CARD', calls);
   assert.deepEqual([r.pass, r.calls, r.errors, r.repeated, r.textKB, r.structuredKB, r.largestKB], [true, 3, 1, 1, 13, 25, 12]);
   assert.equal(scoreCase(testCase, 'ACTION: CREATE_LAYER', calls).pass, false);
@@ -32,4 +32,10 @@ test('an edit is judged on its shape, length and checks, and an unmeasured check
   assert.deepEqual(jobProblems(job, verified([good[0]])), ['faces_unobstructed was not measured']);
   assert.equal(jobProblems(job, verified(good, { canvas: { width: 1920, height: 1080 }, duration: 30 })).length, 2);
   assert.ok(jobProblems(job, {}).length >= 3, 'no reply is never a pass');
+});
+
+test('unrelated and unsuccessful calls do not establish discovery', () => {
+  for (const c of [call('source_map', {}), { ...call('search_tools', {}), evidence: ['UPDATE_LAYER'] }, { ...call('search_tools', {}, 1, true), evidence: ['TITLE_CARD'] }]) {
+    assert.equal(scoreCase(testCase, 'ACTION: TITLE_CARD', [c]).pass, false);
+  }
 });

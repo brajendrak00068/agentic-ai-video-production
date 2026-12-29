@@ -53,7 +53,7 @@ export function scoreCase(testCase, output, calls) {
   const action = namedAction(output);
   return {
     id: testCase.id,
-    pass: calls.length > 0 && action !== undefined && testCase.accept.includes(action),
+    pass: calls.some(c => !c.error && ['search_tools', 'get_action_schema'].includes(c.tool) && c.evidence?.includes(action)) && action !== undefined && testCase.accept.includes(action),
     action: action ?? null,
     ...callCost(calls),
   };
