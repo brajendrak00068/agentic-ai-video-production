@@ -3,9 +3,10 @@
 // each case (--suite lookup, nothing is edited), or to make a whole edit that Levea's own checks then judge (--suite edit,
 // nothing is exported). Reports the verdicts and what each cost.
 //
-//   LEVEA_API_KEY=… node evals/run.mjs [--suite lookup|edit] [--agents claude,codex,gemini] [--cases id,id] [--jobs n]
+//   LEVEA_API_KEY=… node evals/run.mjs [--suite lookup|edit] [--agents claude,codex,gemini] [--cases id,id] [--jobs n] [--trials n]
 //                                      [--out results.json] [--keep]
 //
+// --trials repeats every case: agents vary, so one pass is not proof. A case counts as reliable only when every trial passed.
 // LEVEA_API_URL picks another server. LEVEA_MCP_SERVER picks another build (default mcp-server/dist/index.js).
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -14,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CASES } from './cases.mjs';
 import { JOBS, SAMPLE } from './jobs.mjs';
-import { callCost, jobProblems, projectOf, scoreCase } from './score.mjs';
+import { askedProblems, callCost, jobProblems, projectOf, scoreCase } from './score.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const option = (name, fallback) => {
@@ -49,6 +50,8 @@ async function levea(tool, params) {
   if (!response.ok || reply.success === false) throw new Error(`${tool}: HTTP ${response.status} ${reply.failureCode ?? ''} ${String(reply.message ?? reply.error ?? '').slice(0, 200)}`);
   return reply;
 }
+
+const sceneOf = async (projectId) => (await levea('execute_action', { project_id: projectId, action: 'timeline_view', params: {}, include_scene: true })).scene;
 
 const forwarded = Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith('LEVEA_') && k !== 'LEVEA_MCP_SERVER'));
 
@@ -119,12 +122,14 @@ async function runCase(agent, testCase) {
 async function runJob(agent, job) {
   let projectId;
   let given;
+  let before;
   let run = { calls: [], seconds: 0 };
   try {
     if (job.setup) {
       given = (await levea('source_map', { video_url: SAMPLE, new_project: true })).projectId;
       projectId = given;
       await levea('execute_batch', { project_id: given, actions: job.setup });
+      before = await sceneOf(given);
     }
     run = await runAgent(agent, editPrompt(job.ask, given));
     projectId = given ?? projectOf(run.calls);
@@ -132,7 +137,9 @@ async function runJob(agent, job) {
     if (run.broken) return { ...result, pass: false, inconclusive: run.broken };
     if (run.calls.length === 0) return { ...result, pass: false, inconclusive: run.exitError ?? 'the agent used no Levea tool' };
     if (!projectId) return { ...result, pass: false, problems: ['it made no project'] };
-    const problems = jobProblems(job, await levea('execute_action', { project_id: projectId, action: 'VERIFY_EDIT', params: {} }));
+    const scene = await sceneOf(projectId);
+    const problems = [...askedProblems(job, scene, before),
+      ...jobProblems(job, await levea('execute_action', { project_id: projectId, action: 'VERIFY_EDIT', params: {} }))];
     if (run.timedOut) problems.unshift(`not finished after ${CASE_LIMIT_MS / 60_000} min`);
     return { ...result, pass: problems.length === 0, problems };
   } catch (e) {
@@ -147,7 +154,8 @@ const agents = option('agents', 'claude,codex,gemini').split(',');
 const only = option('cases', '').split(',').filter(Boolean);
 const all = suite === 'edit' ? JOBS : CASES;
 const cases = only.length > 0 ? all.filter((c) => only.includes(c.id)) : all;
-const queue = cases.flatMap((c) => agents.map((a) => [a, c]));
+const trials = Math.max(1, Number(option('trials', '1')) || 1);
+const queue = Array.from({ length: trials }, () => cases.flatMap((c) => agents.map((a) => [a, c]))).flat();
 const results = [];
 await Promise.all(Array.from({ length: Number(option('jobs', suite === 'edit' ? '1' : '3')) }, async () => {
   for (let next = queue.shift(); next; next = queue.shift()) {
@@ -163,6 +171,10 @@ for (const agent of agents) {
   const judged = mine.filter((r) => !r.inconclusive);
   const sum = (key) => judged.reduce((n, r) => n + r[key], 0);
   console.log(`${agent}: ${judged.filter((r) => r.pass).length}/${judged.length} right${mine.length > judged.length ? `, ${mine.length - judged.length} inconclusive` : ''}, ${sum('calls')} calls, ${sum('errors')} errors, ${sum('repeated')} repeated, text ${sum('textKB')} KB, structured ${sum('structuredKB')} KB, ${sum('seconds')} s`);
+  if (trials > 1) {
+    const every = cases.filter((c) => mine.filter((r) => r.id === c.id).every((r) => r.pass));
+    console.log(`${agent}: ${every.length}/${cases.length} right in all ${trials} trials`);
+  }
 }
 const out = option('out');
 if (out) fs.writeFileSync(out, JSON.stringify(results, null, 2));

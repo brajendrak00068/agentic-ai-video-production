@@ -19,6 +19,8 @@ LEVEA_API_KEY=lc_... node evals/run.mjs --suite edit --agents claude --cases cap
 ```
 
 - The saved project is judged by `VERIFY_EDIT`, not by what the agent says: the head clear of text, the ending on a finished sentence, the text readable, the shape and length asked for.
+- The saved project must also hold what was asked for: exactly 9:16 or 16:9, captions, the title with its words, its time and its place, and in the fix job nothing else changed.
+- `--trials 3` runs every case three times and also reports the cases that passed every time. Agents vary: one pass is not proof.
 - An edit not finished in 12 minutes fails.
 - It edits in your account and uses your plan. Nothing is exported, and each project is deleted afterwards; `--keep` keeps them so you can watch the result.
 - One edit runs at a time by default. All five on three agents can take over an hour.
