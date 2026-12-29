@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.8.22
+
+### ChatGPT shows the preview frames
+- On the ChatGPT surface, `render_preview` opens a card with the rendered frames and their times. ChatGPT shows no image a tool returns, so the user saw only text before.
+- The other surfaces are unchanged.
+
 ## 0.8.21
 
 ### A surface with one tool per operation, for the ChatGPT / Codex directory

@@ -200,7 +200,7 @@ Useful things to know:
 Through the direct tools your agent reaches **210+ editing actions**, **read and inspection tools**, and **200+ craft skills**.
 
 <!-- surface:start name=surface-summary -->
-`levea-mcp-server` 0.8.21 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
+`levea-mcp-server` 0.8.22 lists **37 tools** — the same on the hosted endpoint and with `npx -y levea-mcp-server`. Your agent plans the edit and the direct tools run it: `search_tools` → `source_map` → `execute_batch` → `render_preview` → `VERIFY_EDIT` → `EXPORT_VIDEO`.
 <!-- surface:end -->
 
 <!-- surface:start name=tool-groups -->
@@ -220,7 +220,7 @@ Through the direct tools your agent reaches **210+ editing actions**, **read and
 
 37 tools. Read tools such as `timeline_view`, `list_layers`, `query_transcript` and `measure_audio` also run inside `execute_batch` / `execute_action`; `search_tools` lists them.
 
-<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.21); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
+<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.22); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
 ### What each tool may do
@@ -234,7 +234,7 @@ No tool buys anything, sends a message or publishes a post. Exports and AI gener
 | **Write** (14) | `source_map`, `execute_action`, `execute_batch`, `save_skill`, `create_shader_effect`, `apply_shader_effect`, `apply_caption_template`, `save_caption_template`, `save_current_caption_template`, `create_brand_kit`, `update_brand_kit`, `create_project`, `asset_upload_url`, `transcribe_asset` | Creates or changes something. Edits made with `execute_action` / `execute_batch` are saved as versions you can go back to; `delete_variant` inside them is permanent and runs only with `confirm_destructive: true`. A save under a name you already use replaces that item. |
 | **Sensitive write** (6) | `delete_skill`, `delete_shader_effect`, `delete_caption_template`, `delete_brand_kit`, `delete_project`, `delete_asset` | Deletes a stored item for good. Ask the user every time. |
 
-<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.21); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
+<sub>Generated from the tool snapshot in [`mcp-server/surface/`](https://github.com/brajendrak00068/agentic-ai-video-production/tree/main/mcp-server/surface) (`levea-mcp-server` 0.8.22); edit the table by changing the server or `scripts/`, then run `npm run docs:generate` in `mcp-server/`.</sub>
 <!-- surface:end -->
 
 How to call them well (the loop, long calls, history, errors): the [Agent guide](./mcp-server/README.md#agent-guide), also in [`llms.txt`](./llms.txt).

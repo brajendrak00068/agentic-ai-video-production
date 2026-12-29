@@ -108,3 +108,38 @@ test('account and trace ids are left out of a reply, in the text copy too', asyn
   const text = JSON.stringify(reply.result);
   assert.ok(text.includes('Demo') && !text.includes('someone@example.com'), text);
 });
+
+test('render_preview gives its frames to the card ChatGPT shows, and other surfaces get no card', async () => {
+  const uri = byName('render_preview')._meta.ui.resourceUri;
+  for (const t of tools) assert.equal(Boolean(t._meta?.ui), t.name === 'render_preview', t.name);
+  assert.ok(!JSON.stringify(listedTools('editing')).includes('ui://') && !JSON.stringify(listedTools()).includes('ui://'));
+
+  const image = { type: 'image', data: 'QUJD', mimeType: 'image/jpeg' };
+  const { reply } = await call('render_preview', { project_id: 'p', timestamps: [2] },
+    { success: true, message: 'ok', frames: [{ index: 1, timestamp: 2, base64: 'QUJD', mimeType: 'image/jpeg' }], mcpContent: [image] });
+  assert.deepEqual(reply.result._meta['levea/frames'], [{ data: 'QUJD', mimeType: 'image/jpeg', time: 2 }]);
+  assert.ok(!JSON.stringify(reply.result.structuredContent).includes('QUJD'));
+
+  const read = async (surface, method, params) => {
+    const s = http.createServer(async (req, res) => {
+      let b = ''; for await (const c of req) b += c;
+      return handleLeveaMcpHttpRequest(req, res, JSON.parse(b), { apiKey: 'test-key-123456', apiUrl: 'http://127.0.0.1:1', clientLabel: 'test', surface });
+    });
+    await new Promise((r) => s.listen(0, '127.0.0.1', r));
+    try {
+      const res = await fetch(`http://127.0.0.1:${s.address().port}/`, {
+        method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+      });
+      const text = await res.text();
+      const line = text.split('\n').find((l) => l.startsWith('data:'));
+      return JSON.parse(line ? line.slice(5) : text);
+    } finally { s.close(); }
+  };
+  assert.equal((await read('chatgpt', 'resources/list', {})).result.resources[0].uri, uri);
+  const card = (await read('chatgpt', 'resources/read', { uri })).result.contents[0];
+  assert.equal(card.mimeType, 'text/html;profile=mcp-app');
+  assert.ok(card.text.includes('levea/frames') && card._meta.ui.domain);
+  assert.ok((await read('chatgpt', 'resources/read', { uri: 'ui://other' })).error);
+  assert.ok((await read('editing', 'resources/list', {})).error);
+});

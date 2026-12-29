@@ -12,6 +12,7 @@
  *  - every tool states all three hints as true or false (6.3).
  * Tools the default surface has under the same name keep their input there.
  */
+import { FRAME_CARD_TOOL, FRAME_CARD_TOOL_META } from './frameCard';
 import { KEPT_TOOLS } from './editing';
 import type { LeveaTool } from './server';
 
@@ -517,8 +518,9 @@ export function chatgptTools(defaults: readonly LeveaTool[], filesProp: Schema):
     if (!base || !spec) throw new Error(`ChatGPT surface names unknown tool "${name}"`);
     const stated = STATED_FIELDS[name];
     const properties = Object.fromEntries(Object.entries(base.inputSchema.properties ?? {}).filter(([k]) => !spec.omit?.includes(k)));
-    return tool(name, { destructiveHint: false, ...spec.annotations }, spec.description, 
+    const listed = tool(name, { destructiveHint: false, ...spec.annotations }, spec.description,
       { ...base.inputSchema, properties: { ...properties, ...stated?.props }, ...(stated ? { required: [...stated.required] } : {}), additionalProperties: false });
+    return name === FRAME_CARD_TOOL ? { ...listed, _meta: { ...FRAME_CARD_TOOL_META } } : listed;
   });
   return [...own, ...actions, ...shared];
 }

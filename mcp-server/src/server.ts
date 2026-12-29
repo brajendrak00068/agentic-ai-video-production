@@ -26,6 +26,8 @@ import {
   CallToolRequestSchema,
   ErrorCode,
   ListToolsRequestSchema,
+  ListResourcesRequestSchema,
+  ReadResourceRequestSchema,
   McpError,
   type Tool,
   type ToolAnnotations,
@@ -68,6 +70,7 @@ import {
 export { runWithLeveaConfig, type LeveaClientConfig, type LeveaSurface } from './client';
 import type { LeveaSurface } from './client';
 import { CHATGPT_INSTRUCTIONS, chatgptReply, chatgptTools, toChatgptCall, UPLOAD_TOOL } from './chatgpt';
+import { FRAME_CARD_RESOURCE, FRAME_CARD_TOOL, FRAME_CARD_URI, frameCardContents, withFrameCard } from './frameCard';
 import { EDITING_INSTRUCTIONS, editingTools, toDefaultCall } from './editing';
 
 export const PKG_VERSION: string =
@@ -1843,10 +1846,17 @@ export function createLeveaMcpServer(opts: { localFiles?: boolean; hosted?: bool
   const toolNames: ReadonlySet<string> = surface ? new Set(tools.map((t) => t.name)) : TOOL_NAMES;
   const server = new Server(
     { name: 'levea-mcp-server', version: PKG_VERSION },
-    { capabilities: { tools: {} }, instructions: surface === 'chatgpt' ? CHATGPT_INSTRUCTIONS : surface === 'editing' ? EDITING_INSTRUCTIONS : mcpInstructions(opts.firstStep) }
+    { capabilities: { tools: {}, ...(surface === 'chatgpt' ? { resources: {} } : {}) }, instructions: surface === 'chatgpt' ? CHATGPT_INSTRUCTIONS : surface === 'editing' ? EDITING_INSTRUCTIONS : mcpInstructions(opts.firstStep) }
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: tools as Tool[] }));
+  if (surface === 'chatgpt') {
+    server.setRequestHandler(ListResourcesRequestSchema, async () => ({ resources: [FRAME_CARD_RESOURCE] }));
+    server.setRequestHandler(ReadResourceRequestSchema, async (req: any) => {
+      if (req.params.uri !== FRAME_CARD_URI) throw new McpError(ErrorCode.InvalidParams, `Unknown resource "${String(req.params.uri)}".`);
+      return { contents: [frameCardContents()] };
+    });
+  }
 
   server.setRequestHandler(CallToolRequestSchema, async (req: any, extra: any) => {
     const name = req.params.name;
@@ -1888,7 +1898,9 @@ export function createLeveaMcpServer(opts: { localFiles?: boolean; hosted?: bool
         : surface === 'editing' ? toDefaultCall(name, args) : { name, args };
       const result = surface === 'chatgpt' && call.name === UPLOAD_TOOL ? await uploadAttachedFiles(call.args.files, ctx)
         : await dispatch(call.name, call.args, ctx);
-      return surface === 'chatgpt' ? chatgptReply(name, result) : result;
+      if (surface !== 'chatgpt') return result;
+      const reply = chatgptReply(name, result);
+      return name === FRAME_CARD_TOOL ? withFrameCard(reply) : reply;
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       return fail(`❌ ${msg}`, undefined, errorCode(err));
