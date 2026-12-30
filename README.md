@@ -95,13 +95,24 @@
 
 | Version | Date | What changed |
 | :--- | :--- | :--- |
-| [**0.8.16**](./mcp-server/CHANGELOG.md#0816) | 2026-12-24 | The docs give current counts: 210+ actions, 200+ craft skills and 80 title-card templates. The tools are unchanged. |
-| [**0.8.15**](./mcp-server/CHANGELOG.md#0815) | 2026-12-23 | Agents ask one short brief with defaults you can accept with "ok". `execute_action` and `execute_batch` list `approved_quote` (hold an edit to the AI generations you agreed to) and `preview` (skip the picture check). A long call reports that it is still running instead of failing. |
-| [**0.8.14**](./mcp-server/CHANGELOG.md#0814) | 2026-12-20 | Agents settle a short brief before the first edit, and naming a platform sets the format. `asset_upload_url` takes files over 5 GB. |
+| [**0.8.22**](./mcp-server/CHANGELOG.md#0822) | 2026-12-29 | ChatGPT shows `render_preview`'s frames in a card. |
+| [**0.8.21**](./mcp-server/CHANGELOG.md#0821) | 2026-12-29 | A surface with one tool per operation for the ChatGPT / Codex directory. The default tools are unchanged. |
+| [**0.8.20**](./mcp-server/CHANGELOG.md#0820) | 2026-12-29 | Every refused call says why in a typed `failureCode`. |
 
-📋 **[Full changelog](./mcp-server/CHANGELOG.md)**, with every version and the [server-side changes](./mcp-server/CHANGELOG.md#server-side-hosted-changes-2026-12-07-to-2026-12-23). Server-side changes reach every client without an update.
+📋 **[Full changelog](./mcp-server/CHANGELOG.md)**, with every version and the [server-side changes](./mcp-server/CHANGELOG.md#server-side-hosted-changes-2026-12-24-to-2026-12-29). Server-side changes reach every client without an update.
 
-**Live on the hosted endpoint (2026-12-23):**
+**Live on the hosted endpoint (2026-12-29):**
+- **Slides in, video out:** `IMPORT_SLIDES` takes a PowerPoint, PDF or Google Slides deck.
+- **Exports that would come out broken are held:** `EXPORT_VIDEO` answers `EXPORT_DEFECTS_FOUND` and names the fix; `accept_defects` exports anyway.
+- **Beat effects:** `BEAT_EFFECT` puts text behind the person, freezes a cut-out, slows into the drop, or changes the look on the hit.
+- **Freeze and carry on:** `FREEZE_FRAME` can pause the picture and then continue the clip.
+- **Many files at once:** up to 100 uploads per request, and an `uploadPage` link the user can open to add files themselves.
+- **Clearer failures:** every direct call that fails gives a typed reason, and a title placed over a face says so in the reply.
+- **Natural voices by default**, ten podcast-clip caption styles, and a steadier vertical camera.
+
+<details>
+<summary><b>Live since 2026-12-23</b></summary>
+
 - **A new caption library:** 34 redesigned templates are now the default. Name no template and one is chosen from your footage and brief; older looks still work by name.
 - **A picture check after every edit:** each call that changes the scene also returns small rendered frames, and flags black frames, video that did not decode and layers nobody can see.
 - **Broken exports are refused, with the reason:** the finished file is checked for decode errors, wrong length, and black, frozen or silent stretches the render caused.
@@ -112,6 +123,8 @@
 - **Stage reels:** the speaker below, a designed stage above whose picture changes with the words (`composition: "footage_film"`, `mg_style: "stage_reel"`).
 - **Brand kits on direct edits:** pass `brand_kit_id` and the kit fills the styles you left unset.
 - **Files and links:** source files over 5 GB upload in parts, and finished exports come back as short download links that last 30 days.
+
+</details>
 
 <details>
 <summary><b>Earlier in December</b> (live since 2026-12-17)</summary>
@@ -152,7 +165,7 @@ Levea goes further across the whole workflow: it runs 2D and 3D motion graphics 
 | **Cloud computer vision models** | ⚠️ Shot detection and, in recent builds, Whisper transcription; no built-in face, speaker, hand or depth tracking workflow | ⚠️ Not part of the browser page; you add separate tools for transcription, mattes or tracking | ✅ **Dedicated cloud vision models**: face/speaker re-ID, 68-point face landmarks, full-body pose & hand tracking, video depth, hair-accurate AI matting, dense point tracking, scene OCR, shot detection, watermark inpainting, optical-flow slow-mo, 4× super-resolution & lip-sync |
 | **9:16 active-speaker reframe** | ❌ No active-speaker tracking: you set the crop yourself (`crop=ih*9/16:ih`), so a moving speaker can drift out of frame | ❌ You position and keyframe the crop yourself | ✅ **68-point face & active-mouth tracking per frame** + auto 2-up split-screen |
 | **3D camera tracking & hand tracking** | ⚠️ 2D stabilization (`deshake`, `vidstab`); no 3D camera solve or hand tracking | ❌ No 3D camera solve or hand tracking on footage | ✅ **3D camera solve, world-space 3D layer pinning**, hand palm tracking, 2D region tracker, non-destructive stabilizer (smoothed camera path, border-hiding zoom, rolling-shutter correction) & AI person mattes |
-| **Green screen & GPU VFX compositing** | ⚠️ `chromakey` with `despill`, 3D LUTs (`lut3d`) and `xfade` transitions; no light wrap or depth-aware bokeh, and you tune every filter by hand | ⚠️ CSS / WebGL effects and shader transitions; keying footage takes your own shader or a separate tool | ✅ **Cloud GPU compositor**: Keylight-grade despilled keying, two-stage Matte Choker, foreground Light Wrap, depth bokeh, AE distort & fractal noise/match-grain shaders, GPU VFX presets, 168 transitions, `.cube` 3D LUTs & always-on 180° shutter motion blur |
+| **Green screen & GPU VFX compositing** | ⚠️ `chromakey` with `despill`, 3D LUTs (`lut3d`) and `xfade` transitions; no light wrap or depth-aware bokeh, and you tune every filter by hand | ⚠️ CSS / WebGL effects and shader transitions; keying footage takes your own shader or a separate tool | ✅ **Cloud GPU compositor**: Keylight-grade despilled keying, two-stage Matte Choker, foreground Light Wrap, depth bokeh, AE distort & fractal noise shaders, GPU VFX presets, 168 transitions, `.cube` 3D LUTs & always-on 180° shutter motion blur |
 | **Kinetic captions (template library)** | ⚠️ Styled subtitles through ASS / `drawtext`; nothing keeps them off a face | ⚠️ Animated captions from components or your own CSS; you check them against faces yourself | ✅ **GPU kinetic templates** (`hormozi`, `mrbeast`, `karaoke`) + measured face/chin & TikTok safe-zone solver |
 | **Multicam podcast & broadcast audio** | ⚠️ Ducking (`sidechaincompress`), loudness (`loudnorm`) and silence detection by sound level, not by word; no multicam speaker switching | ⚠️ Audio tracks and mixing, but no multicam sync or speaker switching | ✅ **Waveform multicam sync, ASR word-boundary cuts**, filler removal, automatic music ducking, loudness mastering (−14 LUFS for most platforms), stem separation & lip-synced dubbing |
 | **Motion graphics & 3D rigs** | ❌ Text and simple shapes only | ✅ Full HTML/CSS/GSAP/Three.js compositions | ✅ **Included natively**: 2D/3D motion graphics, 3D Null parenting rigs, 3D lights, physical camera DOF, stacked 3D text animators & After Effects shape layers (Trim Paths, Repeaters, Merge Paths, gradients), composited over real tracked footage |
@@ -278,7 +291,7 @@ How to call them well (the loop, long calls, history, errors): the [Agent guide]
 
 ## 🧩 Skills
 
-**Built-in craft skills (200+).** These are production playbooks for hooks, podcasts, cooking/recipe reels, wedding highlights (`wedding-highlight`, `wedding-india`), dance & music videos (`music-video-production`, `concert-multicam`), retention reels (`retention-reel`), fitness & sports, documentary montage, color, captions (`caption-typography`, `vulkan-caption-typography`), editorial titles (`vulkan-title-editorial-graphics`), motion graphics, VFX and audio mastering. Your agent finds them with `search_skills` and reads them with `load_skill` and `read_skill_resource`. Autonomous mode picks the right ones automatically.
+**Built-in craft skills (200+).** These are production playbooks for hooks, podcasts, cooking/recipe reels, wedding highlights (`wedding-highlight`, `wedding-india`), dance & music videos (`music-video-production`, `concert-multicam`), retention reels (`retention-reel`), fitness & sports, documentary montage, color, captions (`caption-typography`, `vulkan-caption-typography`), editorial titles (`vulkan-title-editorial-graphics`), motion graphics, VFX and audio mastering. Your agent finds them with `search_skills` and reads them with `load_skill` and `read_skill_resource`.
 
 **Client skills in this repo.** They teach your agent when and how to call Levea. Install them all with:
 
@@ -296,7 +309,7 @@ clawhub install levea-ai-video-editor                         # OpenClaw
 | [`recipe-cooking-reel-editor`](./skills/recipe-cooking-reel-editor/SKILL.md) | Cooking & recipe reels: overhead working-hands & dish reframing (`demo` mode), finished-dish hooks, `step_indicator` callouts & sizzle foley |
 | [`wedding-highlight-reel-editor`](./skills/wedding-highlight-reel-editor/SKILL.md) | Wedding highlights & 9:16 teasers: `force_single_speaker` vows reframing, couple two-shots, reaction intercutting & luxury typography |
 | [`dance-music-performance-reel-editor`](./skills/dance-music-performance-reel-editor/SKILL.md) | Dance & music performance reels: full-body `performer` reframing (never crops limbs), bar/phrase cut snapping & `LyricTranscriber` sung lyrics |
-| [`editorial-title-cards-graphics`](./skills/editorial-title-cards-graphics/SKILL.md) | 21 editorial title templates (`speaker_lower_third`, `chapter_title`, `split_title`, `step_indicator`, `product_callout`, `location_tag`, `news_headline`, …) + 3-Layer Title Intelligence |
+| [`editorial-title-cards-graphics`](./skills/editorial-title-cards-graphics/SKILL.md) | 80 title-card templates (`speaker_lower_third`, `chapter_title`, `split_title`, `step_indicator`, `product_callout`, `location_tag`, `news_headline`, …) + 3-Layer Title Intelligence |
 | [`auto-captions-subtitles`](./skills/auto-captions-subtitles/SKILL.md) | Word-synced caption templates (`hormozi`, `prism-pro`, `keynote-italic-stack`, `editorial-left-reveal`, `broll-yellow-bar`), translation, dubbing |
 | [`multicam-podcast-video-editor`](./skills/multicam-podcast-video-editor/SKILL.md) | Multicam sync and speaker switching |
 | [`silence-removal-audio-cleanup`](./skills/silence-removal-audio-cleanup/SKILL.md) | Silence/filler cuts, voiceover, ducking, loudness |
@@ -319,7 +332,7 @@ Unlike basic face-crop tools that fail when a shot has no talking face (or cut o
 | **Wedding / Ceremony / Couple Two-Shots** | `wedding` | Pass `force_single_speaker: true` on `VERTICAL_REFRAME` so bridesmaids/groomsmen in the background never trigger a 2-up podcast split-screen. When bride & groom stand together in a two-shot, `auto` uses designed group framing instead of cropping one partner out; ceremony beats stay in strict forward chronological order. |
 | **Sports / Group Dance / Multi-Person Action** | `play` | When `>= 3` full-body people move simultaneously, tracks the **ball** when visible; otherwise follows the **optical-flow motion center** or the **densest player cluster** with motion lead-room. |
 | **Pets & Animals** | `animal` | Tracks the detected animal and expands the 9:16 crop box to include the owner/person beside the pet whenever both fit inside one 9:16 frame. |
-| **Burned-In Source Text / Slides / UI** | `text_safe` | Detects burned-in subtitles, scoreboards, or slides on every shot and shifts the 9:16 crop so text lines are either 100% inside the 9:16 frame or cleanly outside — never sliced mid-word. |
+| **Burned-In Source Text / Slides / UI** | Automatic | Detects burned-in subtitles, scoreboards, or slides on every shot and shifts the 9:16 crop so text lines are either 100% inside the 9:16 frame or cleanly outside — never sliced mid-word. |
 
 **Your own house style.** Write a `SKILL.md` with your rules: brand kit, caption template, reference video, and an exact `execute_batch` recipe. Then save it to your Levea account so it works from every client:
 
@@ -342,14 +355,14 @@ It becomes `user/my-show-style`, shows up first in `search_skills`, and `load_sk
   - 2D tracking, hand tracking, 3D camera solve, stabilization
 - **Captions:** kinetic templates (`hormozi`, `mrbeast`, `prism-pro`, `keyword-serif-swap`, `form`, `marigold-fill-caps`, `keynote-italic-stack`, `editorial-left-reveal`, `broll-yellow-bar`, `analog`, `left-notes`), template-locked vertical anchors (`position_y_locked`), anchor-aware left/right safe zones (`anchor_x`), and sung-lyric alignment in Latin, Indic, Arabic, Cyrillic and Greek scripts.
 - **Motion graphics & 3-Layer Title Intelligence:**
-  - 80 title-card & editorial graphic templates (including 21 editorial templates: `speaker_lower_third`, `chapter_title`, `split_title`, `quote_callout`, `stat_callout`, `step_indicator`, `product_callout`, `location_tag`, `comparison_title`, `key_takeaway`, `source_citation`, `timeline_marker`, `warning_callout`, `news_headline`, `map_label`, `ticker_bar`, `voice_badge`, `bracket_word_swap`, `polaroid_frame`, `memory_card`, `knockout_text`)
+  - 80 title-card templates (among them `speaker_lower_third`, `chapter_title`, `split_title`, `stat_tag`, `number_counter`, `step_indicator`, `product_callout`, `location_tag`, `comparison_title`, `headline_card`, `news_headline`, `map_label`, `ticker_bar`, `bracket_word_swap`, `polaroid_frame`, `memory_card`, `knockout_text`)
   - Frame pixel contrast & eyedropper palette probing across 8 emotional genre registers
-  - 3D extruded titles, 3D Null parenting rigs (`type: "null"`), 3D scene lights (`point`, `spot`, `directional`, `ambient`), physical 3D camera Depth of Field (`camera_dof_enabled`), behind-the-subject depth titles (`behind_subject: true`), stacked per-character 3D text animators (`text_animators[]`) & path text, charts, counters, and After Effects-style shape layers (Trim Paths, Repeaters, Merge Paths, linear/radial gradients, and roving/hold/continuous `C1`/easy-ease/`loop_in`/`loop_out` keyframes with always-on 180° shutter-integral motion blur at 60 fps)
+  - 3D extruded titles, 3D Null parenting rigs (`type: "null"`), 3D scene lights (`point`, `spot`, `directional`, `ambient`), physical 3D camera Depth of Field (`APPLY_CAMERA_MOVE { depth_of_field: true }`), behind-the-subject depth titles (`behind_subject: true`), stacked per-character 3D text animators (`caption_motion` tracks) & path text, charts, counters, and After Effects-style shape layers (Trim Paths, Repeaters, Merge Paths, linear/radial gradients, and roving/hold/continuous `C1`/easy-ease/`loop_in`/`loop_out` keyframes with always-on 180° shutter-integral motion blur at 60 fps)
   - Full 2D/3D motion-graphic films, reviewed by an AI critic before delivery
 - **Compositing & color:**
   - Keylight-grade keying with ultra despill, two-stage Matte Choker, foreground Light Wrap, AI mattes and background replacement
   - Masks, track mattes, 29 blend modes, LUTs (including your own `.cube`)
-  - Curves, color matching, depth-based lens blur, optical-flow `pixel_motion` retime, linear-sRGB mipmapped scaling, and AE distort & fractal noise/match-grain shaders (`turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map`, `fractal_noise`, `match_grain`)
+  - Curves, color matching, depth-based lens blur, optical-flow `pixel_motion` retime, linear-sRGB mipmapped scaling, and AE distort & fractal noise shaders (`turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map`, `fractal_noise`)
   - GPU VFX and 168 transitions, plus your own WGSL shaders
 - **Audio:**
   - A licensed music and sound-effects library, music fitted to length
@@ -364,11 +377,11 @@ It becomes `user/my-show-style`, shows up first in `search_skills`, and `load_sk
 
 ## ✅ How you know it worked
 
-- **Direct tools:** results come back marked `unverified` until you check them.
+- **Every edit that changes the video** comes back with up to 6 small frames of the result, marked `ok` or `broken` (`render_check`): black frames, video that did not decode, layers nobody can see, each with a fix. It stays marked `unverified` until someone looks.
   - `render_preview` returns the real composited frames; `RENDER_PREVIEW_CLIP` returns a ≤10 s clip with sound to check motion, cut timing and the mix.
   - `VERIFY_EDIT` lists craft problems, each with a suggested fix action: faces covered, words cut mid-way, black frames, unreadable text.
   - `measure_audio` and `measure_color` give the numbers.
-  - `EXPORT_VIDEO` fixes safe defects first and reports the rest in `polish`; `FINAL_DELIVERY_CHECK` measures the exported file itself.
+  - `EXPORT_VIDEO` fixes safe defects first and reports the rest in `polish`. A video that would come out broken is held (`EXPORT_DEFECTS_FOUND`) with the fix named; `FINAL_DELIVERY_CHECK` measures the exported file itself.
 - **Corrections:** send a follow-up with the same `project_id`. Nothing is lost; every version is saved.
 
 ---
@@ -470,13 +483,13 @@ Yes. Create a brand kit (`create_brand_kit`) and pass its id. Off-palette colors
 - **Titles and motion graphics:**
   - 80 title-card & editorial graphic templates, including lower thirds, end cards, counters, checklists and media grids
   - Film-style 3D extruded metal/chrome/stone titles, 3D Null controller rigs (`type: "null"`), 3D spot/point/directional/ambient lights (`type: "light"`), and physical 3D camera Depth of Field
-  - Stacked per-character 3D text animators (`text_animators[]`) and text on a path (`circle`, `arc`, `wave`, `custom` SVG)
+  - Stacked per-character 3D text animators (`caption_motion` tracks) and text on a path (`circle`, `arc`, `wave`, `custom` SVG)
   - Charts and stat callouts, After Effects-style shape layers (Trim Paths, Repeaters, boolean Merge Paths, linear/radial gradients, shape modifiers), roving/hold/continuous (`C1`)/easy-ease/`loop_in`/`loop_out` Bezier motion paths, and always-on 180° shutter-integral motion blur at 60 fps
   - Full 2D/3D motion-graphic films reviewed by an AI critic
 - **Compositing and color:**
   - Screen keying with ultra spill suppression, two-stage Matte Choker, foreground Light Wrap, and AI background replacement
   - Bezier and shape masks, track mattes, 29 blend modes, adjustment layers, stacked effects
-  - Color presets, RGB curves, LUTs (including your own `.cube`), auto color and shot-to-shot matching, depth lens blur, optical-flow `pixel_motion` frame interpolation, linear-sRGB mipmapped downscaling, and AE distort & noise/grain shaders (`turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map`, `fractal_noise`, `match_grain`)
+  - Color presets, RGB curves, LUTs (including your own `.cube`), auto color and shot-to-shot matching, depth lens blur, optical-flow `pixel_motion` frame interpolation, linear-sRGB mipmapped downscaling, and AE distort & noise shaders (`turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map`, `fractal_noise`)
   - GPU VFX (film burn, bloom, glitch, rain, smoke, light leaks, anamorphic flares and more); your own WGSL shaders
   - Burned-in text and watermark removal
 - **Audio:**

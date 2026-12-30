@@ -10,7 +10,7 @@ labels: bug
 
 **What you asked for** (the prompt, without private links):
 
-**What happened** (error text, `status`, `verificationReport.status`, `project_id` if any):
+**What happened** (error text, `status`, `failureCode`, `render_check.status`, `project_id` if any):
 
 **What you expected:**
 

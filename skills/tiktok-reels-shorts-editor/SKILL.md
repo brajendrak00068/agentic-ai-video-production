@@ -1,6 +1,6 @@
 ---
 name: tiktok-reels-shorts-editor
-description: "Edit and reframe 16:9 videos into 9:16 vertical short-form videos for TikTok, Instagram Reels, and YouTube Shorts (短视频 / 视频剪辑) across all reel genres (talking head, cooking/overhead hands, dancing/full-body performance, wedding ceremonies, sports play, pets/animals, screen/product demos) with 6-mode computer-vision subject reframing, 21 editorial title templates, measured reel styles, one-call reel layouts, and animated captions."
+description: "Edit and reframe 16:9 videos into 9:16 vertical short-form videos for TikTok, Instagram Reels, and YouTube Shorts (短视频 / 视频剪辑) across all reel genres (talking head, cooking/overhead hands, dancing/full-body performance, wedding ceremonies, sports play, pets/animals, screen/product demos) with 6-mode computer-vision subject reframing, 80 title-card templates, measured reel styles, one-call reel layouts, and animated captions."
 version: 1.1.5
 author: levea_ai
 license: MIT
@@ -8,7 +8,7 @@ license: MIT
 
 # Vertical Short-Form Video Editor (All Reel Genres & 6-Mode Subject Reframing)
 
-Reframe horizontal 16:9 footage into 9:16 vertical short-form videos with per-shot computer-vision subject classification (`talking_person`, `demo`, `performer`, `wedding`, `play`, `animal`), burned-in text protection, 21 editorial title templates, and word-synced captions.
+Reframe horizontal 16:9 footage into 9:16 vertical short-form videos with per-shot computer-vision subject classification (`talking_person`, `demo`, `performer`, `wedding`, `play`, `animal`), burned-in text protection, 80 title-card templates, and word-synced captions.
 
 ## Setup
 
@@ -42,7 +42,7 @@ Every sub-shot (split at cut boundaries) is analyzed in its own played source wi
 | **Wedding / Ceremony / Couple Two-Shots** | `wedding` | Pass `force_single_speaker: true` on `VERTICAL_REFRAME` so bridesmaids/groomsmen in the background never trigger a 2-up podcast split-screen. When bride & groom stand together in a two-shot, `auto` uses designed group framing instead of cropping one partner out; ceremony beats stay in strict forward chronological order. | `VERTICAL_REFRAME { mode: "auto", force_single_speaker: true }`. Load `wedding-highlight` or `wedding-india`. |
 | **Sports / Group Dance / Multi-Person Action** | `play` | When `>= 3` full-body people move simultaneously, tracks the **ball** when visible; otherwise follows the **optical-flow motion center** or the **densest player cluster** with motion lead-room. | `VERTICAL_REFRAME { mode: "track_action" }`. Load `sports-highlight`. |
 | **Pets & Animals** | `animal` | Tracks the detected animal and expands the 9:16 crop box to include the owner/person beside the pet whenever both fit inside one 9:16 frame. | `VERTICAL_REFRAME { mode: "auto" }`. |
-| **Burned-In Source Text / Slides / UI** | `text_safe` | Detects burned-in subtitles, scoreboards, or slides on every shot and shifts the 9:16 crop so text lines are either 100% inside the 9:16 frame or cleanly outside — never sliced mid-word. | Automatic on all `VERTICAL_REFRAME` crop modes. |
+| **Burned-In Source Text / Slides / UI** | Automatic | Detects burned-in subtitles, scoreboards, or slides on every shot and shifts the 9:16 crop so text lines are either 100% inside the 9:16 frame or cleanly outside — never sliced mid-word. | Automatic on all `VERTICAL_REFRAME` crop modes. |
 
 ## Tool interface
 
@@ -90,5 +90,6 @@ For "Trim this clip to the strongest 30-second hook, reframe to 9:16 vertical wi
 - `finishingApplied` / `structuralChanges`: what the structural finishing pass (safe zones, timeline reconcile, layout) changed after the steps.
 - `jobId` (string, optional): an export still rendering; poll `check_job_status` with `wait: true`.
 - `videoUrl` (string, optional): the exported file.
+- `render_check` (object): the picture check on every edit that changed the video: `status` (`ok`, `broken` or `unavailable`), up to 6 small `frames` of the result, and `findings` (`code`, `layerId`, `time`, `detail`, `fix`). It catches black frames, video that did not decode and layers nobody can see, not taste. `preview: false` skips it.
 
-Results are unverified until you look: check them with `render_preview` and `VERIFY_EDIT` before `EXPORT_VIDEO`.
+`render_check: ok` is not a review, and results stay `verificationStatus: "unverified"` until you look: check them with `render_preview` and `VERIFY_EDIT` before `EXPORT_VIDEO`.

@@ -8,7 +8,7 @@ license: MIT
 
 # VFX Compositing, Keying, Optics, Distort, and 10-Bit Color Finishing
 
-Composite video layers with Keylight screen keying, two-stage Matte Choker, foreground Light Wrap, ultra spill suppression, depth-aware camera lens blur, two-tone threshold glow, AE distort & fractal noise/match-grain shaders, optical-flow `pixel_motion` frame interpolation, linear-sRGB mipmapped scaling, ordered effect stacks, curves, selective color, .cube 3D LUTs, Bezier masks, 29 blend modes, and 10-bit HEVC / ProRes 4444 alpha delivery.
+Composite video layers with Keylight screen keying, two-stage Matte Choker, foreground Light Wrap, ultra spill suppression, depth-aware camera lens blur, two-tone threshold glow, AE distort & fractal noise shaders, optical-flow `pixel_motion` frame interpolation, linear-sRGB mipmapped scaling, ordered effect stacks, curves, selective color, .cube 3D LUTs, Bezier masks, 29 blend modes, and 10-bit HEVC / ProRes 4444 alpha delivery.
 
 ## Setup
 
@@ -25,8 +25,8 @@ This skill calls the Levea (`livecore.ai`) cloud GPU video editing service. Pick
 
 ## When to use
 
-- Keying out green or blue screens with Keylight-style screen color key, Lab/YUV/RGB color range keying, two-stage Matte Choker (`matte_choke_1` / `matte_choke_2`), ultra spill suppression (`spill_suppress_method: "ultra"`, `spill_replace_color`), and foreground Light Wrap (`light_wrap_intensity`, `light_wrap_width`, `light_wrap_background_blur`), or isolating subjects without a green screen using AI person mattes.
-- Applying optical camera, distort, and noise/grain effects on footage: depth-map-driven camera lens blur with polygonal iris bokeh, optical clip lens flares, After Effects two-tone threshold glow, `turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map` (`displacement_source_layer_id`), `fractal_noise`, and `match_grain`.
+- Keying out green or blue screens with Keylight-style screen color key, Lab/YUV/RGB color range keying, two-stage Matte Choker (`matte_choker_choke_1` / `matte_choker_choke_2`), ultra spill suppression (`spill_method: "ultra"`, `spill_color`), and foreground Light Wrap (`light_wrap_width`, `light_wrap_mode`), or isolating subjects without a green screen using AI person mattes.
+- Applying optical camera, distort, and noise/grain effects on footage: depth-map-driven camera lens blur with polygonal iris bokeh, optical clip lens flares, After Effects two-tone threshold glow, `turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map` and `fractal_noise`.
 - Retiming clips with bidirectional pyramidal Lucas-Kanade optical flow (`frame_blending: "pixel_motion"` or `"frame_mix"`), stacking up to four ordered procedural effects on a single layer, applying custom SVG Bezier mask paths, feathered/inverted mattes, track mattes, or placing titles and graphics behind the foreground subject.
 - Removing an object from footage (a cup, a sign, a logo, a boom mic, a stray person far in the background) with `REMOVE_OBJECT`, or isolating one object through a shot with `ROTO_OBJECT` (cut it out, keep it in colour while the rest goes black and white, or give it a tracked glow / outline).
 - Bringing camera-log footage (Sony S-Log3, ARRI LogC3 / LogC4, Panasonic V-Log, Canon Log 3, Apple Log) into the working space with `COLOR_SPACE_TRANSFORM` before grading, and delivering broadcast-legal levels with `EXPORT_VIDEO { broadcast_safe: true }`.
@@ -60,9 +60,9 @@ For "Key out the green screen with a Keylight screen color key and despill, blur
 
 ## Capabilities
 
-- Keylight-grade screen color key (gain, balance, clip black/white, despill, softness, shrink/grow, preblur), two-stage Matte Choker (`matte_choke_1` / `matte_choke_2` softness, choke, gray-level softness), Color Range key (Lab/YUV/RGB box + fuzziness), Spill Suppressor (`standard` / `ultra`, custom replace color & tint), foreground Light Wrap (background blur sampling around subject edges), and AI alpha-matte background replacement.
-- Physical optics, AE distort & noise/grain: camera lens blur (polygonal iris bokeh with highlight bloom and auto-estimated depth-map focal plane), optical lens flares (keyframable light source and prime/zoom lens presets), After Effects two-tone threshold glow, `turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map` (`displacement_source_layer_id`), `fractal_noise` (`block` / `linear` / `soft_linear` / `spline`, `turbulent_sharp` / `swirly`, octaves, evolution), and `match_grain`.
-- Optical-flow retime, precision color & 10-bit delivery: `frame_blending: "pixel_motion"` (bidirectional pyramidal Lucas-Kanade optical flow with occlusion + RGB chroma confidence) and `"frame_mix"`, linear-sRGB mipmapped downscaling, monotone cubic curves (master/R/G/B), CMYK per-range selective color (reds through blacks), 5-point levels, custom `.cube` 1D/3D LUTs, 30+ cinematic color looks, 10-bit HEVC (`bit_depth: 10` with TPDF dithering), and ProRes 4444 straight-alpha `.mov` (`format: "mov"`).
+- Keylight-grade screen color key (gain, balance, clip black/white, despill, softness, shrink/grow, preblur), two-stage Matte Choker (`matte_choker_choke_1` / `matte_choker_choke_2` softness, choke, gray-level softness), Color Range key (Lab/YUV/RGB box + fuzziness), Spill Suppressor (`standard` / `ultra`, custom replace color & tint), foreground Light Wrap (background blur sampling around subject edges), and AI alpha-matte background replacement.
+- Physical optics, AE distort & noise/grain: camera lens blur (polygonal iris bokeh with highlight bloom and auto-estimated depth-map focal plane), optical lens flares (keyframable light source and prime/zoom lens presets), After Effects two-tone threshold glow, `turbulent_displace`, `optics_compensation`, `bulge`, `twirl`, `corner_pin`, `displacement_map`, `fractal_noise` (`block` / `linear` / `soft_linear` / `spline`, `turbulent_sharp` / `swirly`, octaves, evolution).
+- Optical-flow retime, precision color & 10-bit delivery: `frame_blending: "pixel_motion"` (bidirectional pyramidal Lucas-Kanade optical flow with occlusion + RGB chroma confidence) and `"frame_mix"`, linear-sRGB mipmapped downscaling, monotone cubic curves (master/R/G/B), CMYK per-range selective color (reds through blacks), 5-point levels, custom `.cube` 1D/3D LUTs, 21 color looks, 10-bit HEVC (`bit_depth: 10` with TPDF dithering), and ProRes 4444 straight-alpha `.mov` (`format: "mov"`).
 - Layer compositing: procedural VFX presets (`search_tools { catalog: "vfx", query }` lists each with its `fx_type` and params; `get_action_schema { action: "APPLY_VFX", params_for_fx: "<fx_type>" }` returns one effect's params), ordered multi-effect stacks (up to 4 chained effects per layer), SVG Bezier masks, feathered/inverted mattes, track mattes, universal behind-subject occlusion, and all 29 After Effects blend modes.
 
 - Object removal: `REMOVE_OBJECT { layer_id, target | box | point, at_time, start_time, end_time, fill_method }` tracks the object (from words, a box or a point on the frame at `at_time`), fills the background behind it (`fill_method: "object"` for a moving camera or object, `"surface"` for a flat or textured background, `"edge_blend"` for small objects), and measures every filled piece against its source before swapping it in. The original media stays the media of record. A lost or unstable track, an object too large to fill, or a fill that fails the measurement is refused with a typed code (`OBJECT_NOT_FOUND`, `OBJECT_MASK_LOST`, `OBJECT_MASK_UNSTABLE`, `OBJECT_TOO_LARGE`, `OBJECT_REMOVAL_TOO_MANY_PIECES`, `OBJECT_REMOVAL_QUALITY_FAILED`) and nothing changes. Prefer a `box` or `point` seed: a `target` in words needs the object detector on the server.
@@ -73,7 +73,7 @@ For "Key out the green screen with a Keylight screen color key and despill, blur
 
 ### Keying tip
 
-Keep `chroma_key_similarity` low, around 0.1–0.2, and raise it in small steps while checking `render_preview` frames: higher values start erasing skin and hair. Remove green spill with the spill controls rather than by widening the key, and choke the matte edge with `matte_choke_1` / `matte_choke_2`. A keyed subject needs something behind it (a background clip, image or `BACKGROUND_REPLACE`); a key over nothing shows the canvas colour.
+Keep `chroma_key_similarity` low, around 0.1–0.2, and raise it in small steps while checking `render_preview` frames: higher values start erasing skin and hair. Remove green spill with the spill controls rather than by widening the key, and choke the matte edge with `matte_choker_choke_1` / `matte_choker_choke_2`. A keyed subject needs something behind it (a background clip, image or `BACKGROUND_REPLACE`); a key over nothing shows the canvas colour.
 
 ## Response fields (direct calls)
 
@@ -84,5 +84,6 @@ Keep `chroma_key_similarity` low, around 0.1–0.2, and raise it in small steps 
 - `finishingApplied` / `structuralChanges`: what the structural finishing pass (safe zones, timeline reconcile, layout) changed after the steps.
 - `jobId` (string, optional): an export still rendering; poll `check_job_status` with `wait: true`.
 - `videoUrl` (string, optional): the exported file.
+- `render_check` (object): the picture check on every edit that changed the video: `status` (`ok`, `broken` or `unavailable`), up to 6 small `frames` of the result, and `findings` (`code`, `layerId`, `time`, `detail`, `fix`). It catches black frames, video that did not decode and layers nobody can see, not taste. `preview: false` skips it.
 
-Results are unverified until you look: check them with `render_preview` and `VERIFY_EDIT` before `EXPORT_VIDEO`.
+`render_check: ok` is not a review, and results stay `verificationStatus: "unverified"` until you look: check them with `render_preview` and `VERIFY_EDIT` before `EXPORT_VIDEO`.

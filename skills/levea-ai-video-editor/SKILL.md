@@ -76,7 +76,7 @@ For "Trim the video to 30 seconds, apply a warm color grade, and add synchronize
 - 2D and 3D motion-graphic films, reviewed by an AI critic before they ship, plus native After Effects shape layers (Trim Paths, Repeaters, Merge Paths, linear/radial gradients, shape modifiers, roving/hold/continuous `C1`/easy-ease/`loop_in`/`loop_out` spatial Bezier motion paths with auto-orient, always-on 180° shutter-integral motion blur at 60 fps, 3D Null parenting rigs, 3D spot/point/directional/ambient lights, physical camera DOF, and echo motion trails).
 - Motion tracking: 2D feature-region tracking (position, rotation, scale), live null parenting, hand palm attachment, planar corner-pinning, and 3D camera solve scene anchors.
 - A licensed music and sound-effects library, sound design, voiceover, voice cloning, lip-synced dubbing, harmonic DJ mixing, and EBU R128 loudness-balanced mixing.
-- Color grading and VFX compositing: Keylight-grade screen color key, two-stage Matte Choker, foreground Light Wrap, color range key, ultra spill suppression, monotone cubic curves, CMYK selective color, custom `.cube` 3D LUTs, depth-aware camera lens blur (iris bokeh), optical lens flares, two-tone threshold glow, AE distort & fractal noise/match-grain shaders, linear-sRGB mipmapped scaling, ordered multi-effect stacks, SVG Bezier masks, track mattes, behind-subject occlusion, 29 blend modes, 368 procedural VFX presets, and 168 transitions.
+- Color grading and VFX compositing: Keylight-grade screen color key, two-stage Matte Choker, foreground Light Wrap, color range key, ultra spill suppression, monotone cubic curves, CMYK selective color, custom `.cube` 3D LUTs, depth-aware camera lens blur (iris bokeh), optical lens flares, two-tone threshold glow, AE distort & fractal noise shaders, linear-sRGB mipmapped scaling, ordered multi-effect stacks, SVG Bezier masks, track mattes, behind-subject occlusion, 29 blend modes, 500+ VFX names (`search_tools { catalog: "vfx" }`), and 168 transitions.
 - Edits checked on GPU-rendered frames (`render_preview`) and with `VERIFY_EDIT`'s typed findings, and 8-bit / 10-bit HEVC MP4 or ProRes 4444 alpha `.mov` rendering.
 
 ## Response fields (direct calls)
@@ -88,5 +88,6 @@ For "Trim the video to 30 seconds, apply a warm color grade, and add synchronize
 - `finishingApplied` / `structuralChanges`: what the structural finishing pass (safe zones, timeline reconcile, layout) changed after the steps.
 - `jobId` (string, optional): an export still rendering; poll `check_job_status` with `wait: true`.
 - `videoUrl` (string, optional): the exported file.
+- `render_check` (object): the picture check on every edit that changed the video: `status` (`ok`, `broken` or `unavailable`), up to 6 small `frames` of the result, and `findings` (`code`, `layerId`, `time`, `detail`, `fix`). It catches black frames, video that did not decode and layers nobody can see, not taste. `preview: false` skips it.
 
-Results are unverified until you look: check them with `render_preview` and `VERIFY_EDIT` before `EXPORT_VIDEO`.
+`render_check: ok` is not a review, and results stay `verificationStatus: "unverified"` until you look: check them with `render_preview` and `VERIFY_EDIT` before `EXPORT_VIDEO`.

@@ -1,6 +1,6 @@
 ---
 name: editorial-title-cards-graphics
-description: "Add broadcast & creator-grade editorial title cards, lower thirds, chapter titles, split titles, quote/stat/step/product callouts, location/map tags, news headlines, and 3D shader titles (TITLE_CARD, 21 editorial templates + 3-Layer Title Intelligence System across 8 genre registers)."
+description: "Add broadcast & creator-grade editorial title cards, lower thirds, chapter titles, split titles, stat/step/product callouts, location/map tags, news headlines, and 3D shader titles (TITLE_CARD, 80 templates + 3-Layer Title Intelligence System across 8 genre registers)."
 version: 1.0.6
 author: levea_ai
 license: MIT
@@ -26,7 +26,7 @@ This skill calls the Levea (`livecore.ai`) cloud GPU video editing service. Pick
 ## When to use
 
 - Adding an opening hook title, documentary chapter card, or split-screen title that adapts to the video's pixel luminance, color palette, and emotional genre.
-- Identifying speakers (`speaker_lower_third`, `lower_third`, `voice_badge`), locations (`location_tag`, `map_label`), steps (`step_indicator`), products (`product_callout`), quotes (`quote_callout`), metrics (`stat_callout`, `stat_tag`), or news breaking banners (`news_headline`, `ticker_bar`).
+- Identifying speakers (`speaker_lower_third`, `lower_third`, `name_badge`), locations (`location_tag`, `map_label`), steps (`step_indicator`), products (`product_callout`), metrics (`stat_tag`, `number_counter`, `counter`), or news breaking banners (`news_headline`, `ticker_bar`).
 - Creating magazine-grade media lockups (`bracket_word_swap`, `polaroid_frame`, `memory_card`, `knockout_text`, `camera_ui`) or behind-the-subject depth titles (`behind_subject: true`).
 
 ## The 3-Layer Title Intelligence System (`TITLE_CARD`)
@@ -37,22 +37,22 @@ Every `TITLE_CARD` call automatically runs through three intelligence layers whe
    - Measures real frame luminance (`meanY`, `p15Y`, `p85Y`, `stdY`) in the target placement band (`top`, `center`, `bottom`, `lower_third`) and samples the footage's dominant chroma to derive a harmonic complementary/warm-cool accent color.
    - Keeps titles frameless with crisp multi-stop drop shadows over dark/medium footage (`meanY < 0.72`), and adds a translucent glass/scrim backing plate only when bright high-key backgrounds (`meanY >= 0.72`) demand contrast protection.
 2. **Layer 2 — 8 Emotional Genre Typography & Motion Registers:**
-   - Automatically selects distinct font pairings (`headlineFont` + `sublineFont`), tracking, casing, and entrance choreography (`masked_line_rise`, `track_in`, `scale_settle`, `slide_in`, `fade_in`, `typewriter`, `pop`) across 8 genres:
-     - `documentary_historical` (`Cinzel` / `Playfair Display` + `Plus Jakarta Sans`, `track_in`)
-     - `cinematic_drama` (`Cormorant Garamond` / `Playfair Display`, `fade_in`)
-     - `tech_explainer` (`Space Grotesk` / `Syne` + `JetBrains Mono`, `typewriter` / `masked_line_rise`)
-     - `finance_business` (`Fraunces` / `Bodoni Moda` + `DM Sans`, `masked_line_rise`)
-     - `podcast_conversational` (`Plus Jakarta Sans` / `Outfit`, `pop`)
-     - `sports_fitness` (`Bebas Neue` / `Anton` / `Teko`, `scale_settle`)
-     - `lifestyle_vlog_food` (`Fraunces` / `Poppins`, `slide_in`)
-     - `luxury_wedding_editorial` (`Cormorant Garamond` / `Cinzel`, `fade_in`)
-3. **Layer 3 — 21 Editorial Graphic Templates (`TITLE_CARD`):**
+   - Automatically selects distinct font pairings (`headlineFont` + `sublineFont`), tracking, casing, and entrance choreography (`masked_line_rise`, `track_in`, `scale_settle`, `slide_in`, `fade_in`, `typewriter`, `pop`) across 8 genres (picked from the footage and brief, not a parameter; set `title_font_family` / `animation` to choose yourself):
+     - Documentary / historical (`Cinzel` / `Playfair Display` + `Plus Jakarta Sans`, `track_in`)
+     - Cinematic drama (`Cormorant Garamond` / `Playfair Display`, `fade_in`)
+     - Tech explainer (`Space Grotesk` / `Syne` + `JetBrains Mono`, `typewriter` / `masked_line_rise`)
+     - Finance / business (`Fraunces` / `Bodoni Moda` + `DM Sans`, `masked_line_rise`)
+     - Podcast (`Plus Jakarta Sans` / `Outfit`, `pop`)
+     - Sports / fitness (`Bebas Neue` / `Anton` / `Teko`, `scale_settle`)
+     - Lifestyle / vlog / food (`Fraunces` / `Poppins`, `slide_in`)
+     - Luxury / wedding (`Cormorant Garamond` / `Cinzel`, `fade_in`)
+3. **Layer 3 — Editorial templates (`TITLE_CARD`)**, the ones to reach for first out of 80 (`get_action_schema { action: "TITLE_CARD" }` lists them all):
 
 | Tier | `TITLE_CARD` `template` IDs | Purpose |
 | :--- | :--- | :--- |
-| **P0 Core Editorial (6)** | `speaker_lower_third`, `chapter_title`, `split_title`, `quote_callout`, `stat_callout`, `step_indicator` | Speaker name/role straps with accent rule, full-frame chapter dividers (`CHAPTER 01` kicker + rule + headline), left/right contrasting split titles, editorial pull-quotes, big metric callouts, and numbered recipe/tutorial step badges (`STEP 1`). |
-| **P1 Contextual & Commercial (6)** | `product_callout`, `location_tag`, `comparison_title`, `key_takeaway`, `source_citation`, `timeline_marker` | Product spec/price cards (`label` + `headline` + `subline`), GPS pin location pills (`location_tag`), `VS` side-by-side comparison headers (`left_text` vs `right_text`), `KEY TAKEAWAY` summary boxes, `SOURCE:` citations, and `YEAR / ERA` historical timeline markers. |
-| **P2 Broadcast & News (3 + 2)** | `warning_callout`, `news_headline`, `map_label`, `ticker_bar`, `voice_badge` | High-contrast alert banners (`warning_callout`), breaking-news lower straps (`news_headline`), geographic coordinate callouts (`map_label`), scrolling news tickers (`ticker_bar`), and live speaker waveform badges (`voice_badge`). |
+| **Core editorial** | `speaker_lower_third`, `chapter_title`, `split_title`, `step_indicator`, `headline_card`, `stat_tag`, `number_counter` | Speaker name/role straps with accent rule, full-frame chapter dividers, left/right contrasting split titles, numbered recipe/tutorial step badges, a statement card for quotes and takeaways, and metrics that count up. |
+| **Contextual & commercial** | `product_callout`, `location_tag`, `comparison_title`, `map_label` | Product cards (`label` + `headline` + `subline`), location pills, `VS` comparison headers, and geographic labels. |
+| **Broadcast & news** | `news_headline`, `ticker_bar`, `ticker` | Breaking-news lower straps and scrolling tickers. |
 | **Media-Integrated Lockups (6)** | `bracket_word_swap`, `polaroid_frame`, `memory_card`, `knockout_text`, `sticker_label`, `camera_ui` | Live video/image PIP frames inside opening `( )` brackets, tilted Polaroids, rounded cinema memory cards, video-filled knockout typography (`mask_mode: "fill"`), tilted sticker badges, and camera viewfinder HUDs. |
 
 ## Tool interface
@@ -66,7 +66,7 @@ Plan the edit yourself and drive Levea's direct tools: `search_tools` → `sourc
 
 ### Example tool input
 
-For "Add a documentary chapter title at 0:00, a speaker lower third at 0:03 when the host starts speaking, a stat callout when the 300% growth metric is mentioned, and a key-takeaway card on the final summary", plan the edit as canonical actions (read the times with `query_transcript`):
+For "Add a documentary chapter title at 0:00, a speaker lower third at 0:03 when the host starts speaking, a counter when the 300% growth metric is mentioned, and a headline card on the final summary", plan the edit as canonical actions (read the times with `query_transcript`):
 
 ```json
 {
@@ -84,7 +84,7 @@ For "Add a documentary chapter title at 0:00, a speaker lower third at 0:03 when
 
 ## Capabilities
 
-- 21 editorial graphic templates + 40 infographic, kinetic-type, and 3D shader title templates (`TITLE_CARD`).
+- 80 title-card templates (`TITLE_CARD`): lower thirds, chapter and split titles, counters, checklists, maps, social cards, kinetic type and media lockups.
 - Frame-contrast & eyedropper palette probing across 8 genre registers.
 - Behind-the-subject depth titles (`behind_subject: true`) with automatic AI subject cutout foregrounding.
 - Automatic face-avoidance and caption/card Y-collision de-stacking for cards placed automatically. A `position` and size a direct call gives explicitly are kept; a clash is reported instead of moved, and the receipt says what landed.
@@ -102,5 +102,6 @@ For "Add a documentary chapter title at 0:00, a speaker lower third at 0:03 when
 - `finishingApplied` / `structuralChanges`: what the structural finishing pass (safe zones, timeline reconcile, layout) changed after the steps.
 - `jobId` (string, optional): an export still rendering; poll `check_job_status` with `wait: true`.
 - `videoUrl` (string, optional): the exported file.
+- `render_check` (object): the picture check on every edit that changed the video: `status` (`ok`, `broken` or `unavailable`), up to 6 small `frames` of the result, and `findings` (`code`, `layerId`, `time`, `detail`, `fix`). It catches black frames, video that did not decode and layers nobody can see, not taste. `preview: false` skips it.
 
-Results are unverified until you look: check them with `render_preview` and `VERIFY_EDIT` before `EXPORT_VIDEO`.
+`render_check: ok` is not a review, and results stay `verificationStatus: "unverified"` until you look: check them with `render_preview` and `VERIFY_EDIT` before `EXPORT_VIDEO`.
