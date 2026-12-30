@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Coming with the next hosted release (not live yet)
+- An edit's reply will also carry the timeline as it now stands (`timelineNow`) and before/after totals (`timeline_delta`: length, size, layers, picture segments, audio, captions, text). Until then use `timeline_view`.
+
+### Docs say what the server returns
+- The agent guide, README and skills describe `render_check`, which every edit that changes the video returns, and `EXPORT_DEFECTS_FOUND`.
+- Names that never existed are gone or corrected: seven title templates, and parameters for the matte choker, spill, light wrap, camera depth of field, text animators and merge paths. No tool changed.
+
 ## 0.8.22
 
 ### ChatGPT shows the preview frames
@@ -128,6 +135,19 @@
 - `search_tools` without arguments returns a compact overview (action categories with examples, how to search, the fastest call pattern, the playbook's recipes by title, including an educational / explainer video from a script) instead of every action and the whole playbook; new `full: true` returns everything at once (backend side). Its description says so.
 - Tool titles: `execute_batch` is "Edit video (step by step)", `execute_action` "Edit video (one action)", `search_tools` "Find editing tools and recipes"; `autonomous_edit` / `autonomous_edit_streaming` / `queue_edit` are "Hand off a full edit to Levea's agent" (live progress / queued), so a connector UI that shows titles reads the direct tools as the way to edit.
 - Hosted servers can put a first step in the `initialize` instructions: `handleLeveaMcpHttpRequest(req, res, body, { …, firstStep })` (`LeveaClientConfig.firstStep`) adds the host's line right after the loop, so an agent whose user has no video yet reads what to call before its first tool call (prod, Dec 2026: 11 of 13 new users' agents ran `initialize` + `tools/list` and never called a tool, so `first_result` on discovery answers never reached them). The host owns the line and its sample video URL; without `firstStep` (the stdio binary, or a hosted server that sends none) the instructions are unchanged.
+
+## Server-side (hosted) changes, 2026-12-24 to 2026-12-29
+
+These reach every client without a package update.
+
+- `IMPORT_SLIDES` turns a PowerPoint, PDF or Google Slides deck into a video.
+- `EXPORT_VIDEO` holds a video that would come out broken (`EXPORT_DEFECTS_FOUND`) and names the fix; `accept_defects` exports anyway.
+- `BEAT_EFFECT`: `text_behind_person`, `freeze_cutout`, `slow_to_drop`, `change_on_hit`.
+- `FREEZE_FRAME` can insert a pause and then carry on with the clip.
+- Up to 100 uploads per request, confirmed in one call, and an `uploadPage` link the user can open to add files. `source_map` says how many of the sources are ready.
+- Every direct call that fails gives a typed reason. A call that puts text over a face says so in its reply.
+- Generated speech uses natural voices by default. Ten podcast-clip caption styles. A steadier camera in `VERTICAL_REFRAME`.
+- Shorter `search_tools` and `get_action_schema` replies.
 
 ## Server-side (hosted) changes, 2026-12-07 to 2026-12-23
 

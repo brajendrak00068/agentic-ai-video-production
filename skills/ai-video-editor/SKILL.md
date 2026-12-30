@@ -69,7 +69,7 @@ For "Keep the first 15 seconds, add a centered title card, and apply a clean col
 
 - Non-destructive layer trimming, splitting, sequencing, optical-flow `pixel_motion` retime, and warp stabilization.
 - Caption generation with typography templates, stacked 3D text animators, and 190 fonts.
-- Color grading, Keylight-grade screen keying, Matte Choker, Light Wrap, depth-aware camera lens blur, two-tone threshold glow, AE distort & fractal noise/match-grain shaders, 3D Null parenting rigs & 3D scene lights, shape layers (Trim Paths, Repeaters, Merge Paths), always-on 180° shutter motion blur, ordered multi-effect stacks, 368 procedural VFX presets, 168 transitions, 29 blend modes, music and sound effects, and EBU R128 audio level balancing.
+- Color grading, Keylight-grade screen keying, Matte Choker, Light Wrap, depth-aware camera lens blur, two-tone threshold glow, AE distort & fractal noise shaders, 3D Null parenting rigs & 3D scene lights, shape layers (Trim Paths, Repeaters, Merge Paths), always-on 180° shutter motion blur, ordered multi-effect stacks, 500+ VFX names (`search_tools { catalog: "vfx" }`), 168 transitions, 29 blend modes, music and sound effects, and EBU R128 audio level balancing.
 - Verified 8-bit / 10-bit HEVC MP4 & ProRes 4444 alpha `.mov` video export.
 
 ## Response fields (direct calls)
@@ -81,5 +81,6 @@ For "Keep the first 15 seconds, add a centered title card, and apply a clean col
 - `finishingApplied` / `structuralChanges`: what the structural finishing pass (safe zones, timeline reconcile, layout) changed after the steps.
 - `jobId` (string, optional): an export still rendering; poll `check_job_status` with `wait: true`.
 - `videoUrl` (string, optional): the exported file.
+- `render_check` (object): the picture check on every edit that changed the video: `status` (`ok`, `broken` or `unavailable`), up to 6 small `frames` of the result, and `findings` (`code`, `layerId`, `time`, `detail`, `fix`). It catches black frames, video that did not decode and layers nobody can see, not taste. `preview: false` skips it.
 
-Results are unverified until you look: check them with `render_preview` and `VERIFY_EDIT` before `EXPORT_VIDEO`.
+`render_check: ok` is not a review, and results stay `verificationStatus: "unverified"` until you look: check them with `render_preview` and `VERIFY_EDIT` before `EXPORT_VIDEO`.

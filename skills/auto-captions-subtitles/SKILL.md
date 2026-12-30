@@ -74,5 +74,6 @@ For "Generate word-by-word captions at the bottom of the frame using the viral-p
 - `finishingApplied` / `structuralChanges`: what the structural finishing pass (safe zones, timeline reconcile, layout) changed after the steps.
 - `jobId` (string, optional): an export still rendering; poll `check_job_status` with `wait: true`.
 - `videoUrl` (string, optional): the exported file.
+- `render_check` (object): the picture check on every edit that changed the video: `status` (`ok`, `broken` or `unavailable`), up to 6 small `frames` of the result, and `findings` (`code`, `layerId`, `time`, `detail`, `fix`). It catches black frames, video that did not decode and layers nobody can see, not taste. `preview: false` skips it.
 
-Results are unverified until you look: check them with `render_preview` and `VERIFY_EDIT` before `EXPORT_VIDEO`.
+`render_check: ok` is not a review, and results stay `verificationStatus: "unverified"` until you look: check them with `render_preview` and `VERIFY_EDIT` before `EXPORT_VIDEO`.

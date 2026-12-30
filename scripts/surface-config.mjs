@@ -94,6 +94,9 @@ export const TOOL_VERBS = new Set([
   'trim', 'queue', 'autonomous', 'transcribe', 'editor',
 ]);
 
+/** Fields of a tool's reply whose name starts like a tool's: docs may name them. */
+export const REPLY_FIELDS = new Set(['render_check']);
+
 /** Hermes plugin (hermes-plugin/) tool → the levea-mcp-server tool it mirrors. */
 export const HERMES_TOOL_MAP = {
   levea_job_status: 'check_job_status',
@@ -147,7 +150,7 @@ export function toolReferences(text) {
 
 /** Whether a referenced name is a problem; returns an error message or null. */
 export function checkReference(name, line, surface, { hermes = [], openclaw = [] } = {}) {
-  if (surface.allNames.includes(name)) return null;
+  if (surface.allNames.includes(name) || REPLY_FIELDS.has(name)) return null;
   const alias = TOOL_ALIASES[name];
   if (alias) {
     const explained = /\b(removed|renamed|deprecated|never an MCP tool)\b/i.test(line);

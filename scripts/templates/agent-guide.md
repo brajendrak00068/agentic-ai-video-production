@@ -49,7 +49,18 @@ How to drive the Levea MCP server (`levea-mcp-server` {{version}}) well. This bl
 
 **Skills.** `search_skills` → `load_skill` → `read_skill_resource` load Levea's craft playbooks (`SKILL.md`): load the one that matches the video before you edit. The user's request wins where they differ. `save_skill` stores the user's own `SKILL.md` as `user/<slug>` (`skill_md`, or `path` with the local server); `search_skills` lists the user's skills first and `delete_skill` removes one.
 
-**Response shape.** Every call returns `content` (a short text summary), `structuredContent` (the full result: read this in agent loops) and `isError: true` on failure. Success fields: `success`, `message`, `videoUrl`, `jobId`, `status`, `data`.
+**Response shape.** Every call returns `content` (a short text summary), `structuredContent` (the full result: read this in agent loops) and `isError: true` on failure. Success fields: `success`, `message`, `status`, `projectId`, `stepReceipts` (with `createdLayerIds`), `finishingApplied` / `structuralChanges` (what the finishing pass moved), `render_check`, `verificationStatus`, and for an export `jobId`, `videoUrl` and `deliveryVerdict`.
+
+**What every edit shows you.** A call that changes the video returns `render_check`: `status` (`ok`, `broken`, or `unavailable` with a `reason`), up to 6 small `frames` of the result, and `findings`, each with a `code`, a `detail` and a `fix`:
+
+| `render_check` code | What it means |
+|---|---|
+| `BLACK_FRAME` | The frame is black where there should be a picture |
+| `VIDEO_NOT_DECODED` | A clip's video could not be read |
+| `CUSTOM_SHADER_FAILED` | A custom effect did not run |
+| `LAYER_OFF_CANVAS` / `LAYER_ZERO_SIZE` / `LAYER_ZERO_OPACITY` / `LAYER_COVERED` | A layer you placed cannot be seen |
+
+It reports and changes nothing. Look at its frames and fix `broken` before the next step. `ok` means the picture rendered, not that it looks good: the checklist above is still yours. `preview: false` skips it. For the layout itself (what starts when, on which layer) call `timeline_view`.
 
 **Errors — how to react.**
 
@@ -60,6 +71,7 @@ How to drive the Levea MCP server (`levea-mcp-server` {{version}}) well. This bl
 | `status: "running"` with `taskId: "dc_…"` | A direct call is still running on the server | Resend the identical call or call `check_task_status`. |
 | `jobId` present | An export or render is still running | Poll `check_job_status`; never re-run the edit to check progress. |
 | `videoUrl` present | Export landed | Show the URL with `deliveryVerdict.readiness` and its `error_findings` (see "When it is finished"). |
+| `EXPORT_DEFECTS_FOUND` | The export was held: the video would come out broken (no picture, frozen or unreadable media, doubled captions, text cut off or on other text) | Apply the fix it names and export again. Pass `accept_defects` only when the user wants it as it is. |
 | `REMOTE_SOURCE_UNAVAILABLE` / `REMOTE_SOURCE_NOT_FOUND` / `REMOTE_SOURCE_ACCESS_DENIED` / `SOURCE_MEDIA_INVALID_DATA` | The source link or file cannot be used | Final for that link: do not retry. Ask for another link or an upload (`asset_upload_url`). `REMOTE_SOURCE_QUOTA_EXCEEDED` can clear later. |
 
 **Diagnostics and safety.** `editor_health` is an unauthenticated connectivity probe, not an auth check. Shell, ffmpeg flags, raw timeline JSON and the filesystem are deliberately not exposed: the backend allowlists canonical actions server-side, and every direct tool runs through them.
