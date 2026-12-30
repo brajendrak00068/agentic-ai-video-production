@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "levea-video-editor",
+  "version": "1.1.4",
+  "description": "AI video editing your agent drives: it plans the edit and Levea's direct tools run each action — viral clips, word-by-word captions and subtitles, 9:16 vertical reframe, silence removal, B-roll, 2D and 3D motion graphics, music and sound effects, multicam podcasts, color grading — check rendered preview frames and export MP4 in the cloud. Connects to the hosted Levea MCP server with OAuth sign-in.",
+  "author": {
+    "name": "levea_ai",
+    "url": "https://livecore.ai"
+  },
+  "homepage": "https://livecore.ai",
+  "repository": "https://github.com/brajendrak00068/agentic-ai-video-production",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "video-editing",
+    "ai-video-editor",
+    "captions",
+    "subtitles",
+    "viral-clips",
+    "reels",
+    "tiktok",
+    "youtube-shorts",
+    "vertical-reframe",
+    "b-roll",
+    "motion-graphics",
+    "podcast",
+    "mcp"
+  ]
+}

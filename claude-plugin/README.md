@@ -5,6 +5,7 @@ AI video editing your agent drives inside Claude Code and Cursor. Describe the e
 ## What's inside
 
 - `.mcp.json` connects to the hosted Levea MCP server: `https://api.livecore.ai/api/v1/misc/mcp` (Streamable HTTP).
+- `plugin.json` and `mcp.json` describe the same plugin in the [Agent Plugins](https://agent-plugins.org) format, which GitHub Copilot reads.
 - `skills/levea-video-editor` teaches the agent how to drive the editor.
 
 ## Setup

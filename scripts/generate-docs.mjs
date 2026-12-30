@@ -319,6 +319,7 @@ editJson('chatgpt-plugin/plugin.json', (c) => {
 {
   const claude = JSON.parse(read('claude-plugin/.claude-plugin/plugin.json')).version;
   editJson('claude-plugin/.cursor-plugin/plugin.json', (c) => { c.version = claude; });
+  editJson('claude-plugin/plugin.json', (c) => { c.version = claude; });
   const openclaw = JSON.parse(read('package.json')).version;
   editJson('openclaw.plugin.json', (o) => {
     o.version = openclaw;
