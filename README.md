@@ -141,6 +141,27 @@ Editing software was built for a person dragging clips on a timeline. More and m
 
 ---
 
+## ⚔️ Why use Levea instead of local ffmpeg, Python, or standalone HTML/DOM video tools?
+
+Levea goes further across the whole workflow: it runs 2D and 3D motion graphics **inside** its cloud GPU NLE timeline, alongside computer vision and GPU video shaders.
+
+| Capability | Raw `ffmpeg` / MoviePy (local) | HTML/DOM video tools (headless Chrome, e.g. HyperFrames) | **Levea MCP** (livecore.ai cloud GPU NLE + motion graphics) |
+| :--- | :--- | :--- | :--- |
+| **Real-time 3D camera & volumetric shaders** | ❌ 2D filters; no 3D scene, camera or depth-of-field | ✅ Three.js / WebGL scenes, captured frame by frame | ✅ **Real-time 3D GPU engine**: physical 3D camera (FOV, aperture DOF bokeh, focus pull), 3D volumetric & raymarched shaders, god rays, anamorphic flares, ACES Filmic tone mapping & 3D particles |
+| **4K UHD cloud export (up to 60 fps)** | ⚠️ Exports 4K on your own computer, using its video chip where it has one; speed depends on your machine and filters | ⚠️ 4K by capturing browser frames, on your computer or on a cloud renderer (HyperFrames has one) | ✅ **Cloud GPU streaming compositor**: native 1080p, 2K & 4K (3840×2160) UHD exports at up to 60 fps |
+| **Cloud computer vision models** | ⚠️ Shot detection and, in recent builds, Whisper transcription; no built-in face, speaker, hand or depth tracking workflow | ⚠️ Not part of the browser page; you add separate tools for transcription, mattes or tracking | ✅ **Dedicated cloud vision models**: face/speaker re-ID, 68-point face landmarks, full-body pose & hand tracking, video depth, hair-accurate AI matting, dense point tracking, scene OCR, shot detection, watermark inpainting, optical-flow slow-mo, 4× super-resolution & lip-sync |
+| **9:16 active-speaker reframe** | ❌ No active-speaker tracking: you set the crop yourself (`crop=ih*9/16:ih`), so a moving speaker can drift out of frame | ❌ You position and keyframe the crop yourself | ✅ **68-point face & active-mouth tracking per frame** + auto 2-up split-screen |
+| **3D camera tracking & hand tracking** | ⚠️ 2D stabilization (`deshake`, `vidstab`); no 3D camera solve or hand tracking | ❌ No 3D camera solve or hand tracking on footage | ✅ **3D camera solve, world-space 3D layer pinning**, hand palm tracking, 2D region tracker, non-destructive stabilizer (smoothed camera path, border-hiding zoom, rolling-shutter correction) & AI person mattes |
+| **Green screen & GPU VFX compositing** | ⚠️ `chromakey` with `despill`, 3D LUTs (`lut3d`) and `xfade` transitions; no light wrap or depth-aware bokeh, and you tune every filter by hand | ⚠️ CSS / WebGL effects and shader transitions; keying footage takes your own shader or a separate tool | ✅ **Cloud GPU compositor**: Keylight-grade despilled keying, two-stage Matte Choker, foreground Light Wrap, depth bokeh, AE distort & fractal noise/match-grain shaders, GPU VFX presets, 168 transitions, `.cube` 3D LUTs & always-on 180° shutter motion blur |
+| **Kinetic captions (template library)** | ⚠️ Styled subtitles through ASS / `drawtext`; nothing keeps them off a face | ⚠️ Animated captions from components or your own CSS; you check them against faces yourself | ✅ **GPU kinetic templates** (`hormozi`, `mrbeast`, `karaoke`) + measured face/chin & TikTok safe-zone solver |
+| **Multicam podcast & broadcast audio** | ⚠️ Ducking (`sidechaincompress`), loudness (`loudnorm`) and silence detection by sound level, not by word; no multicam speaker switching | ⚠️ Audio tracks and mixing, but no multicam sync or speaker switching | ✅ **Waveform multicam sync, ASR word-boundary cuts**, filler removal, automatic music ducking, loudness mastering (−14 LUFS for most platforms), stem separation & lip-synced dubbing |
+| **Motion graphics & 3D rigs** | ❌ Text and simple shapes only | ✅ Full HTML/CSS/GSAP/Three.js compositions | ✅ **Included natively**: 2D/3D motion graphics, 3D Null parenting rigs, 3D lights, physical camera DOF, stacked 3D text animators & After Effects shape layers (Trim Paths, Repeaters, Merge Paths, gradients), composited over real tracked footage |
+| **Human final polish (GUI)** | ❌ Edit the command and re-encode | ⚠️ Edit the code, or a studio where the tool has one (HyperFrames does), then re-render | ✅ **1-click livecore.ai Web Studio**: scrub multi-source timelines, drag captions, or swap templates without re-rendering |
+
+ffmpeg gives you filters, and HTML tools are the more flexible choice for code-driven motion design. **Levea looks at the footage and does the whole edit.**
+
+---
+
 ## 🧠 How it works: your agent edits, Levea executes
 
 Levea is a cloud non-linear editor (multi-track timeline, GPU compositor, vision and audio models) exposed as MCP tools. Your agent (Claude, GPT, …) plans the edit and drives Levea's direct tools; Levea runs each canonical action exactly as given and reports what happened.
@@ -396,28 +417,6 @@ Yes. Create a brand kit (`create_brand_kit`) and pass its id. Off-palette colors
 ---
 
 ## 📚 More detail
-
-<details>
-<summary><b>Why not just let Claude Code run ffmpeg, MoviePy or an HTML/headless-Chrome video tool?</b></summary>
-
-<br/>
-
-| | Local `ffmpeg` / MoviePy | HTML / headless-Chrome video tools | **Levea (cloud GPU editor over MCP)** |
-| :--- | :--- | :--- | :--- |
-| **Best for** | Remuxing, fixed-coordinate trims | Code-driven motion design, HTML decks, website promos | **Editing real footage**: talking heads, podcasts, interviews, shorts, with graphics on top |
-| **Sees the footage** | ⚠️ Shot detection and, in recent builds, Whisper transcription; no face or speaker tracking | ⚠️ Separate tools for transcription or mattes | ✅ Faces and active speakers, identity, shots, on-screen text (OCR), hands, depth, word-level transcripts |
-| **9:16 reframe** | ❌ A crop you set by hand, so a moving speaker can drift out | ❌ You keyframe the crop yourself | ✅ Follows the active speaker; automatic split-screen when two people share the frame |
-| **Captions** | ⚠️ Styled subtitles (ASS, `drawtext`) that can sit on a face | ⚠️ Components or your own CSS; you check them against faces | ✅ Kinetic caption templates, word-timed, kept off faces and platform UI |
-| **Cuts** | ⚠️ Silence detection works on sound level, not words | ⚠️ Clips placed and trimmed in code | ✅ Word-boundary cuts, filler removal, multicam sync, J/L and match cuts, speed ramps |
-| **Audio** | ✅ Ducking and loudness filters you set up yourself | ⚠️ Tracks and mixing you set up yourself | ✅ Speech-aware ducking, EBU R128 loudness per platform, stems, voiceover, dubbing |
-| **Compositing & color** | ⚠️ `chromakey` with `despill`, 3D LUTs, `xfade`; no 3D scene or depth | ⚠️ CSS / WebGL effects; keying needs your own shader or a separate tool | ✅ Despilled keying, AI mattes, depth bokeh, LUTs, GPU VFX, 168 transitions, real 3D camera moves |
-| **Motion graphics** | ❌ Text and simple shapes only | ✅ Full HTML/CSS/GSAP/Three.js | ✅ Titles, charts, After Effects-style shape layers and 2D/3D motion-graphic films, composited over tracked footage |
-| **Rendering** | Your computer, using its video chip where it has one | Browser frame capture, on your computer or a cloud renderer | Cloud GPUs, up to 4K at 60 fps |
-| **Afterwards** | Edit the command and re-encode | Edit the code, or a studio where the tool has one, and re-render | An editable project: fix it by prompt, or drag a caption in the web studio |
-
-For pure code-driven motion design with no footage, a hand-written HTML/GSAP composition is still the more flexible tool.
-
-</details>
 
 <details>
 <summary><b>Levea vs Premiere, DaVinci Resolve, CapCut and Descript</b></summary>
